@@ -22,6 +22,7 @@ import {
   createOrUpdateTimetable,
 } from "../../api/TimeTable_Api.js";
 import { getAllClasses } from "../../Api/Class_Api.js";
+import { useAuth } from "../auth/useAuth.js";
 
 const DAYS = [
   "Monday",
@@ -32,14 +33,123 @@ const DAYS = [
   "Saturday",
 ];
 
-const printStyles = `
-  @media print {
-    body * { visibility: hidden; }
-    #print-area, #print-area * { visibility: visible; }
-    #print-area { position: absolute; top: 0; left: 0; width: 100%; margin: 0; padding: 20px; }
-    .no-print { display: none; }
+const printClassTimetable = (tt, schoolName, schoolLogo) => {
+  if (!tt) return;
+  const grid = backendToGrid(tt.timetableData || []);
+  const allSlots = [
+    ...new Set(DAYS.flatMap((day) => Object.keys(grid[day] || {}))),
+  ].sort();
+
+  const logoUrl = schoolLogo
+    ? schoolLogo.startsWith("http")
+      ? schoolLogo
+      : `https://api.nullstacksloution.online${schoolLogo.startsWith("/") ? "" : "/"}${schoolLogo}`
+    : null;
+
+  const html = `
+    <!DOCTYPE html>
+    <html>
+      <head>
+        <title>Timetable - ${tt.className || "Class"}</title>
+        <style>
+          @page { size: A4 landscape; margin: 10mm; }
+          body { font-family: 'Inter', system-ui, -apple-system, sans-serif; color: #1e293b; margin: 0; padding: 15px; background: #fff; }
+          .header { display: flex; align-items: center; justify-content: space-between; border-bottom: 2px solid #1e293b; padding-bottom: 12px; margin-bottom: 15px; }
+          .header-left { display: flex; align-items: center; gap: 14px; }
+          .logo { width: 60px; height: 60px; border-radius: 50%; object-fit: cover; border: 1.5px solid #1e293b; }
+          .logo-fallback { width: 60px; height: 60px; border-radius: 50%; background: #1e293b; color: #fff; display: flex; align-items: center; justify-content: center; font-size: 24px; font-weight: bold; }
+          .school-title { font-size: 20px; font-weight: 800; color: #0f172a; margin: 0; text-transform: uppercase; }
+          .sub-title { font-size: 11px; font-weight: 700; color: #475569; text-transform: uppercase; letter-spacing: 1px; margin-top: 3px; }
+          .meta-info { text-align: right; font-size: 11px; color: #64748b; line-height: 1.5; }
+          .class-badge { background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 6px; padding: 7px 14px; margin-bottom: 15px; display: flex; justify-content: space-between; align-items: center; font-size: 12px; }
+          .tt-table { width: 100%; border-collapse: collapse; margin-bottom: 20px; font-size: 11px; }
+          .tt-table th { background: #f1f5f9; color: #0f172a; border: 1px solid #cbd5e1; padding: 8px 6px; text-align: center; font-weight: 700; text-transform: uppercase; }
+          .tt-table td { border: 1px solid #cbd5e1; padding: 8px 6px; vertical-align: top; }
+          .slot-cell { background: #f8fafc; font-weight: 700; color: #334155; text-align: center; width: 115px; }
+          .subj-name { font-weight: 700; color: #0f172a; font-size: 11.5px; }
+          .teacher-name { color: #475569; font-size: 10px; margin-top: 2px; }
+          .room-name { color: #64748b; font-size: 9.5px; margin-top: 1px; }
+          .signatures { display: flex; justify-content: space-between; align-items: flex-end; margin-top: 30px; padding-top: 15px; }
+          .sig-box { text-align: center; }
+          .sig-line { width: 180px; border-bottom: 1px solid #000; margin-bottom: 6px; }
+          .sig-name { font-size: 10.5px; font-weight: 700; color: #334155; text-transform: uppercase; }
+        </style>
+      </head>
+      <body>
+        <div class="header">
+          <div class="header-left">
+            ${logoUrl ? `<img src="${logoUrl}" class="logo" alt="School Logo" />` : `<div class="logo-fallback">${(schoolName || "S")[0]?.toUpperCase()}</div>`}
+            <div>
+              <h1 class="school-title">${schoolName || "Punjab Public High School"}</h1>
+              <div class="sub-title">Official Class Schedule & Timetable</div>
+            </div>
+          </div>
+          <div class="meta-info">
+            <strong>Academic Year:</strong> ${tt.academicYear || `${new Date().getFullYear()}-${new Date().getFullYear() + 1}`}<br/>
+            <strong>Generated Date:</strong> ${new Date().toLocaleDateString("en-US", { year: "numeric", month: "short", day: "numeric" })}
+          </div>
+        </div>
+
+        <div class="class-badge">
+          <span><strong>Class:</strong> ${tt.className}</span>
+          <span><strong>Section:</strong> ${tt.section || "General"}</span>
+          <span><strong>Working Days:</strong> Monday to Saturday</span>
+        </div>
+
+        <table class="tt-table">
+          <thead>
+            <tr>
+              <th style="width: 115px;">Time Slot</th>
+              ${DAYS.map((d) => `<th>${d}</th>`).join("")}
+            </tr>
+          </thead>
+          <tbody>
+            ${allSlots.length === 0 ? `<tr><td colspan="7" style="text-align: center; padding: 30px; color: #94a3b8;">No periods assigned yet for this class schedule.</td></tr>` : allSlots.map((slot) => `
+              <tr>
+                <td class="slot-cell">${slot}</td>
+                ${DAYS.map((d) => {
+                  const cell = grid[d]?.[slot];
+                  if (!cell || !cell.subject) return `<td style="text-align: center; color: #cbd5e1;">—</td>`;
+                  return `
+                    <td>
+                      <div class="subj-name">${cell.subject}</div>
+                      ${cell.teacher ? `<div class="teacher-name">👤 ${cell.teacher}</div>` : ""}
+                      ${cell.room ? `<div class="room-name">🚪 Room: ${cell.room}</div>` : ""}
+                    </td>
+                  `;
+                }).join("")}
+              </tr>
+            `).join("")}
+          </tbody>
+        </table>
+
+        <div class="signatures">
+          <div class="sig-box">
+            <div class="sig-line"></div>
+            <div class="sig-name">Class Teacher / Incharge</div>
+          </div>
+          <div class="sig-box">
+            <div class="sig-line"></div>
+            <div class="sig-name">Principal / Administrator</div>
+          </div>
+        </div>
+      </body>
+    </html>
+  `;
+
+  const printWindow = window.open("", "_blank");
+  if (!printWindow) {
+    toast.error("Please allow popups to print timetable");
+    return;
   }
-`;
+  printWindow.document.write(html);
+  printWindow.document.close();
+  printWindow.focus();
+  setTimeout(() => {
+    printWindow.print();
+    printWindow.close();
+  }, 300);
+};
 
 const backendToGrid = (timetableArr = []) => {
   const grid = {};
@@ -57,7 +167,7 @@ const backendToGrid = (timetableArr = []) => {
   return grid;
 };
 
-const ViewModal = ({ tt, onClose }) => {
+const ViewModal = ({ tt, schoolName, schoolLogo, onClose }) => {
   if (!tt) return null;
   const grid = backendToGrid(tt.timetableData || []);
   const allSlots = [
@@ -202,12 +312,20 @@ const ViewModal = ({ tt, onClose }) => {
           )}
         </div>
 
-        <div className="border-t border-slate-100 px-5 py-3 flex justify-end shrink-0">
+        <div className="border-t border-slate-100 px-5 py-3 flex justify-end gap-2.5 shrink-0">
           <button
+            type="button"
             onClick={onClose}
-            className="px-4 py-2 text-sm border border-slate-200 text-slate-600 rounded-md hover:bg-slate-50 transition-colors"
+            className="px-4 py-2 text-xs border border-slate-200 text-slate-600 rounded-md hover:bg-slate-50 transition-colors font-medium"
           >
             Close
+          </button>
+          <button
+            type="button"
+            onClick={() => printClassTimetable(tt, schoolName, schoolLogo)}
+            className="px-4 py-2 text-xs bg-[#326080] hover:bg-[#254961] text-white rounded font-bold shadow transition flex items-center gap-1.5"
+          >
+            <FaPrint className="w-3.5 h-3.5" /> Print Timetable
           </button>
         </div>
       </div>
@@ -216,6 +334,7 @@ const ViewModal = ({ tt, onClose }) => {
 };
 
 export default function TimetableList() {
+  const { schoolName, schoolLogo } = useAuth();
   const navigate = useNavigate();
   const [timetables, setTimetables] = useState([]);
   const [filtered, setFiltered] = useState([]);
@@ -337,11 +456,7 @@ export default function TimetableList() {
   };
 
   const handlePrint = (tt) => {
-    setPrintTimetable(tt);
-    setTimeout(() => {
-      window.print();
-      setPrintTimetable(null);
-    }, 200);
+    printClassTimetable(tt, schoolName, schoolLogo);
   };
 
   const activeTimetables = timetables.filter(
@@ -699,85 +814,12 @@ export default function TimetableList() {
       </div>
 
       {/* View Modal */}
-      <ViewModal tt={viewTimetable} onClose={() => setViewTimetable(null)} />
-
-      {/* Print Area */}
-      {printTimetable &&
-        (() => {
-          const grid = backendToGrid(printTimetable.timetableData || []);
-          const slots = [
-            ...new Set(DAYS.flatMap((day) => Object.keys(grid[day] || {}))),
-          ].sort();
-          return (
-            <div
-              id="print-area"
-              className="fixed top-0 left-0 w-full bg-white p-8"
-              style={{ zIndex: -1 }}
-            >
-              <div className="max-w-4xl mx-auto">
-                <div className="text-center border-b pb-4">
-                  <div className="w-12 h-12 mx-auto bg-indigo-600 rounded-full flex items-center justify-center text-white font-bold text-lg">
-                    S
-                  </div>
-                  <h2 className="text-lg font-bold mt-2">
-                    School Management System
-                  </h2>
-                  <p className="text-xs text-slate-500">Timetable</p>
-                </div>
-                <div className="grid grid-cols-2 gap-2 my-4 text-sm">
-                  <div>
-                    <strong>Class:</strong> {printTimetable.className}
-                  </div>
-                  <div>
-                    <strong>Section:</strong> {printTimetable.section}
-                  </div>
-                  <div>
-                    <strong>Academic Year:</strong>{" "}
-                    {printTimetable.academicYear}
-                  </div>
-                  <div>
-                    <strong>Generated:</strong>{" "}
-                    {new Date().toLocaleDateString()}
-                  </div>
-                </div>
-                <table className="w-full border-collapse border text-xs">
-                  <thead>
-                    <tr className="bg-slate-100">
-                      <th className="border p-2">Time</th>
-                      {DAYS.map((d) => (
-                        <th key={d} className="border p-2">
-                          {d}
-                        </th>
-                      ))}
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {slots.map((slot) => (
-                      <tr key={slot}>
-                        <td className="border p-2 font-semibold text-indigo-700 bg-indigo-50">
-                          {slot}
-                        </td>
-                        {DAYS.map((day) => (
-                          <td key={day} className="border p-2">
-                            <div className="font-medium">
-                              {grid[day]?.[slot]?.subject || "—"}
-                            </div>
-                            {grid[day]?.[slot]?.subject && (
-                              <div className="text-slate-400">
-                                {grid[day]?.[slot]?.teacher} /{" "}
-                                {grid[day]?.[slot]?.room}
-                              </div>
-                            )}
-                          </td>
-                        ))}
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            </div>
-          );
-        })()}
+      <ViewModal
+        tt={viewTimetable}
+        schoolName={schoolName}
+        schoolLogo={schoolLogo}
+        onClose={() => setViewTimetable(null)}
+      />
     </div>
   );
 }

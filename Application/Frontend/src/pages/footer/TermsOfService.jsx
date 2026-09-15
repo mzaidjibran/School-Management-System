@@ -19,7 +19,7 @@ export default function TermsOfService() {
 
         {/* Intro */}
         <p className="text-sm text-slate-500 leading-relaxed">
-          These Terms of Service govern your access to and use of Punjab Public High School's ERP software portal. By logging into and using the system, you agree to comply with these terms.
+          These Terms of Service govern your access to and use of the School ERP software portal provided by <strong className="text-slate-800 font-semibold">Nullstack Solutions</strong>. By logging into, browsing, or utilizing the platform, institutions, administrators, staff, and authorized users agree to comply with these terms.
         </p>
 
         {/* Core sections */}
@@ -29,41 +29,41 @@ export default function TermsOfService() {
               <FileText size={16} className="text-indigo-500" /> 1. Acceptance & Authorized Access
             </h2>
             <p className="text-xs text-slate-500 leading-relaxed">
-              This system is restricted solely to registered students, teachers, administrators, and staff of Punjab Public High School. Unauthorized access is strictly prohibited and subject to legal action.
+              This system is licensed by Nullstack Solutions exclusively for authorized educational institutions, registered students, teachers, administrators, and staff. Unauthorized access, account sharing, or credential misuse is strictly prohibited and subject to legal action.
             </p>
           </div>
 
           <div className="space-y-2">
             <h2 className="text-sm font-bold text-slate-800 flex items-center gap-2">
-              <ShieldAlert size={16} className="text-indigo-500" /> 2. Account Security
+              <ShieldAlert size={16} className="text-indigo-500" /> 2. Account Security & Credential Protection
             </h2>
             <p className="text-xs text-slate-500 leading-relaxed">
-              Users are responsible for keeping their passwords confidential. Any activity under your logged-in session is your responsibility. Report any unauthorized account usage to the administrator immediately.
+              Users are strictly responsible for maintaining password secrecy. Any administrative action performed under a logged-in session is legally attributable to that user account. Report compromised credentials immediately to Nullstack Solutions Developer Support.
             </p>
           </div>
 
           <div className="space-y-2">
             <h2 className="text-sm font-bold text-slate-800 flex items-center gap-2">
-              <AlertOctagon size={16} className="text-indigo-500" /> 3. Code of Conduct
+              <AlertOctagon size={16} className="text-indigo-500" /> 3. System Integrity & Code of Conduct
             </h2>
             <p className="text-xs text-slate-500 leading-relaxed">
-              You agree not to bypass security protections, tamper with database records, upload corrupt files, or inject scripts that degrade the system performance. All updates, entries, and deletions are audit-logged.
+              You agree not to bypass software authentication filters, attempt SQL/NoSQL injection, upload malicious scripts, or tamper with database records. Nullstack Solutions actively monitors and audit-logs all operational interactions for system integrity.
             </p>
           </div>
 
           <div className="space-y-2">
             <h2 className="text-sm font-bold text-slate-800 flex items-center gap-2">
-              <UserX size={16} className="text-indigo-500" /> 4. Service Modification & Termination
+              <UserX size={16} className="text-indigo-500" /> 4. Service Maintenance & SLA
             </h2>
             <p className="text-xs text-slate-500 leading-relaxed">
-              The school administration reserves the right to suspend or terminate user accounts, restrict access permissions, or modify ERP layouts without prior notice for safety and system updates.
+              Nullstack Solutions reserves the right to perform scheduled server maintenance, security patches, schema updates, or suspend accounts that violate licensing terms to ensure overall system reliability and cloud stability.
             </p>
           </div>
         </div>
 
         {/* Subtle note */}
         <div className="mt-8 p-4 bg-slate-50 border border-slate-100 rounded-md text-xs text-slate-400 font-semibold italic text-center">
-          Violation of these terms may result in immediate access revocation and administrative disciplinary actions.
+          For software licensing, developer agreements, or technical support, contact Nullstack Solutions at nullsatcksloutions@gmail.com.
         </div>
       </div>
     </div>

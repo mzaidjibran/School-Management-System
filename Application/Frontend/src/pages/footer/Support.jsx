@@ -58,7 +58,7 @@ export default function Support() {
           </div>
           <div>
             <h1 className="text-xl sm:text-2xl font-black text-slate-800 tracking-tight">ERP Help & Support</h1>
-            <p className="text-xs text-slate-400 font-semibold mt-0.5">Punjab Public High School ERP Portal</p>
+            <p className="text-xs text-slate-400 font-semibold mt-0.5">Nullstack Solutions ERP Support Portal</p>
           </div>
         </div>
         <div className="flex items-center gap-1.5 text-xs font-bold text-slate-400">

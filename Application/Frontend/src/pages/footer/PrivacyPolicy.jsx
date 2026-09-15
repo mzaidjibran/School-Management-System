@@ -19,7 +19,7 @@ export default function PrivacyPolicy() {
 
         {/* Intro */}
         <p className="text-sm text-slate-500 leading-relaxed">
-          Welcome to Punjab Public High School's ERP portal. We value your privacy and are committed to protecting the personal data of our students, teachers, parents, and administrative staff. This policy describes how we collect, use, and safe-keep your data.
+          Welcome to the School ERP platform powered by <strong className="text-slate-800 font-semibold">Nullstack Solutions</strong>. We value your privacy and are committed to safeguarding the digital infrastructure and confidential records of our client institutions, students, teachers, parents, and administrative staff. This policy outlines how Nullstack Solutions processes, protects, and maintains institutional data.
         </p>
 
         {/* Core sections */}
@@ -29,7 +29,7 @@ export default function PrivacyPolicy() {
               <Eye size={16} className="text-indigo-500" /> 1. Data Collection
             </h2>
             <p className="text-xs text-slate-500 leading-relaxed">
-              We collect information necessary for academic management, including registration details (name, CNIC/B-Form, birth date), contact information, grades, attendance logs, and fee records.
+              Nullstack Solutions provides cloud infrastructure that processes data submitted by authorized school administrators, including academic profiles (names, identification numbers, birth dates), contact details, attendance records, exam results, and fee ledger summaries.
             </p>
           </div>
 
@@ -38,32 +38,32 @@ export default function PrivacyPolicy() {
               <Lock size={16} className="text-indigo-500" /> 2. Data Security & Storage
             </h2>
             <p className="text-xs text-slate-500 leading-relaxed">
-              All records are stored securely on our encrypted servers. Login details and passwords are encrypted using strong industry-standard hashing algorithms (bcrypt) to ensure unauthorized users cannot access accounts.
+              All institutional databases and file attachments are stored securely on hardened, encrypted cloud infrastructure. Sensitive credentials and user passwords are protected using industry-standard hashing algorithms (bcrypt) with strict role-based access control.
             </p>
           </div>
 
           <div className="space-y-2">
             <h2 className="text-sm font-bold text-slate-800 flex items-center gap-2">
-              <FileText size={16} className="text-indigo-500" /> 3. Data Usage
+              <FileText size={16} className="text-indigo-500" /> 3. Data Usage & Confidentiality
             </h2>
             <p className="text-xs text-slate-500 leading-relaxed">
-              Data is used exclusively to facilitate school ERP operations: marking student attendance, generating fee challans, processing exam results, maintaining class timetables, and publishing notices.
+              School data is strictly utilized to operate and power ERP modules: student attendance tracking, fee challan generation, exam gazettes, timetable management, and circular broadcasts. Nullstack Solutions never sells or distributes client institution records to third-party advertisers.
             </p>
           </div>
 
           <div className="space-y-2">
             <h2 className="text-sm font-bold text-slate-800 flex items-center gap-2">
-              <CheckCircle2 size={16} className="text-indigo-500" /> 4. User Rights
+              <CheckCircle2 size={16} className="text-indigo-500" /> 4. User Rights & Data Integrity
             </h2>
             <p className="text-xs text-slate-500 leading-relaxed">
-              As an authorized user of this ERP, you have the right to request correct details, view marks, check attendance status, and change passwords. Administrative changes are strictly logged for audit.
+              Authorized users maintain the right to view, correct, and audit their records via administrative permissions. All major administrative data modifications are audit-logged for security and accountability.
             </p>
           </div>
         </div>
 
         {/* Subtle note */}
         <div className="mt-8 p-4 bg-slate-50 border border-slate-100 rounded-md text-xs text-slate-400 font-semibold italic text-center">
-          For any query regarding this privacy statement, please contact the administration office.
+          For any privacy inquiries or data protection concerns, please contact Nullstack Solutions Developer Support at nullsatcksloutions@gmail.com.
         </div>
       </div>
     </div>
