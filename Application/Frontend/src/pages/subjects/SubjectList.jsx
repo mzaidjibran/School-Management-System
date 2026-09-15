@@ -5,14 +5,14 @@ import {
   FaSave, FaTimes, FaBook, FaLayerGroup, FaCheckCircle, FaFlask, FaPlus,
 } from "react-icons/fa";
 import * as XLSX from "xlsx";
-import jsPDF from "jspdf";
-import autoTable from "jspdf-autotable";
 import { saveAs } from "file-saver";
 import { getAllSubjects, updateSubject, deleteSubject, addSubject } from "../../api/Subject_Api.js";
 import { getAllClasses } from "../../Api/Class_Api.js";
 import { getAllTeachers } from "../../Api/Teacher_Api.js";
 import toast from "react-hot-toast";
 import { confirmToast } from "../../utils/toastHelpers.jsx";
+import { useAuth } from "../auth/useAuth.js";
+import { exportProfessionalPDF } from "../../utils/pdfHelper.js";
 
 const SUBJECT_TYPES = ["theory", "practical", "both"];
 const STATUS_OPTS = ["active", "inactive"];
@@ -363,6 +363,7 @@ const SubjectFormModal = ({ mode = "add", subject, onClose, onSave, classes, tea
 
 // ─── Main Component ───────────────────────────────────────────────────────────
 export default function Subjects() {
+  const { schoolName } = useAuth();
   const [subjects, setSubjects] = useState([]);
   const [filtered, setFiltered] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -492,22 +493,25 @@ export default function Subjects() {
   };
 
   const exportPDF = () => {
-    const doc = new jsPDF();
-    doc.text("Subjects List", 14, 10);
-    autoTable(doc, {
-      startY: 20,
-      head: [["Code", "Subject", "Class", "Type", "Teacher", "Status"]],
-      body: filtered.map((s) => [
-        s.code,
+    exportProfessionalPDF({
+      title: "Academic Curriculum & Subject Directory",
+      schoolName,
+      columns: ["Code", "Subject", "Assigned Class", "Type", "Assigned Teacher", "Status"],
+      data: filtered.map((s) => [
+        s.code || "—",
         s.name,
         Array.isArray(s.class) ? s.class.map((c) => c.name || c).join("; ") : s.class?.name || "—",
-        s.type,
-        s.teacher?.name || `${s.teacher?.firstName || ""} ${s.teacher?.lastName || ""}`.trim() || "—",
-        s.status,
+        (s.type || "theory").toUpperCase(),
+        s.teacher?.name || `${s.teacher?.firstName || ""} ${s.teacher?.lastName || ""}`.trim() || "Unassigned",
+        (s.status || "active").toUpperCase(),
       ]),
-      headStyles: { fillColor: [79, 70, 229] },
+      fileName: "Subjects_Directory.pdf",
+      stats: [
+        { label: "Total Subjects", value: filtered.length },
+        { label: "Theory", value: filtered.filter((s) => s.type === "theory").length },
+        { label: "Practical", value: filtered.filter((s) => s.type === "practical" || s.type === "both").length },
+      ],
     });
-    doc.save("subjects.pdf");
   };
 
   const handleBackupData = () => {

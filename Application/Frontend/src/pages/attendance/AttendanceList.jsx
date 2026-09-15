@@ -7,8 +7,6 @@ import {
   FaTrash,
 } from "react-icons/fa";
 import * as XLSX from "xlsx";
-import jsPDF from "jspdf";
-import autoTable from "jspdf-autotable";
 import { saveAs } from "file-saver";
 import { getAllClasses } from "../../api/Class_Api.js";
 import {
@@ -19,6 +17,8 @@ import {
 import { getAllStudents } from "../../api/Student_Api.js";
 import { confirmToast } from "../../utils/toastHelpers.jsx";
 import toast from "react-hot-toast";
+import { useAuth } from "../auth/useAuth.js";
+import { exportProfessionalPDF } from "../../utils/pdfHelper.js";
 
 //  Skeleton
 const TableSkeleton = () => (
@@ -80,6 +80,7 @@ const StatusBadge = ({ status }) => {
 };
 
 export default function AttendanceList() {
+  const { schoolName } = useAuth();
   // Get local timezone-safe date string (YYYY-MM-DD)
   const getLocalDateString = () => {
     const tzoffset = new Date().getTimezoneOffset() * 60000;
@@ -407,21 +408,31 @@ export default function AttendanceList() {
     toast.success("Attendance Excel downloaded successfully!");
   };
   const exportPDF = () => {
-    const doc = new jsPDF();
-    doc.text("Attendance Records", 14, 10);
-    autoTable(doc, {
-      startY: 20,
-      head: [["Roll No", "Student", "Date", "Status", "Remarks"]],
-      body: flatRows().map((r) => [
-        r.rollNo,
-        r.studentName,
-        r.date,
-        r.status,
-        r.remarks,
+    const rows = flatRows();
+    const pCount = rows.filter((r) => r.status?.toLowerCase() === "present").length;
+    const aCount = rows.filter((r) => r.status?.toLowerCase() === "absent").length;
+    const lCount = rows.filter((r) => r.status?.toLowerCase() === "late" || r.status?.toLowerCase() === "leave").length;
+
+    exportProfessionalPDF({
+      title: "Daily Student Attendance Register",
+      subtitle: `Date: ${selectedDate}  |  Section: ${(selectedSection || "All").toUpperCase()}`,
+      schoolName,
+      columns: ["Roll No", "Student Name", "Date", "Attendance Status", "Remarks"],
+      data: rows.map((r) => [
+        r.rollNo || "—",
+        r.studentName || "—",
+        r.date || "—",
+        (r.status || "—").toUpperCase(),
+        r.remarks || "—",
       ]),
-      headStyles: { fillColor: [79, 70, 229] },
+      fileName: `Attendance_${selectedDate}.pdf`,
+      stats: [
+        { label: "Total Students", value: rows.length },
+        { label: "Present", value: pCount },
+        { label: "Absent", value: aCount },
+        { label: "Late / Leave", value: lCount },
+      ],
     });
-    doc.save("attendance.pdf");
     toast.success("Attendance PDF downloaded successfully!");
   };
 

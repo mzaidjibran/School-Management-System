@@ -16,11 +16,11 @@ import {
   FaCalendarAlt,
   FaUser,
 } from "react-icons/fa";
-import jsPDF from "jspdf";
-import autoTable from "jspdf-autotable";
 import { getAllNotices, deleteNotice } from "../../api/Notice_Api.js";
 import toast from "react-hot-toast";
 import { confirmToast } from "../../utils/toastHelpers.jsx";
+import { useAuth } from "../auth/useAuth.js";
+import { exportProfessionalPDF } from "../../utils/pdfHelper.js";
 
 // ─── Helpers ──────────────────────────────────────────────────────
 const capitalize = (s) => (s ? s.charAt(0).toUpperCase() + s.slice(1) : "");
@@ -132,6 +132,7 @@ const NoticeModal = ({ notice, onClose, onPrint }) => {
 
 // ─── Main ─────────────────────────────────────────────────────────
 export default function NoticeBoard() {
+  const { schoolName } = useAuth();
   const navigate = useNavigate();
   const [notices, setNotices]             = useState([]);
   const [filtered, setFiltered]           = useState([]);
@@ -225,23 +226,25 @@ export default function NoticeBoard() {
 
   // ── Export PDF ─────────────────────────────────────────────────
   const exportPDF = () => {
-    const doc = new jsPDF();
-    doc.text("Notice Board", 14, 10);
-    autoTable(doc, {
-      startY: 18,
-      head: [["#", "Title", "Priority", "Status", "Publish Date", "Author"]],
-      body: filtered.map((n, i) => [
+    exportProfessionalPDF({
+      title: "Official Announcements & Circular Notice Directory",
+      schoolName,
+      columns: ["#", "Notice Title", "Priority", "Status", "Publish Date", "Author / Issuer"],
+      data: filtered.map((n, i) => [
         i + 1,
         n.title,
         capitalize(n.priority),
         capitalize(n.status),
         formatDate(n.publishDate),
-        n.createdBy?.name || "—",
+        n.createdBy?.name || "Administration",
       ]),
-      headStyles: { fillColor: [79, 70, 229] },
-      styles: { fontSize: 8 },
+      fileName: "Notice_Board_Circulars.pdf",
+      stats: [
+        { label: "Total Circulars", value: filtered.length },
+        { label: "Active", value: filtered.filter((n) => n.status === "published" || n.status === "active").length },
+        { label: "Urgent", value: filtered.filter((n) => n.priority === "urgent").length },
+      ],
     });
-    doc.save("notices.pdf");
   };
 
   const inputCls =

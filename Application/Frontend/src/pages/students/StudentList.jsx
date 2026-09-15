@@ -2,13 +2,13 @@ import { useState, useEffect, useRef } from "react";
 import DataTable from "react-data-table-component";
 import { FaSearch, FaFileCsv, FaFileExcel, FaFilePdf } from "react-icons/fa";
 import * as XLSX from "xlsx";
-import jsPDF from "jspdf";
-import autoTable from "jspdf-autotable";
 import { saveAs } from "file-saver";
 import createStudent, { getAllStudents, updateStudent, deleteStudent } from "../../Api/Student_Api";
 import { getAllClasses } from "../../Api/Class_Api";
 import toast from "react-hot-toast";
 import { confirmToast } from "../../utils/toastHelpers.jsx";
+import { useAuth } from "../auth/useAuth.js";
+import { exportProfessionalPDF } from "../../utils/pdfHelper.js";
 
 const API_BASE = import.meta.env.VITE_API_BASE || "http://localhost:5000";
 
@@ -446,6 +446,7 @@ const StudentFormModal = ({ isOpen, onClose, student, mode, onSave }) => {
 
 // ---------- MAIN COMPONENT ----------
 export default function StudentList() {
+  const { schoolName } = useAuth();
   const [students, setStudents] = useState([]);
   const [filteredStudents, setFilteredStudents] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -574,14 +575,26 @@ export default function StudentList() {
   };
 
   const exportPDF = () => {
-    const doc = new jsPDF();
-    doc.text("Students List", 14, 10);
-    autoTable(doc, {
-      startY: 20,
-      head: [["Name", "Class", "Roll No", "Phone", "Email", "Father Name"]],
-      body: filteredStudents.map((s) => [s.name, s.class, s.rollNumber, s.phone, s.email, s.fatherName]),
-      theme: "striped",
-      headStyles: { fillColor: [79, 70, 229] },
+    exportProfessionalPDF({
+      title: "Students Enrollment Directory",
+      schoolName,
+      columns: ["Name", "Class", "Roll No", "Phone", "Email", "Father Name"],
+      data: filteredStudents.map((s) => [
+        s.name,
+        s.class || "—",
+        s.rollNumber || "—",
+        s.phone || "—",
+        s.email || "—",
+        s.fatherName || "—",
+      ]),
+      fileName: "Students_Directory.pdf",
+      stats: [
+        { label: "Total Students", value: filteredStudents.length },
+        {
+          label: "Active Classes",
+          value: new Set(filteredStudents.map((s) => s.class).filter(Boolean)).size,
+        },
+      ],
     });
   };
 

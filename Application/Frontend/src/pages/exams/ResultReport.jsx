@@ -1,10 +1,11 @@
 import { useState, useEffect } from "react";
 import * as XLSX from "xlsx";
-import { FaFileCsv, FaFileExcel, FaPrint, FaSearch, FaEye } from "react-icons/fa";
+import { FaFileCsv, FaFileExcel, FaFilePdf, FaPrint, FaSearch, FaEye } from "react-icons/fa";
 import { getAllExams, getExamResults } from "../../api/Exam_Api.js";
 import { getAllClasses } from "../../api/Class_Api.js";
 import { useAuth } from "../auth/useAuth.js";
 import toast from "react-hot-toast";
+import { exportProfessionalPDF } from "../../utils/pdfHelper.js";
 
 const calculateGrade = (p) => {
   if (p >= 90) return "A+"; if (p >= 80) return "A";
@@ -45,6 +46,13 @@ const StatsCard = ({ label, value, bgColor, iconColor, icon }) => (
   </div>
 );
 
+// Helper to format student profile photo URL
+const getStudentPhotoUrl = (img) => {
+  if (!img) return null;
+  if (img.startsWith("http")) return img;
+  return `https://api.nullstacksloution.online${img.startsWith("/") ? "" : "/"}${img}`;
+};
+
 // ── Print Individual Student Report Card ──────────────────────────
 const printStudentReportCard = (student, exam, schoolName, schoolLogo) => {
   if (!student || !exam) return;
@@ -55,6 +63,7 @@ const printStudentReportCard = (student, exam, schoolName, schoolLogo) => {
       ? schoolLogo
       : `https://api.nullstacksloution.online${schoolLogo}`
     : null;
+  const studentPhotoUrl = getStudentPhotoUrl(student.student?.profileImage);
 
   const html = `
     <!DOCTYPE html>
@@ -73,10 +82,14 @@ const printStudentReportCard = (student, exam, schoolName, schoolLogo) => {
           .sub-title { font-size: 11px; font-weight: 700; color: #805232; text-transform: uppercase; letter-spacing: 1.5px; margin-top: 4px; }
           .meta-info { text-align: right; font-size: 11px; color: #64748b; line-height: 1.5; }
           .section-title { font-size: 12px; font-weight: 800; color: #326080; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 10px; border-left: 4px solid #326080; padding-left: 8px; }
-          .bio-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 6px; padding: 14px; margin-bottom: 22px; font-size: 12px; }
+          .bio-section { display: flex; gap: 18px; align-items: stretch; margin-bottom: 22px; }
+          .bio-grid { flex: 1; display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 6px; padding: 14px; font-size: 12px; margin-bottom: 0; }
           .bio-item { display: flex; }
           .bio-label { width: 110px; font-weight: 700; color: #64748b; text-transform: uppercase; font-size: 11px; }
           .bio-val { font-weight: 700; color: #0f172a; flex: 1; }
+          .student-photo-box { width: 95px; height: 110px; border: 1.5px solid #cbd5e1; border-radius: 6px; overflow: hidden; background: #f1f5f9; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+          .student-photo-box img { width: 100%; height: 100%; object-fit: cover; }
+          .student-photo-placeholder { text-align: center; color: #94a3b8; font-size: 9px; font-weight: 700; text-transform: uppercase; padding: 6px; }
           .marks-table { width: 100%; border-collapse: collapse; margin-bottom: 22px; font-size: 13px; }
           .marks-table th { background: #326080; color: #ffffff; padding: 10px 14px; text-align: left; font-size: 11px; text-transform: uppercase; letter-spacing: 0.5px; }
           .marks-table td { padding: 12px 14px; border-bottom: 1px solid #e2e8f0; font-weight: 600; color: #1e293b; }
@@ -110,11 +123,16 @@ const printStudentReportCard = (student, exam, schoolName, schoolLogo) => {
             </div>
 
             <div class="section-title">Student Information</div>
-            <div class="bio-grid">
-              <div class="bio-item"><span class="bio-label">Student Name:</span><span class="bio-val">${student.student?.firstName || ""} ${student.student?.lastName || ""}</span></div>
-              <div class="bio-item"><span class="bio-label">Roll Number:</span><span class="bio-val">${student.student?.rollNumber || "—"}</span></div>
-              <div class="bio-item"><span class="bio-label">Class & Sec:</span><span class="bio-val">${exam.class?.name || "—"} ${exam.class?.section ? `(${exam.class.section})` : ""}</span></div>
-              <div class="bio-item"><span class="bio-label">Exam Title:</span><span class="bio-val">${exam.name}</span></div>
+            <div class="bio-section">
+              <div class="bio-grid">
+                <div class="bio-item"><span class="bio-label">Student Name:</span><span class="bio-val">${student.student?.firstName || ""} ${student.student?.lastName || ""}</span></div>
+                <div class="bio-item"><span class="bio-label">Roll Number:</span><span class="bio-val">${student.student?.rollNumber || "—"}</span></div>
+                <div class="bio-item"><span class="bio-label">Class & Sec:</span><span class="bio-val">${exam.class?.name || "—"} ${exam.class?.section ? `(${exam.class.section})` : ""}</span></div>
+                <div class="bio-item"><span class="bio-label">Exam Title:</span><span class="bio-val">${exam.name}</span></div>
+              </div>
+              <div class="student-photo-box">
+                ${studentPhotoUrl ? `<img src="${studentPhotoUrl}" alt="Student Photo" />` : `<div class="student-photo-placeholder">Student Photo</div>`}
+              </div>
             </div>
 
             <div class="section-title">Examination Performance</div>
@@ -357,6 +375,7 @@ const ViewModal = ({ student, exam, schoolName, schoolLogo, onClose }) => {
       ? schoolLogo
       : `https://api.nullstacksloution.online${schoolLogo}`
     : null;
+  const studentPhoto = getStudentPhotoUrl(student.student?.profileImage);
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4 overflow-y-auto">
@@ -393,6 +412,35 @@ const ViewModal = ({ student, exam, schoolName, schoolLogo, onClose }) => {
 
         {/* Modal Body */}
         <div className="p-6 space-y-4 bg-[#fffaf6]/30">
+          {/* Student Profile Card with Photo */}
+          <div className="flex items-center gap-3.5 bg-white p-3 rounded border border-slate-200 shadow-sm">
+            <div className="w-12 h-12 rounded-full overflow-hidden bg-slate-100 border border-slate-200 shrink-0 flex items-center justify-center">
+              {studentPhoto ? (
+                <img
+                  src={studentPhoto}
+                  alt={student.student?.firstName}
+                  className="w-full h-full object-cover"
+                  onError={(e) => {
+                    e.target.style.display = "none";
+                    if (e.target.nextSibling) e.target.nextSibling.style.display = "flex";
+                  }}
+                />
+              ) : null}
+              <span className={`text-base font-bold text-slate-600 ${studentPhoto ? "hidden" : "flex"}`}>
+                {student.student?.firstName?.charAt(0) || "S"}
+              </span>
+            </div>
+            <div className="flex-1 min-w-0">
+              <h4 className="text-sm font-bold text-slate-800 truncate">
+                {student.student?.firstName} {student.student?.lastName}
+              </h4>
+              <p className="text-xs text-slate-500 mt-0.5">
+                Roll No: <span className="font-mono font-bold text-slate-700">{student.student?.rollNumber || "—"}</span>
+                {exam?.class?.name ? ` · Class: ${exam.class.name} ${exam.class.section ? `(${exam.class.section})` : ""}` : ""}
+              </p>
+            </div>
+          </div>
+
           <div className="flex items-center justify-between px-3.5 py-2 bg-white rounded border border-slate-200">
             <span className="text-xs text-slate-500 font-semibold">Subject / Exam:</span>
             <span className="text-xs font-bold text-[#326080]">
@@ -531,6 +579,43 @@ export default function ResultReport() {
     XLSX.writeFile(wb, "results.xlsx");
   };
 
+  const exportPDF = () => {
+    if (!filtered.length) {
+      toast.error("No results to export.");
+      return;
+    }
+    const passedCount = filtered.filter((r) => r.isPassed).length;
+    const failedCount = filtered.length - passedCount;
+    const passRate = ((passedCount / filtered.length) * 100).toFixed(0);
+
+    exportProfessionalPDF({
+      title: "Official Examination Result Gazette",
+      subtitle: `Exam: ${examObj?.name || "Term Exam"}  |  Subject: ${examObj?.subject || "—"}  |  Class: ${examObj?.class?.name || "—"}`,
+      schoolName,
+      columns: ["Roll No", "Student Name", "Total Marks", "Obtained", "Percentage", "Grade", "Status"],
+      data: filtered.map((r) => {
+        const pct = examObj?.totalMarks ? ((r.obtainedMarks / examObj.totalMarks) * 100).toFixed(1) : 0;
+        const grade = r.grade || calculateGrade(parseFloat(pct));
+        return [
+          r.student?.rollNumber || "—",
+          r.student ? `${r.student.firstName} ${r.student.lastName}` : "—",
+          examObj?.totalMarks || 100,
+          r.obtainedMarks,
+          `${pct}%`,
+          grade,
+          r.isPassed ? "PASSED" : "FAILED",
+        ];
+      }),
+      fileName: `Result_Gazette_${examObj?.name || "Exam"}.pdf`,
+      stats: [
+        { label: "Total Candidates", value: filtered.length },
+        { label: "Passed", value: passedCount },
+        { label: "Failed", value: failedCount },
+        { label: "Pass Rate", value: `${passRate}%` },
+      ],
+    });
+  };
+
   return (
     <div className="space-y-3">
       {/* Header */}
@@ -574,9 +659,10 @@ export default function ResultReport() {
               className="w-full pl-9 pr-4 py-2 text-sm border border-slate-300 rounded-md bg-white focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none" />
           </div>
           <div className="flex gap-2 ml-auto">
-            <button onClick={exportCSV}   className="p-2 bg-slate-100 hover:bg-slate-200 rounded-md transition"><FaFileCsv className="text-slate-600 w-4 h-4" /></button>
-            <button onClick={exportExcel} className="p-2 bg-emerald-50 hover:bg-emerald-100 rounded-md transition"><FaFileExcel className="text-emerald-600 w-4 h-4" /></button>
-            <button onClick={() => window.print()} className="p-2 bg-indigo-50 hover:bg-indigo-100 rounded-md transition"><FaPrint className="text-indigo-600 w-4 h-4" /></button>
+            <button onClick={exportCSV}   className="p-2 bg-slate-100 hover:bg-slate-200 rounded-md transition" title="Export CSV"><FaFileCsv className="text-slate-600 w-4 h-4" /></button>
+            <button onClick={exportExcel} className="p-2 bg-emerald-50 hover:bg-emerald-100 rounded-md transition" title="Export Excel"><FaFileExcel className="text-emerald-600 w-4 h-4" /></button>
+            <button onClick={exportPDF}   className="p-2 bg-rose-50 hover:bg-rose-100 rounded-md transition" title="Export Professional PDF"><FaFilePdf className="text-rose-600 w-4 h-4" /></button>
+            <button onClick={() => printClassResultGazette(filtered, examObj, schoolName, schoolLogo)} className="p-2 bg-[#326080]/10 hover:bg-[#326080]/20 rounded-md transition" title="Print Official Result Gazette"><FaPrint className="text-[#326080] w-4 h-4" /></button>
           </div>
         </div>
       </div>
@@ -609,6 +695,8 @@ export default function ResultReport() {
               ) : filtered.map((r) => {
                 const pct   = examObj ? ((r.obtainedMarks / examObj.totalMarks)*100).toFixed(1) : 0;
                 const grade = r.grade || calculateGrade(parseFloat(pct));
+                const studentPhoto = getStudentPhotoUrl(r.student?.profileImage);
+
                 return (
                   <tr key={r._id} className="border-b border-slate-100 hover:bg-slate-50 transition">
                     <td className="px-5 py-3.5">
@@ -616,8 +704,21 @@ export default function ResultReport() {
                     </td>
                     <td className="px-5 py-3.5">
                       <div className="flex items-center gap-2.5">
-                        <div className="w-8 h-8 rounded-md bg-gradient-to-br from-indigo-500 to-violet-500 flex items-center justify-center text-white font-bold text-xs flex-shrink-0">
-                          {r.student?.firstName?.charAt(0)}
+                        <div className="w-8 h-8 rounded-full overflow-hidden bg-slate-100 border border-slate-200 flex items-center justify-center flex-shrink-0">
+                          {studentPhoto ? (
+                            <img
+                              src={studentPhoto}
+                              alt={r.student?.firstName}
+                              className="w-full h-full object-cover"
+                              onError={(e) => {
+                                e.target.style.display = "none";
+                                if (e.target.nextSibling) e.target.nextSibling.style.display = "flex";
+                              }}
+                            />
+                          ) : null}
+                          <span className={`font-bold text-xs text-indigo-600 ${studentPhoto ? "hidden" : "flex"}`}>
+                            {r.student?.firstName?.charAt(0) || "S"}
+                          </span>
                         </div>
                         <p className="font-semibold text-slate-800">{r.student?.firstName} {r.student?.lastName}</p>
                       </div>
@@ -668,13 +769,27 @@ export default function ResultReport() {
               const grade = r.grade || calculateGrade(parseFloat(pct));
               const colors = ["bg-indigo-100 text-indigo-700", "bg-purple-100 text-purple-700", "bg-emerald-100 text-emerald-700", "bg-amber-100 text-amber-700"];
               const avatarColor = colors[idx % colors.length];
+              const studentPhoto = getStudentPhotoUrl(r.student?.profileImage);
 
               return (
                 <div key={r._id} className="bg-white p-4 rounded-md border border-slate-100 shadow-sm flex flex-col gap-3">
                   <div className="flex justify-between items-start">
                     <div className="flex items-center gap-2.5">
-                      <div className={`w-8 h-8 rounded-full ${avatarColor} font-bold text-xs flex items-center justify-center`}>
-                        {r.student?.firstName?.charAt(0) || "S"}
+                      <div className="w-9 h-9 rounded-full overflow-hidden bg-slate-100 border border-slate-200 flex items-center justify-center flex-shrink-0">
+                        {studentPhoto ? (
+                          <img
+                            src={studentPhoto}
+                            alt={r.student?.firstName}
+                            className="w-full h-full object-cover"
+                            onError={(e) => {
+                              e.target.style.display = "none";
+                              if (e.target.nextSibling) e.target.nextSibling.style.display = "flex";
+                            }}
+                          />
+                        ) : null}
+                        <span className={`font-bold text-xs ${avatarColor} ${studentPhoto ? "hidden" : "flex"} w-full h-full items-center justify-center`}>
+                          {r.student?.firstName?.charAt(0) || "S"}
+                        </span>
                       </div>
                       <div>
                         <p className="font-semibold text-slate-800 text-sm">{r.student?.firstName} {r.student?.lastName}</p>
@@ -721,7 +836,15 @@ export default function ResultReport() {
         )}
       </div>
 
-      {selectedResult && <ViewModal student={selectedResult} exam={examObj} onClose={() => setSelectedResult(null)} />}
+      {selectedResult && (
+        <ViewModal
+          student={selectedResult}
+          exam={examObj}
+          schoolName={schoolName}
+          schoolLogo={schoolLogo}
+          onClose={() => setSelectedResult(null)}
+        />
+      )}
     </div>
   );
 }

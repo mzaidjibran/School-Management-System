@@ -2,11 +2,11 @@ import { useState, useEffect, useRef } from "react";
 import DataTable from "react-data-table-component";
 import { FaSearch, FaFileCsv, FaFileExcel, FaFilePdf } from "react-icons/fa";
 import * as XLSX from "xlsx";
-import jsPDF from "jspdf";
-import autoTable from "jspdf-autotable";
 import { saveAs } from "file-saver";
 import createTeacher, { getAllTeachers, updateTeacher, deleteTeacher } from "../../api/Teacher_Api.js";
 import toast from "react-hot-toast";
+import { useAuth } from "../auth/useAuth.js";
+import { exportProfessionalPDF } from "../../utils/pdfHelper.js";
 
 const API_BASE = import.meta.env.VITE_API_BASE || "http://localhost:5000";
 
@@ -579,6 +579,7 @@ const DeleteModal = ({ isOpen, teacher, onConfirm, onCancel, isDeleting }) => {
 
 // ==================== MAIN COMPONENT ====================
 export default function TeacherDataTable() {
+  const { schoolName } = useAuth();
   const [teachers, setTeachers] = useState([]);
   const [filteredTeachers, setFilteredTeachers] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -695,18 +696,27 @@ export default function TeacherDataTable() {
   };
 
   const exportPDF = () => {
-    const doc = new jsPDF();
-    doc.text("Teachers List", 14, 10);
-    autoTable(doc, {
-      startY: 20,
-      head: [["Name", "Subject", "Phone", "Email", "Qualification", "Experience", "Joining Date", "Status"]],
-      body: filteredTeachers.map((t) => [
-        t.fullName || t.name, t.subject, t.phone, t.email, t.qualification, t.experience, t.joiningDate?.split("T")[0], formatStatus(t.status),
+    exportProfessionalPDF({
+      title: "Faculty & Staff Directory",
+      schoolName,
+      columns: ["Name", "Subject", "Phone", "Email", "Qualification", "Experience", "Joining Date", "Status"],
+      data: filteredTeachers.map((t) => [
+        t.fullName || t.name,
+        t.subject || "—",
+        t.phone || "—",
+        t.email || "—",
+        t.qualification || "—",
+        t.experience || "—",
+        t.joiningDate ? t.joiningDate.split("T")[0] : "—",
+        formatStatus(t.status),
       ]),
-      theme: "striped",
-      headStyles: { fillColor: [79, 70, 229] },
+      fileName: "Teachers_Directory.pdf",
+      stats: [
+        { label: "Total Faculty", value: filteredTeachers.length },
+        { label: "Active", value: filteredTeachers.filter((t) => !t.status || t.status === "active").length },
+        { label: "Subjects Covered", value: new Set(filteredTeachers.map((t) => t.subject).filter(Boolean)).size },
+      ],
     });
-    doc.save("teachers.pdf");
   };
 
   const parseCSV = (text) => {

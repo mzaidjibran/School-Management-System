@@ -166,7 +166,7 @@ export const getExamResults = async (req, res) => {
     }
 
     const results = await Result.find({ exam: req.params.examId })
-      .populate("student", "firstName lastName rollNumber");
+      .populate("student", "firstName lastName rollNumber profileImage");
 
     const summary = {
       total:   results.length,

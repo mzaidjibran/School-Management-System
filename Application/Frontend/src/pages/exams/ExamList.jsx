@@ -11,16 +11,17 @@ import {
   FaClock,
   FaCalendarCheck,
   FaTimesCircle,
+  FaPrint,
 } from "react-icons/fa";
 import * as XLSX from "xlsx";
-import jsPDF from "jspdf";
-import autoTable from "jspdf-autotable";
 import { saveAs } from "file-saver";
 import { getAllExams, deleteExam, updateExam } from "../../api/Exam_Api.js";
 import { getAllClasses } from "../../api/Class_Api.js";
 import toast from "react-hot-toast";
 import { confirmToast } from "../../utils/toastHelpers.jsx";
 import { useAuth } from "../auth/useAuth.js";
+import { createPortal } from "react-dom";
+import { exportProfessionalPDF } from "../../utils/pdfHelper.js";
 
 const STATUS_MAP = {
   scheduled: {
@@ -331,9 +332,9 @@ const ExamNoticeModal = ({ exam, schoolName, schoolLogo, onClose }) => {
     }, 300);
   };
 
-  return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4 overflow-y-auto">
-      <div className="bg-white rounded-md shadow-2xl w-full max-w-2xl overflow-hidden my-auto border border-slate-200">
+  return createPortal(
+    <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/60 backdrop-blur-sm p-4 overflow-y-auto">
+      <div className="bg-white rounded-md shadow-2xl w-full max-w-2xl overflow-hidden my-auto border border-slate-200 animate-scaleIn">
         {/* Notice Header - School Branding */}
         <div className="bg-[#326080] text-white px-6 py-5 flex items-center justify-between">
           <div className="flex items-center gap-3.5">
@@ -501,7 +502,8 @@ const ExamNoticeModal = ({ exam, schoolName, schoolLogo, onClose }) => {
           </button>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 };
 
@@ -626,25 +628,26 @@ export default function ExamList() {
     XLSX.writeFile(wb, "exams.xlsx");
   };
   const exportPDF = () => {
-    const doc = new jsPDF();
-    doc.text("Exam Schedule", 14, 10);
-    autoTable(doc, {
-      startY: 20,
-      head: [
-        ["Exam Name", "Class", "Subject", "Type", "Date", "Marks", "Status"],
-      ],
-      body: filtered.map((e) => [
+    exportProfessionalPDF({
+      title: "Examination Schedule & Timetable",
+      schoolName: schoolName,
+      columns: ["Exam Name", "Class", "Subject", "Type", "Exam Date", "Total Marks", "Status"],
+      data: filtered.map((e) => [
         e.name,
         `${e.class?.name || "—"} ${e.class?.section || ""}`,
         e.subject,
         EXAM_TYPE_LABELS[e.examType] || e.examType,
         e.examDate ? new Date(e.examDate).toLocaleDateString() : "—",
         e.totalMarks,
-        e.status,
+        e.status ? e.status.toUpperCase() : "SCHEDULED",
       ]),
-      headStyles: { fillColor: [79, 70, 229] },
+      fileName: "Exam_Schedule.pdf",
+      stats: [
+        { label: "Total Exams", value: filtered.length },
+        { label: "Scheduled", value: filtered.filter((e) => e.status === "scheduled").length },
+        { label: "Completed", value: filtered.filter((e) => e.status === "completed").length },
+      ],
     });
-    doc.save("exams.pdf");
   };
 
   const classOptions = classes.map((c) => ({

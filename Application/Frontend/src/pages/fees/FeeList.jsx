@@ -4,8 +4,6 @@ import {
   FaFileCsv, FaFileExcel, FaFilePdf, FaTrash
 } from "react-icons/fa";
 import * as XLSX from "xlsx";
-import jsPDF from "jspdf";
-import autoTable from "jspdf-autotable";
 import { saveAs } from "file-saver";
 import { getAllFees, updateFee, payFee, createFee, deleteFee } from "../../api/Fee_Api.js";
 import { getAllClasses } from "../../Api/Class_Api.js";
@@ -13,6 +11,7 @@ import { getAllStudents } from "../../Api/Student_Api.js";
 import { confirmToast } from "../../utils/toastHelpers.jsx";
 import toast from "react-hot-toast";
 import { useAuth } from "../../pages/auth/useAuth.js";
+import { exportProfessionalPDF } from "../../utils/pdfHelper.js";
 
 const MONTHS = ["January","February","March","April","May","June","July","August","September","October","November","December"];
 
@@ -531,6 +530,7 @@ const CollectFeeModal = ({ students, classes, onClose, onSuccess }) => {
 
 // ---------- Main Component ----------
 export default function FeeRecords() {
+  const { schoolName } = useAuth();
   const [records, setRecords] = useState([]);
   const [filtered, setFiltered] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -746,24 +746,31 @@ export default function FeeRecords() {
   };
 
   const exportPDF = () => {
-    const doc = new jsPDF();
-    doc.text("Fee Records", 14, 10);
-    autoTable(doc, {
-      startY: 20,
-      head: [["Roll No", "Student", "Fee Type", "Month", "Total", "Paid", "Remaining", "Status"]],
-      body: filtered.map((r) => [
+    const totalDue = filtered.reduce((sum, r) => sum + (r.amount || 0), 0);
+    const totalCollected = filtered.reduce((sum, r) => sum + (r.paidAmount || 0), 0);
+    const totalOutstanding = totalDue - totalCollected;
+
+    exportProfessionalPDF({
+      title: "Student Fee Ledger & Collection Statement",
+      schoolName,
+      columns: ["Roll No", "Student Name", "Fee Type", "Month", "Total (PKR)", "Paid (PKR)", "Balance (PKR)", "Status"],
+      data: filtered.map((r) => [
         r.student?.rollNumber || "—",
         r.student ? `${r.student.firstName} ${r.student.lastName}` : "—",
-        r.feeType,
+        (r.feeType || "tuition").toUpperCase(),
         r.month ? MONTHS[r.month - 1] : "—",
-        r.amount,
-        r.paidAmount,
-        r.amount - r.paidAmount,
-        statusLabel(r.status),
+        r.amount || 0,
+        r.paidAmount || 0,
+        (r.amount || 0) - (r.paidAmount || 0),
+        statusLabel(r.status).toUpperCase(),
       ]),
-      headStyles: { fillColor: [79, 70, 229] },
+      fileName: "Fee_Ledger.pdf",
+      stats: [
+        { label: "Total Billed", value: `PKR ${totalDue.toLocaleString()}` },
+        { label: "Collected", value: `PKR ${totalCollected.toLocaleString()}` },
+        { label: "Outstanding", value: `PKR ${totalOutstanding.toLocaleString()}` },
+      ],
     });
-    doc.save("fee_records.pdf");
   };
 
   const handleDelete = (id) => {

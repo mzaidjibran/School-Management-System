@@ -1,10 +1,10 @@
 import { useState, useEffect } from "react";
 import { FaFileCsv, FaFileExcel, FaFilePdf } from "react-icons/fa";
 import * as XLSX from "xlsx";
-import jsPDF from "jspdf";
-import autoTable from "jspdf-autotable";
 import { saveAs } from "file-saver";
 import { getAllFees, getPendingFees } from "../../api/Fee_Api.js";
+import { useAuth } from "../auth/useAuth.js";
+import { exportProfessionalPDF } from "../../utils/pdfHelper.js";
 
 const MONTHS_SHORT = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
 const MONTHS_FULL = ["January","February","March","April","May","June","July","August","September","October","November","December"];
@@ -43,6 +43,7 @@ const BarRow = ({ label, value, max, color }) => (
 );
 
 export default function FeeReports() {
+  const { schoolName } = useAuth();
   const [allFees, setAllFees] = useState([]);
   const [pendingFees, setPendingFees] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -170,23 +171,30 @@ export default function FeeReports() {
   };
 
   const exportPDF = () => {
-    const doc = new jsPDF();
-    doc.text("Fee Report", 14, 10);
-    autoTable(doc, {
-      startY: 20,
-      head: [["Student", "Roll No", "Fee Type", "Month", "Amount", "Paid", "Status"]],
-      body: filteredFees.map((f) => [
+    const totalAmount = filteredFees.reduce((sum, f) => sum + (f.amount || 0), 0);
+    const totalPaid = filteredFees.reduce((sum, f) => sum + (f.paidAmount || 0), 0);
+
+    exportProfessionalPDF({
+      title: "Fee Financial Analytics & Audit Report",
+      subtitle: `Date Range: ${startDate} to ${endDate}`,
+      schoolName,
+      columns: ["Student Name", "Roll No", "Fee Type", "Month", "Amount (PKR)", "Paid (PKR)", "Status"],
+      data: filteredFees.map((f) => [
         f.student ? `${f.student.firstName} ${f.student.lastName}` : "—",
         f.student?.rollNumber || "—",
-        f.feeType,
+        (f.feeType || "tuition").toUpperCase(),
         f.month ? MONTHS_FULL[f.month - 1] : "—",
-        f.amount,
-        f.paidAmount,
-        f.status,
+        f.amount || 0,
+        f.paidAmount || 0,
+        (f.status || "unpaid").toUpperCase(),
       ]),
-      headStyles: { fillColor: [79, 70, 229] },
+      fileName: `Fee_Report_${startDate}_to_${endDate}.pdf`,
+      stats: [
+        { label: "Total Billed", value: `PKR ${totalAmount.toLocaleString()}` },
+        { label: "Total Received", value: `PKR ${totalPaid.toLocaleString()}` },
+        { label: "Net Pending", value: `PKR ${(totalAmount - totalPaid).toLocaleString()}` },
+      ],
     });
-    doc.save("fee_report.pdf");
   };
 
   if (loading)

@@ -9,8 +9,6 @@ import {
   FaTrash,
 } from "react-icons/fa";
 import * as XLSX from "xlsx";
-import jsPDF from "jspdf";
-import autoTable from "jspdf-autotable";
 import { saveAs } from "file-saver";
 import {
   getAllClasses,
@@ -21,6 +19,8 @@ import {
 import { getAllTeachers } from "../../api/Teacher_Api.js";
 import toast from "react-hot-toast";
 import { confirmToast } from "../../utils/toastHelpers.jsx";
+import { useAuth } from "../auth/useAuth.js";
+import { exportProfessionalPDF } from "../../utils/pdfHelper.js";
 
 const API_BASE = import.meta.env.VITE_API_BASE || "http://localhost:5000";
 
@@ -495,6 +495,7 @@ const ClassModal = ({ isOpen, onClose, cls, mode, onSave, teachers }) => {
 };
 
 export default function ClassList() {
+  const { schoolName } = useAuth();
   const [classes, setClasses] = useState([]);
   const [filtered, setFiltered] = useState([]);
   const [teachers, setTeachers] = useState([]);
@@ -815,37 +816,38 @@ export default function ClassList() {
     XLSX.writeFile(wb, "classes.xlsx");
   };
   const exportPDF = () => {
-    const doc = new jsPDF();
-    doc.text("Classes List", 14, 10);
-    autoTable(doc, {
-      startY: 20,
-      head: [
-        [
-          "Class",
-          "Section",
-          "Academic Year",
-          "Teacher",
-          "Capacity",
-          "Room",
-          "Shift",
-          "Status",
-        ],
+    exportProfessionalPDF({
+      title: "Class & Section Master Directory",
+      schoolName,
+      columns: [
+        "Class",
+        "Section",
+        "Academic Year",
+        "Teacher",
+        "Capacity",
+        "Room",
+        "Shift",
+        "Status",
       ],
-      body: filtered.map((c) => [
+      data: filtered.map((c) => [
         c.name,
-        c.section,
-        c.academicYear,
+        c.section || "—",
+        c.academicYear || "—",
         c.classTeacher
-          ? `${c.classTeacher.firstName} ${c.classTeacher.lastName}`
+          ? `${c.classTeacher.firstName || ""} ${c.classTeacher.lastName || ""}`.trim()
           : "Not Assigned",
-        c.capacity,
-        c.room,
-        c.shift,
-        c.isActive ? "Active" : "Inactive",
+        c.capacity || "—",
+        c.room || "—",
+        c.shift || "—",
+        c.isActive ? "ACTIVE" : "INACTIVE",
       ]),
-      headStyles: { fillColor: [79, 70, 229] },
+      fileName: "Classes_Directory.pdf",
+      stats: [
+        { label: "Total Classes", value: filtered.length },
+        { label: "Active", value: filtered.filter((c) => c.isActive).length },
+        { label: "Total Capacity", value: filtered.reduce((acc, c) => acc + (Number(c.capacity) || 0), 0) },
+      ],
     });
-    doc.save("classes.pdf");
   };
 
   const openModal = (cls, mode) => {
