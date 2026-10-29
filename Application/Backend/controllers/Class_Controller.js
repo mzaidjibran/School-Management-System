@@ -1,3 +1,5 @@
+import { Student } from "../models/Student_Model.js";
+import { Result } from "../models/Exam_Model.js";
 import {Class} from "../models/Class_Model.js";
 import { createNotificationHelper } from "./Notification_Controller.js";
 
@@ -179,5 +181,168 @@ export const deleteClass = async (request, response) => {
       error: true,
       message: error.message,
     });
+  }
+};
+
+// ─── Get Promotion Preview ─────────────────────────────────────────────────────
+export const getPromotionPreview = async (request, response) => {
+  try {
+    const ownerId = request.user && request.user.role === "teacher" ? request.user.createdBy : request.userId;
+    const classId = request.params.id;
+
+    const sourceClass = await Class.findOne({ _id: classId, createdBy: ownerId });
+    if (!sourceClass) {
+      return response.status(404).json({ success: false, error: true, message: "Class not found" });
+    }
+
+    const students = await Student.find({ currentClass: classId, createdBy: ownerId, status: { $ne: "transferred" } })
+      .select("firstName lastName rollNumber admissionNumber status profileImage")
+      .sort({ rollNumber: 1 });
+
+    const studentIds = students.map((s) => s._id);
+
+    // Fetch latest exam results for these students
+    const results = await Result.find({ student: { $in: studentIds } })
+      .populate("exam", "name totalMarks passingMarks")
+      .sort({ createdAt: -1 })
+      .lean();
+
+    const resultMap = {};
+    results.forEach((r) => {
+      const key = r.student.toString();
+      if (!resultMap[key]) {
+        resultMap[key] = r;
+      }
+    });
+
+    const isMatric = /10|matric/i.test(sourceClass.name);
+
+    const previewList = students.map((s) => {
+      const res = resultMap[s._id.toString()];
+      const isPass = res ? res.status === "pass" : true;
+      return {
+        _id: s._id,
+        name: `${s.firstName} ${s.lastName || ""}`.trim(),
+        rollNumber: s.rollNumber || "N/A",
+        admissionNumber: s.admissionNumber || "N/A",
+        status: s.status,
+        profileImage: s.profileImage,
+        latestExam: res
+          ? {
+              examName: res.exam?.name || "Exam",
+              obtainedMarks: res.obtainedMarks,
+              totalMarks: res.exam?.totalMarks || 100,
+              grade: res.grade || "N/A",
+              status: res.status,
+            }
+          : null,
+        recommendedAction: !isPass ? "repeat" : isMatric ? "graduate" : "promote",
+      };
+    });
+
+    return response.status(200).json({
+      success: true,
+      error: false,
+      data: {
+        sourceClass: {
+          id: sourceClass._id,
+          name: sourceClass.name,
+          section: sourceClass.section,
+          academicYear: sourceClass.academicYear,
+          isMatric,
+        },
+        students: previewList,
+      },
+    });
+  } catch (error) {
+    return response.status(500).json({ success: false, error: true, message: error.message });
+  }
+};
+
+// ─── Execute Promotion / Graduation ────────────────────────────────────────────
+export const promoteStudents = async (request, response) => {
+  try {
+    const ownerId = request.user && request.user.role === "teacher" ? request.user.createdBy : request.userId;
+    const { sourceClassId, targetClassId, studentIds, action } = request.body;
+
+    if (!sourceClassId || !action || !Array.isArray(studentIds) || studentIds.length === 0) {
+      return response.status(400).json({
+        success: false,
+        error: true,
+        message: "Source class, action, and at least one student must be selected.",
+      });
+    }
+
+    const sourceClass = await Class.findOne({ _id: sourceClassId, createdBy: ownerId });
+    if (!sourceClass) {
+      return response.status(404).json({ success: false, error: true, message: "Source class not found." });
+    }
+
+    if (action === "graduate") {
+      const res = await Student.updateMany(
+        { _id: { $in: studentIds }, createdBy: ownerId },
+        { $set: { status: "graduated" } }
+      );
+
+      await createNotificationHelper(
+        "Students Graduated",
+        `${studentIds.length} students from class "${sourceClass.name}" were marked as Graduated (Alumni).`,
+        "student",
+        ownerId
+      );
+
+      return response.status(200).json({
+        success: true,
+        error: false,
+        message: `${studentIds.length} students from "${sourceClass.name}" have been marked as Graduated (Alumni)!`,
+        modifiedCount: res.modifiedCount,
+      });
+    } else if (action === "promote") {
+      if (!targetClassId) {
+        return response.status(400).json({
+          success: false,
+          error: true,
+          message: "Target class is required for promotion.",
+        });
+      }
+
+      const targetClass = await Class.findOne({ _id: targetClassId, createdBy: ownerId });
+      if (!targetClass) {
+        return response.status(404).json({ success: false, error: true, message: "Target class not found." });
+      }
+
+      const res = await Student.updateMany(
+        { _id: { $in: studentIds }, createdBy: ownerId },
+        {
+          $set: {
+            currentClass: targetClass._id,
+            section: targetClass.section || "A",
+            status: "active",
+          },
+        }
+      );
+
+      await createNotificationHelper(
+        "Students Promoted",
+        `${studentIds.length} students were successfully promoted from "${sourceClass.name}" to "${targetClass.name}".`,
+        "class",
+        ownerId
+      );
+
+      return response.status(200).json({
+        success: true,
+        error: false,
+        message: `${studentIds.length} students successfully promoted to "${targetClass.name}" (${targetClass.section})!`,
+        modifiedCount: res.modifiedCount,
+      });
+    } else {
+      return response.status(400).json({
+        success: false,
+        error: true,
+        message: "Invalid action. Must be 'promote' or 'graduate'.",
+      });
+    }
+  } catch (error) {
+    return response.status(500).json({ success: false, error: true, message: error.message });
   }
 };

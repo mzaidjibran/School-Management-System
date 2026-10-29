@@ -13,6 +13,8 @@ const router = express.Router();
 
 router.use(protect);
 
+router.get("/:id/promotion-preview", getPromotionPreview);
+router.post("/promote", promoteStudents);
 router.post("/", createClass);            // POST   /api/classes
 router.get("/", getAllClasses);           // GET    /api/classes
 router.get("/:id", getSingleClass);       // GET    /api/classes/:id

@@ -25,6 +25,7 @@ import BiometricUpload from "../pages/teachers/BiometricUpload";
 import ClassPage from "../pages/classes/ClassPage";
 import ClassList from "../pages/classes/ClassList";
 import AddClass from "../pages/classes/AddClass";
+import ClassPromotion from "../pages/classes/ClassPromotion";
 
 // Attendance
 import AttendancePage from "../pages/attendance/AttendancePage";
@@ -175,6 +176,7 @@ export default function AppRoutes() {
         <Route path="/classes" element={<PageRoute pageKey="classes"><ClassPage /></PageRoute>}>
           <Route index element={<ClassList />} />
           <Route path="add" element={<AddClass />} />
+          <Route path="promotion" element={<AdminRoute><ClassPromotion /></AdminRoute>} />
         </Route>
 
         {/* Attendance */}

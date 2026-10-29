@@ -84,3 +84,25 @@ export const deleteClass = async (id) => {
   }
   return result;
 };
+
+// ─── Promotion & Graduation ───────────────────────────────────────
+export const getPromotionPreview = async (classId) => {
+  const response = await fetch(`${API_BASE}/api/classes/${classId}/promotion-preview`, {
+    method: "GET",
+    headers: getHeaders(),
+  });
+  const result = await response.json();
+  if (!response.ok) throw new Error(result.message || "Failed to load promotion preview");
+  return result.data;
+};
+
+export const promoteStudents = async (data) => {
+  const response = await fetch(`${API_BASE}/api/classes/promote`, {
+    method: "POST",
+    headers: getHeaders(),
+    body: JSON.stringify(data),
+  });
+  const result = await response.json();
+  if (!response.ok) throw new Error(result.message || "Failed to execute promotion");
+  return result;
+};

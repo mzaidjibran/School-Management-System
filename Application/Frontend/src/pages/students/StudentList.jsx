@@ -452,6 +452,7 @@ export default function StudentList() {
   const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState("");
   const [classFilter, setClassFilter] = useState("");
+  const [statusFilter, setStatusFilter] = useState("all");
   const [selectedRows, setSelectedRows] = useState([]);
   const [modalOpen, setModalOpen] = useState(false);
   const [modalMode, setModalMode] = useState("view");
@@ -508,6 +509,7 @@ export default function StudentList() {
           : `https://ui-avatars.com/api/?name=${encodeURIComponent(
               s.Name || s.firstName || "S"
             )}&background=3b82f6&color=fff`,
+        status: s.status || "active",
         isNewThisMonth:
           new Date(s.admissionDate || s.createdAt).getMonth() === new Date().getMonth() &&
           new Date(s.admissionDate || s.createdAt).getFullYear() === new Date().getFullYear(),
@@ -850,7 +852,26 @@ export default function StudentList() {
     { name: "Name", selector: (row) => row.name, sortable: true, grow: 2, minWidth: "150px" },
     { name: "Class", selector: (row) => row.class, sortable: true, minWidth: "100px" },
     { name: "Roll No", selector: (row) => row.rollNumber, sortable: true, minWidth: "100px" },
-    { name: "Section", selector: (row) => row.section, sortable: true, minWidth: "100px" },
+    { name: "Section", selector: (row) => row.section, sortable: true, minWidth: "90px" },
+    {
+      name: "Status",
+      selector: (row) => row.status,
+      sortable: true,
+      minWidth: "110px",
+      cell: (row) => (
+        <span
+          className={`px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider ${
+            row.status === "graduated"
+              ? "bg-purple-100 text-purple-800"
+              : row.status === "inactive"
+              ? "bg-slate-200 text-slate-700"
+              : "bg-emerald-100 text-emerald-800"
+          }`}
+        >
+          {row.status || "active"}
+        </span>
+      ),
+    },
     { name: "Phone", selector: (row) => row.phone, sortable: true, minWidth: "120px" },
     { name: "Email", selector: (row) => row.email, sortable: true, grow: 2, minWidth: "185px" },
     { name: "Father Name", selector: (row) => row.fatherName, sortable: true, minWidth: "130px" },
