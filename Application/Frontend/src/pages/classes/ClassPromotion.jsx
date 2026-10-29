@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { getAllClasses, getPromotionPreview, promoteStudents } from "../../api/Class_Api.js";
 import toast from "react-hot-toast";
+import { confirmToast } from "../../utils/toastHelpers.jsx";
 import {
   GraduationCap,
   ArrowRight,
@@ -105,7 +106,26 @@ export default function ClassPromotion() {
     );
   };
 
-  const handleSubmit = async () => {
+  const executeAction = async () => {
+    try {
+      setSubmitting(true);
+      const res = await promoteStudents({
+        sourceClassId: selectedClassId,
+        targetClassId: action === "promote" ? targetClassId : null,
+        studentIds: selectedStudentIds,
+        action,
+      });
+
+      toast.success(res.message || "Operation completed successfully!");
+      await loadPreview(selectedClassId);
+    } catch (err) {
+      toast.error(err.message || "Failed to process students");
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const handleSubmit = () => {
     if (selectedStudentIds.length === 0) {
       return toast.error("Please select at least one student to continue.");
     }
@@ -118,30 +138,20 @@ export default function ClassPromotion() {
       return toast.error("Target class cannot be the same as the current class.");
     }
 
+    const targetClassName = classes.find((c) => c._id === targetClassId)?.name || "target class";
     const confirmMsg =
       action === "graduate"
-        ? `Are you sure you want to GRADUATE ${selectedStudentIds.length} student(s)? They will be moved to alumni archive and removed from active daily attendance.`
-        : `Are you sure you want to PROMOTE ${selectedStudentIds.length} student(s) to the selected class?`;
+        ? `Graduate ${selectedStudentIds.length} student(s) from "${sourceClass?.name}"? They will be archived as alumni.`
+        : `Promote ${selectedStudentIds.length} student(s) from "${sourceClass?.name}" to "${targetClassName}"?`;
 
-    if (!window.confirm(confirmMsg)) return;
-
-    try {
-      setSubmitting(true);
-      const res = await promoteStudents({
-        sourceClassId: selectedClassId,
-        targetClassId: action === "promote" ? targetClassId : null,
-        studentIds: selectedStudentIds,
-        action,
-      });
-
-      toast.success(res.message || "Operation completed successfully!");
-      // Reload current class preview
-      await loadPreview(selectedClassId);
-    } catch (err) {
-      toast.error(err.message || "Failed to process students");
-    } finally {
-      setSubmitting(false);
-    }
+    confirmToast(
+      confirmMsg,
+      executeAction,
+      {
+        confirmText: action === "graduate" ? "Graduate" : "Promote",
+        confirmClass: action === "graduate" ? "bg-purple-600 hover:bg-purple-700 text-white" : "bg-[#326080] hover:bg-[#254961] text-white",
+      }
+    );
   };
 
   const students = previewData?.students || [];
