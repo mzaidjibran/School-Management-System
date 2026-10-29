@@ -117,3 +117,5 @@ feeSchema.index({ status: 1 });
 feeSchema.index({ dueDate: 1 });
 
 export const Fee = mongoose.model("Fee", feeSchema);
+
+export default Fee;

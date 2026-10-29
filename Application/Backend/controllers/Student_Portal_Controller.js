@@ -2,10 +2,10 @@ import mongoose from "mongoose";
 import bcrypt from "bcrypt";
 import { Student } from "../models/Student_Model.js";
 import User_Model from "../models/User_Model.js";
-import Attendance from "../models/Attendence_Model.js";
+import { Attendance } from "../models/Attendence_Model.js";
 import TimeTable from "../models/TimeTable_model.js";
 import { Result, Exam } from "../models/Exam_Model.js";
-import Fee from "../models/Fee_Model.js";
+import { Fee } from "../models/Fee_Model.js";
 import Notice from "../models/Notice_Model.js";
 
 // Helper to resolve studentId
