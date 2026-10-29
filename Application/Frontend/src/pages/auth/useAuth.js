@@ -80,6 +80,7 @@ export const useAuth = () => {
     isAdmin: authState.userRole === "admin",
     isEmployee: authState.userRole === "employee",
     isTeacher: authState.userRole === "teacher",
+    isStudent: authState.userRole === "student",
     assignedPages: (() => {
       try {
         const u = localStorage.getItem("user");

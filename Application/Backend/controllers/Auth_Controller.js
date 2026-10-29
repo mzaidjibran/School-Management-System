@@ -1,3 +1,4 @@
+import { Student } from "../models/Student_Model.js";
 import User_Model from "../models/User_Model.js";
 import RefreshToken from "../models/refreshToken.js";
 import otpModel from "../models/otpModel.js";
@@ -84,7 +85,7 @@ export const SignUp = async (request, response) => {
 const getSafeUserWithSchool = async (user) => {
   if (!user) return null;
   const safeUser = toSafeUser(user);
-  if (user.role === "teacher" && user.createdBy) {
+  if ((user.role === "teacher" || user.role === "student") && user.createdBy) {
     const admin = await User_Model.findById(user.createdBy);
     if (admin) {
       safeUser.schoolName = admin.schoolName || "";
@@ -108,6 +109,26 @@ const getSafeUserWithSchool = async (user) => {
           : `/image/${user.schoolLogo.split(/[\\/]/).pop()}`
       : "";
   }
+
+  if (user.role === "student" && user.studentRef) {
+    try {
+      const studentDoc = await Student.findById(user.studentRef).populate("currentClass");
+      if (studentDoc) {
+        safeUser.studentInfo = {
+          studentId: studentDoc._id,
+          firstName: studentDoc.firstName,
+          lastName: studentDoc.lastName,
+          rollNumber: studentDoc.rollNumber,
+          admissionNumber: studentDoc.admissionNumber,
+          className: studentDoc.currentClass?.name || "",
+          section: studentDoc.section || "",
+          profileImage: studentDoc.profileImage || safeUser.profileImage,
+        };
+      }
+    } catch (e) {
+      console.error("Error populating studentInfo in auth:", e.message);
+    }
+  }
   return safeUser;
 };
 
@@ -122,19 +143,56 @@ export const SignIn = async (request, response) => {
         .json({
           success: false,
           error: true,
-          message: "Email and password are required!",
+          message: "Email or Roll Number and password are required!",
         });
 
-    const user = await User_Model.findOne({
-      email: email.toLowerCase().trim(),
+    const identifier = String(email).trim();
+    let user = await User_Model.findOne({
+      email: identifier.toLowerCase(),
     });
+
+    // If not found in User_Model, check if it is a student identifier (roll number, admission number, or email)
+    if (!user) {
+      const student = await Student.findOne({
+        $or: [
+          { rollNumber: identifier },
+          { admissionNumber: identifier },
+          { email: identifier.toLowerCase() },
+        ],
+        status: { $ne: "transferred" },
+      }).populate("createdBy");
+
+      if (student) {
+        user = await User_Model.findOne({ studentRef: student._id });
+        if (!user) {
+          const hashedPassword = await bcrypt.hash("123456", 10);
+          const studentEmail = student.email
+            ? student.email.toLowerCase().trim()
+            : `${String(student.rollNumber || student.admissionNumber).replace(/[^a-zA-Z0-9]/g, "")}@student.portal`;
+
+          user = await User_Model.create({
+            Name: `${student.firstName} ${student.lastName || ""}`.trim(),
+            email: studentEmail,
+            password: hashedPassword,
+            role: "student",
+            studentRef: student._id,
+            gender: student.gender || "male",
+            createdBy: student.createdBy?._id || student.createdBy,
+            schoolName: student.createdBy?.schoolName || "",
+            schoolLogo: student.createdBy?.schoolLogo || "",
+            profileImage: student.profileImage || null,
+          });
+        }
+      }
+    }
+
     if (!user || !(await bcrypt.compare(password, user.password)))
       return response
         .status(401)
         .json({
           success: false,
           error: true,
-          message: "Invalid email or password!",
+          message: "Invalid email, roll number, or password!",
         });
 
     const accessToken = generateAccessToken(user._id, user.role, user.email);

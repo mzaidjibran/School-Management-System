@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { Outlet } from "react-router-dom";
+import { Outlet, Navigate } from "react-router-dom";
 import ProHeader from "./Header.jsx";
 import Footer from "./Footer.jsx";
 import BranchSectionModal from "./BranchSectionModal.jsx";
@@ -8,10 +8,10 @@ import { useAuth } from "../../pages/auth/useAuth.js";
 
 export default function MainLayout() {
   const [modalOpen, setModalOpen] = useState(false);
-  const { isTeacher } = useAuth();
+  const { isTeacher, isStudent } = useAuth();
 
   useEffect(() => {
-    if (isTeacher) {
+    if (isTeacher || isStudent) {
       setModalOpen(false);
       return;
     }
@@ -23,13 +23,17 @@ export default function MainLayout() {
     }
 
     const handleOpen = () => {
-      if (!isTeacher) setModalOpen(true);
+      if (!isTeacher && !isStudent) setModalOpen(true);
     };
     window.addEventListener("open-branch-modal", handleOpen);
     return () => {
       window.removeEventListener("open-branch-modal", handleOpen);
     };
-  }, [isTeacher]);
+  }, [isTeacher, isStudent]);
+
+  if (isStudent) {
+    return <Navigate to="/student-portal" replace />;
+  }
 
   return (
     <div className="min-h-screen bg-gray-100 flex flex-col">

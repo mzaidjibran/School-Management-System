@@ -1,0 +1,300 @@
+import { useState, useEffect } from "react";
+import { getPortalResults } from "../../Api/Student_Portal_Api.js";
+import {
+  FileSpreadsheet,
+  Printer,
+  Award,
+  CheckCircle2,
+  XCircle,
+  AlertCircle,
+  Calendar,
+} from "lucide-react";
+
+export default function StudentResults() {
+  const [data, setData] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
+
+  useEffect(() => {
+    loadResults();
+  }, []);
+
+  const loadResults = async () => {
+    try {
+      setLoading(true);
+      setError(null);
+      const res = await getPortalResults();
+      setData(res);
+    } catch (err) {
+      setError(err.message || "Failed to load exam results");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handlePrintReport = (result) => {
+    if (!result || !data) return;
+    const { student } = data;
+    const exam = result.exam || {};
+    const API_BASE = import.meta.env.VITE_API_BASE || "http://localhost:5000";
+    const logoUrl = student.schoolLogo
+      ? student.schoolLogo.startsWith("http")
+        ? student.schoolLogo
+        : `${API_BASE}${student.schoolLogo}`
+      : "";
+    const photoUrl = student.profileImage
+      ? student.profileImage.startsWith("http")
+        ? student.profileImage
+        : `${API_BASE}${student.profileImage}`
+      : "";
+
+    const pct = exam.totalMarks ? Math.round((result.obtainedMarks / exam.totalMarks) * 100) : 0;
+
+    const html = `
+      <!DOCTYPE html>
+      <html>
+        <head>
+          <title>Report Card - ${student.name}</title>
+          <style>
+            @page { size: A4 portrait; margin: 15mm; }
+            body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; color: #0f172a; margin: 0; padding: 0; }
+            .report-card { border: 2px solid #326080; padding: 24px; border-radius: 8px; }
+            .header { display: flex; align-items: center; justify-content: space-between; border-bottom: 2px solid #e2e8f0; padding-bottom: 16px; margin-bottom: 20px; }
+            .school-info { display: flex; align-items: center; gap: 16px; }
+            .logo { width: 60px; height: 60px; object-fit: contain; }
+            .school-name { font-size: 22px; font-weight: 800; color: #326080; margin: 0; }
+            .school-sub { font-size: 12px; color: #64748b; margin: 3px 0 0; }
+            .student-section { display: flex; align-items: center; justify-content: space-between; background: #f8fafc; border: 1px solid #e2e8f0; padding: 16px; border-radius: 6px; margin-bottom: 24px; }
+            .student-details { font-size: 13px; line-height: 1.6; }
+            .student-photo { width: 75px; height: 90px; object-fit: cover; border: 1px solid #cbd5e1; border-radius: 4px; }
+            table { width: 100%; border-collapse: collapse; margin-bottom: 24px; font-size: 13px; }
+            th, td { border: 1px solid #cbd5e1; padding: 10px 12px; text-align: left; }
+            th { background: #326080; color: #ffffff; font-weight: 700; }
+            .center { text-align: center; }
+            .badge-pass { background: #dcfce7; color: #166534; font-weight: 700; padding: 3px 8px; border-radius: 4px; display: inline-block; }
+            .badge-fail { background: #fee2e2; color: #991b1b; font-weight: 700; padding: 3px 8px; border-radius: 4px; display: inline-block; }
+            .footer-sig { display: flex; justify-content: space-between; margin-top: 60px; padding-top: 20px; }
+            .sig-line { width: 160px; border-top: 1px dashed #94a3b8; text-align: center; font-size: 12px; font-weight: 600; padding-top: 6px; color: #475569; }
+          </style>
+        </head>
+        <body>
+          <div class="report-card">
+            <div class="header">
+              <div class="school-info">
+                ${logoUrl ? `<img class="logo" src="${logoUrl}" />` : ""}
+                <div>
+                  <h1 class="school-name">${student.schoolName || "School ERP"}</h1>
+                  <p class="school-sub">Official Student Examination Report Card</p>
+                </div>
+              </div>
+              <div style="text-align: right; font-size: 12px; color: #64748b;">
+                Date: ${new Date().toLocaleDateString()}
+              </div>
+            </div>
+
+            <div class="student-section">
+              <div class="student-details">
+                <div><strong>Student Name:</strong> ${student.name}</div>
+                <div><strong>Roll Number:</strong> ${student.rollNumber || "N/A"}</div>
+                <div><strong>Class:</strong> ${exam.class?.name || "Class"}</div>
+                <div><strong>Exam Title:</strong> ${exam.name}</div>
+              </div>
+              ${photoUrl ? `<img class="student-photo" src="${photoUrl}" />` : ""}
+            </div>
+
+            <table>
+              <thead>
+                <tr>
+                  <th>Subject</th>
+                  <th class="center">Total Marks</th>
+                  <th class="center">Passing Marks</th>
+                  <th class="center">Obtained Marks</th>
+                  <th class="center">Percentage</th>
+                  <th class="center">Grade</th>
+                  <th class="center">Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>${exam.subject || "All Subjects"}</strong></td>
+                  <td class="center">${exam.totalMarks || 100}</td>
+                  <td class="center">${exam.passingMarks || 40}</td>
+                  <td class="center"><strong>${result.obtainedMarks}</strong></td>
+                  <td class="center">${pct}%</td>
+                  <td class="center"><strong>${result.grade || "A"}</strong></td>
+                  <td class="center">
+                    <span class="${result.status === "pass" ? "badge-pass" : "badge-fail"}">
+                      ${result.status ? result.status.toUpperCase() : "PASS"}
+                    </span>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+
+            <div class="footer-sig">
+              <div class="sig-line">Class Teacher Signature</div>
+              <div class="sig-line">Principal / Controller</div>
+            </div>
+          </div>
+        </body>
+      </html>
+    `;
+
+    const printWin = window.open("", "_blank");
+    if (printWin) {
+      printWin.document.write(html);
+      printWin.document.close();
+      printWin.focus();
+      setTimeout(() => {
+        printWin.print();
+        printWin.close();
+      }, 300);
+    }
+  };
+
+  if (loading) {
+    return (
+      <div className="space-y-4 animate-pulse">
+        <div className="h-28 bg-slate-200 rounded-2xl w-full"></div>
+        <div className="h-64 bg-slate-200 rounded-2xl w-full"></div>
+      </div>
+    );
+  }
+
+  if (error || !data) {
+    return (
+      <div className="bg-red-50 border border-red-200 text-red-700 p-6 rounded-2xl text-center my-6">
+        <AlertCircle className="w-10 h-10 text-red-500 mx-auto mb-2" />
+        <h3 className="font-bold text-base mb-1">Results Error</h3>
+        <p className="text-xs text-red-600 mb-4">{error}</p>
+        <button
+          onClick={loadResults}
+          className="px-4 py-2 bg-red-600 text-white rounded-lg text-xs font-semibold hover:bg-red-700"
+        >
+          Retry
+        </button>
+      </div>
+    );
+  }
+
+  const results = data.results || [];
+  const total = results.length;
+  const passed = results.filter((r) => r.status === "pass").length;
+
+  return (
+    <div className="space-y-6">
+      {/* ── Page Header ── */}
+      <div>
+        <h1 className="text-xl sm:text-2xl font-black text-slate-800 tracking-tight">
+          Examination Results
+        </h1>
+        <p className="text-xs sm:text-sm text-slate-500">
+          View your academic marks, grades, and printable report cards
+        </p>
+      </div>
+
+      {/* ── Summary Cards ── */}
+      <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+        <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-xs">
+          <div className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">
+            Total Exams
+          </div>
+          <div className="text-2xl font-black text-slate-800 mt-1">{total}</div>
+        </div>
+
+        <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-xs">
+          <div className="text-[11px] font-bold text-emerald-600 uppercase tracking-wider">
+            Exams Passed
+          </div>
+          <div className="text-2xl font-black text-emerald-700 mt-1">{passed}</div>
+        </div>
+
+        <div className="col-span-2 sm:col-span-1 bg-gradient-to-br from-[#326080] to-[#254961] p-4 rounded-xl text-white shadow-xs">
+          <div className="text-[11px] font-bold uppercase tracking-wider text-white/80">
+            Success Rate
+          </div>
+          <div className="text-2xl font-black mt-1">
+            {total > 0 ? `${Math.round((passed / total) * 100)}%` : "100%"}
+          </div>
+        </div>
+      </div>
+
+      {/* ── Results Table ── */}
+      <div className="bg-white rounded-2xl border border-slate-200/90 shadow-xs overflow-hidden">
+        <div className="p-4 border-b border-slate-100 flex items-center justify-between">
+          <div className="flex items-center gap-2">
+            <FileSpreadsheet className="w-4 h-4 text-[#326080]" />
+            <h3 className="font-bold text-slate-800 text-sm">Exam Records</h3>
+          </div>
+        </div>
+
+        {results.length === 0 ? (
+          <div className="py-12 text-center text-slate-400 text-xs">
+            No exam results posted for this student yet.
+          </div>
+        ) : (
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-xs">
+              <thead className="bg-slate-50 border-b border-slate-200 text-slate-600 font-bold uppercase tracking-wider text-[10px]">
+                <tr>
+                  <th className="py-3 px-4">Exam Name</th>
+                  <th className="py-3 px-4">Subject</th>
+                  <th className="py-3 px-4 text-center">Total Marks</th>
+                  <th className="py-3 px-4 text-center">Obtained</th>
+                  <th className="py-3 px-4 text-center">Grade</th>
+                  <th className="py-3 px-4 text-center">Status</th>
+                  <th className="py-3 px-4 text-right">Action</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100 font-medium text-slate-700">
+                {results.map((r, i) => {
+                  const exam = r.exam || {};
+                  return (
+                    <tr key={i} className="hover:bg-slate-50/60 transition">
+                      <td className="py-3.5 px-4 font-bold text-slate-800">
+                        {exam.name || "Exam"}
+                      </td>
+                      <td className="py-3.5 px-4 font-semibold text-[#326080]">
+                        {exam.subject || "—"}
+                      </td>
+                      <td className="py-3.5 px-4 text-center text-slate-500">
+                        {exam.totalMarks || 100}
+                      </td>
+                      <td className="py-3.5 px-4 text-center font-extrabold text-slate-900 text-sm">
+                        {r.obtainedMarks}
+                      </td>
+                      <td className="py-3.5 px-4 text-center">
+                        <span className="inline-block px-2 py-0.5 rounded text-[11px] font-black bg-slate-100 text-slate-800">
+                          {r.grade || "A"}
+                        </span>
+                      </td>
+                      <td className="py-3.5 px-4 text-center">
+                        {r.status === "pass" ? (
+                          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800">
+                            <CheckCircle2 size={11} /> PASS
+                          </span>
+                        ) : (
+                          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-red-100 text-red-800">
+                            <XCircle size={11} /> FAIL
+                          </span>
+                        )}
+                      </td>
+                      <td className="py-3.5 px-4 text-right">
+                        <button
+                          onClick={() => handlePrintReport(r)}
+                          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold bg-[#326080]/10 hover:bg-[#326080] text-[#326080] hover:text-white transition"
+                        >
+                          <Printer size={13} /> Print
+                        </button>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}

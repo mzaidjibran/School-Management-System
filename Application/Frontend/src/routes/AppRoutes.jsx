@@ -73,6 +73,16 @@ import TermsOfService from "../pages/footer/TermsOfService";
 import Support from "../pages/footer/Support";
 import ContactUs from "../pages/footer/ContactUs";
 
+// Student Portal Components
+import StudentPortalLayout from "../pages/studentPortal/StudentPortalLayout";
+import StudentDashboard from "../pages/studentPortal/StudentDashboard";
+import StudentAttendance from "../pages/studentPortal/StudentAttendance";
+import StudentTimetable from "../pages/studentPortal/StudentTimetable";
+import StudentResults from "../pages/studentPortal/StudentResults";
+import StudentFees from "../pages/studentPortal/StudentFees";
+import StudentNotices from "../pages/studentPortal/StudentNotices";
+import StudentProfile from "../pages/studentPortal/StudentProfile";
+
 // ── Protected Route — login nahi to /login pe bhejo ──────────────
 function ProtectedRoute({ children }) {
   const { isLoggedIn } = useAuth();
@@ -82,7 +92,8 @@ function ProtectedRoute({ children }) {
 
 // ── Page Permission Route — checks teacher permissions ───────────
 function PageRoute({ pageKey, children }) {
-  const { isAdmin, assignedPages } = useAuth();
+  const { isAdmin, assignedPages, isStudent } = useAuth();
+  if (isStudent) return <Navigate to="/student-portal" replace />;
   if (isAdmin) return children;
   if (assignedPages.includes(pageKey)) return children;
   return <Navigate to="/" replace />;
@@ -90,18 +101,52 @@ function PageRoute({ pageKey, children }) {
 
 // ── Admin-Only Route ─────────────────────────────────────────────
 function AdminRoute({ children }) {
-  const { isAdmin } = useAuth();
+  const { isAdmin, isStudent } = useAuth();
+  if (isStudent) return <Navigate to="/student-portal" replace />;
   if (isAdmin) return children;
   return <Navigate to="/" replace />;
 }
 
 export default function AppRoutes() {
+  const { isLoggedIn, isStudent } = useAuth();
+
   return (
     <Routes>
-      {/* Public Route — sirf login */}
-      <Route path="/login" element={<Login />} />
+      {/* Public Route — login */}
+      <Route
+        path="/login"
+        element={
+          isLoggedIn ? (
+            isStudent ? (
+              <Navigate to="/student-portal" replace />
+            ) : (
+              <Navigate to="/" replace />
+            )
+          ) : (
+            <Login />
+          )
+        }
+      />
 
-      {/* Sab protected routes MainLayout ke andar */}
+      {/* ── Student Portal Routes (Isolated, Lightweight Layout) ── */}
+      <Route
+        path="/student-portal"
+        element={
+          <ProtectedRoute>
+            <StudentPortalLayout />
+          </ProtectedRoute>
+        }
+      >
+        <Route index element={<StudentDashboard />} />
+        <Route path="attendance" element={<StudentAttendance />} />
+        <Route path="timetable" element={<StudentTimetable />} />
+        <Route path="results" element={<StudentResults />} />
+        <Route path="fees" element={<StudentFees />} />
+        <Route path="notices" element={<StudentNotices />} />
+        <Route path="profile" element={<StudentProfile />} />
+      </Route>
+
+      {/* ── Admin & Staff Routes (MainLayout) ── */}
       <Route
         element={
           <ProtectedRoute>
@@ -189,8 +234,17 @@ export default function AppRoutes() {
         <Route path="/contact-us" element={<ContactUs />} />
       </Route>
 
-      {/* Koi bhi unknown route — login pe bhejo */}
-      <Route path="*" element={<Navigate to="/login" replace />} />
+      {/* Unknown route redirect */}
+      <Route
+        path="*"
+        element={
+          isLoggedIn && isStudent ? (
+            <Navigate to="/student-portal" replace />
+          ) : (
+            <Navigate to="/login" replace />
+          )
+        }
+      />
     </Routes>
   );
 }

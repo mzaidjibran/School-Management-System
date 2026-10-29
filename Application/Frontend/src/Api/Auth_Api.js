@@ -16,6 +16,7 @@ export const normalizeRole = (r) => {
   const lower = String(r).toLowerCase();
   if (lower === "admin" || lower === "administrator") return "admin";
   if (lower === "teacher") return "teacher";
+  if (lower === "student") return "student";
   if (lower === "employee") return "employee";
   return "employee";
 };

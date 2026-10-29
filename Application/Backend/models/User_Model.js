@@ -9,8 +9,13 @@ const userSchema = new mongoose.Schema(
     // ─── Role ─────────────────────────────────────────────────────
     role: {
       type: String,
-      enum: ["admin", "teacher"],
+      enum: ["admin", "teacher", "student"],
       default: "admin",
+    },
+    studentRef: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "Student",
+      default: null,
     },
     assignedPages: {
       type: [String],

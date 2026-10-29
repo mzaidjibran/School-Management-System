@@ -262,7 +262,9 @@ export default function Login() {
     try {
       const result = await signIn(form.email, form.password);
       toast.success(`Welcome back, ${result.Name || ""}!`);
-      if (
+      if (result.role === "student") {
+        navigate("/student-portal");
+      } else if (
         result.role === "teacher" &&
         result.assignedPages &&
         result.assignedPages.length > 0
@@ -448,14 +450,14 @@ export default function Login() {
 
           <form onSubmit={handleSubmit} className="signin-form">
             <div className="form-group mb-3">
-              <label className="form-label">Email Address</label>
+              <label className="form-label">Email or Roll Number</label>
               <div className="input-wrapper">
                 <Mail className="input-icon" size={18} />
                 <input
                   name="email"
-                  type="email"
+                  type="text"
                   className="form-control"
-                  placeholder="name@example.com"
+                  placeholder="name@example.com or Roll Number"
                   value={form.email}
                   onChange={handleChange}
                   required

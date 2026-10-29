@@ -20,6 +20,7 @@ import branchRoutes from "./routers/Branch_Route.js";
 import payrollRoutes from "./routers/Payroll_Route.js";
 import whatsappRoutes from "./routers/whatsapp_routes.js";
 import notificationRoutes from "./routers/Notification_Route.js";
+import studentPortalRoutes from "./routers/Student_Portal_Route.js";
 
 const app = express();
 const port = process.env.PORT || 5000;
@@ -80,6 +81,7 @@ app.use("/api/branches", branchRoutes);
 app.use("/api/payroll", payrollRoutes);
 app.use("/api/whatsapp", whatsappRoutes);
 app.use("/api/notifications", notificationRoutes);
+app.use("/api/student-portal", studentPortalRoutes);
 
 app.get("/api/test", (req, res) => {
   res.json({ message: "API working successfully" });
