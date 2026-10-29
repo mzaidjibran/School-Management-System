@@ -36,9 +36,9 @@ export default function MainLayout() {
   }
 
   return (
-    <div className="min-h-screen bg-gray-100 flex flex-col">
+    <div className="min-h-screen bg-slate-50 flex flex-col">
       <ProHeader />
-      <main className="flex-1 w-full px-2 sm:px-3 py-4">
+      <main className="flex-1 w-full">
         <Outlet />
       </main>
       <Footer />

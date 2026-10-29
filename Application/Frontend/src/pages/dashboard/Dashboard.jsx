@@ -272,10 +272,10 @@ export default function Dashboard() {
 
   const feeStatusColor = (s) =>
     s === "Paid"
-      ? "bg-emerald-50 text-emerald-700"
+      ? "bg-emerald-50 text-emerald-700 border border-emerald-200/60 font-medium text-[11px] px-2 py-0.5 rounded"
       : s === "Pending"
-        ? "bg-amber-50 text-amber-700"
-        : "bg-rose-50 text-rose-700";
+        ? "bg-amber-50 text-amber-700 border border-amber-200/60 font-medium text-[11px] px-2 py-0.5 rounded"
+        : "bg-rose-50 text-rose-700 border border-rose-200/60 font-medium text-[11px] px-2 py-0.5 rounded";
 
   const priorityStyle = (p) =>
     p === "Urgent"
@@ -291,9 +291,8 @@ export default function Dashboard() {
         ? "bg-amber-100 text-amber-700"
         : "bg-blue-100 text-blue-700";
 
-  const thClass =
-    "text-left py-2 px-3 text-xs font-semibold text-slate-500 uppercase tracking-wide";
-  const tdClass = "py-2 px-3 text-sm text-slate-750";
+  const thClass = "text-left py-2 px-3 text-[11px] font-medium text-slate-500 uppercase tracking-wider bg-slate-50/70 border-b border-slate-200";
+  const tdClass = "py-2.5 px-3 text-xs text-slate-700";
 
   const overviewStats = [
     {
@@ -742,10 +741,10 @@ export default function Dashboard() {
                       <PieChart>
                         <Pie
                           data={[
-                            { name: "Present", value: attendance.present, color: "#326080" },
-                            { name: "Absent", value: attendance.absent, color: "#805232" },
-                            { name: "Leave", value: attendance.leave, color: "#B5D2E6" },
-                            { name: "Late", value: attendance.late, color: "#4e7e9f" },
+                            { name: "Present", value: attendance.present, color: "#10b981" },
+                            { name: "Absent", value: attendance.absent, color: "#f43f5e" },
+                            { name: "Leave", value: attendance.leave, color: "#f59e0b" },
+                            { name: "Late", value: attendance.late, color: "#6366f1" },
                           ].filter(d => d.value > 0)}
                           cx="50%"
                           cy="50%"
@@ -756,10 +755,10 @@ export default function Dashboard() {
                           animationDuration={1200}
                         >
                           {[
-                            { name: "Present", value: attendance.present, color: "#326080" },
-                            { name: "Absent", value: attendance.absent, color: "#805232" },
-                            { name: "Leave", value: attendance.leave, color: "#B5D2E6" },
-                            { name: "Late", value: attendance.late, color: "#4e7e9f" },
+                            { name: "Present", value: attendance.present, color: "#10b981" },
+                            { name: "Absent", value: attendance.absent, color: "#f43f5e" },
+                            { name: "Leave", value: attendance.leave, color: "#f59e0b" },
+                            { name: "Late", value: attendance.late, color: "#6366f1" },
                           ].filter(d => d.value > 0).map((entry, index) => (
                             <Cell key={`cell-${index}`} fill={entry.color} stroke="none" />
                           ))}
@@ -830,10 +829,10 @@ export default function Dashboard() {
                       <PieChart>
                         <Pie
                           data={[
-                            { name: "Present", value: teacherAttendance.present, color: "#326080" },
-                            { name: "Absent", value: teacherAttendance.absent, color: "#805232" },
-                            { name: "Leave", value: teacherAttendance.leave, color: "#B5D2E6" },
-                            { name: "Late", value: teacherAttendance.late, color: "#4e7e9f" },
+                            { name: "Present", value: teacherAttendance.present, color: "#10b981" },
+                            { name: "Absent", value: teacherAttendance.absent, color: "#f43f5e" },
+                            { name: "Leave", value: teacherAttendance.leave, color: "#f59e0b" },
+                            { name: "Late", value: teacherAttendance.late, color: "#6366f1" },
                           ].filter(d => d.value > 0)}
                           cx="50%"
                           cy="50%"
@@ -844,10 +843,10 @@ export default function Dashboard() {
                           animationDuration={1200}
                         >
                           {[
-                            { name: "Present", value: teacherAttendance.present, color: "#326080" },
-                            { name: "Absent", value: teacherAttendance.absent, color: "#805232" },
-                            { name: "Leave", value: teacherAttendance.leave, color: "#B5D2E6" },
-                            { name: "Late", value: teacherAttendance.late, color: "#4e7e9f" },
+                            { name: "Present", value: teacherAttendance.present, color: "#10b981" },
+                            { name: "Absent", value: teacherAttendance.absent, color: "#f43f5e" },
+                            { name: "Leave", value: teacherAttendance.leave, color: "#f59e0b" },
+                            { name: "Late", value: teacherAttendance.late, color: "#6366f1" },
                           ].filter(d => d.value > 0).map((entry, index) => (
                             <Cell key={`cell-${index}`} fill={entry.color} stroke="none" />
                           ))}
@@ -944,8 +943,8 @@ function FeeCollectionsChart({ data }) {
           <AreaChart data={displayData} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
             <defs>
               <linearGradient id="colorFee" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="5%" stopColor="#326080" stopOpacity="0.2" />
-                <stop offset="95%" stopColor="#326080" stopOpacity="0.0" />
+                <stop offset="5%" stopColor="#4f46e5" stopOpacity="0.2" />
+                <stop offset="95%" stopColor="#4f46e5" stopOpacity="0.0" />
               </linearGradient>
             </defs>
             <CartesianGrid strokeDasharray="3 3" stroke="#f8fafc" vertical={false} />
@@ -961,7 +960,7 @@ function FeeCollectionsChart({ data }) {
               fontSize={9} 
               tickLine={false} 
               axisLine={false} 
-              tickFormatter={(v) => `₨${v >= 1000 ? (v / 1000) + "k" : v}`}
+              tickFormatter={(v) => `₨ ${v >= 1000 ? (v / 1000) + "k" : v}`}
             />
             <Tooltip 
               contentStyle={{ 
@@ -977,7 +976,7 @@ function FeeCollectionsChart({ data }) {
             <Area 
               type="monotone" 
               dataKey="amount" 
-              stroke="#326080" 
+              stroke="#4f46e5" 
               strokeWidth={2} 
               fillOpacity={1} 
               fill="url(#colorFee)" 
@@ -1005,14 +1004,14 @@ function StudentEnrollmentChart({ data }) {
   }));
 
   const COLORS = [
-    "#326080", // Deep Marine Blue
-    "#805232", // Warm Brown
-    "#B5D2E6", // Light Sky Blue
-    "#4e7e9f", // Slate Blue
-    "#a47858", // Warm Tan
-    "#89b8d9", // Sky Blue
-    "#5d3920", // Dark Earth
-    "#dcecf7", // Ice Blue
+    "#4f46e5", // Indigo
+    "#06b6d4", // Cyan
+    "#10b981", // Emerald
+    "#f59e0b", // Amber
+    "#ec4899", // Pink
+    "#8b5cf6", // Purple
+    "#3b82f6", // Blue
+    "#14b8a6", // Teal
   ];
 
   return (

@@ -468,7 +468,7 @@ const ViewModal = ({ student, exam, schoolName, schoolLogo, onClose }) => {
               : "bg-rose-50 border-rose-200 text-rose-800"
           }`}>
             <span className="flex items-center gap-1.5">
-              <span>{student.status === "pass" ? "🎉" : "⚠️"}</span>
+              <span>{student.status === "pass" ? "PASS" : "FAIL"}</span>
               <span>{student.status === "pass" ? `Passed with ${grade} Grade` : "Needs Academic Improvement"}</span>
             </span>
             <span className={`px-2 py-0.5 rounded text-[10px] uppercase font-black ${
@@ -739,7 +739,7 @@ export default function ResultReport() {
                     <td className="px-5 py-3.5">
                       <span className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold
                         ${r.status==="pass" ? "bg-emerald-100 text-emerald-700" : "bg-red-100 text-red-700"}`}>
-                        {r.status==="pass" ? "✓ Pass" : "✗ Fail"}
+                        {r.status==="pass" ? "Pass" : "Fail"}
                       </span>
                     </td>
                     <td className="px-5 py-3.5">

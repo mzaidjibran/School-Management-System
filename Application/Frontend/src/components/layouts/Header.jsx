@@ -109,23 +109,23 @@ export default function ProHeader() {
   const getNotifIcon = (type) => {
     switch (type) {
       case "student":
-        return "🎓";
+        return <GraduationCap size={14} className="text-emerald-600" />;
       case "teacher":
-        return "👤";
+        return <Users size={14} className="text-indigo-600" />;
       case "class":
-        return "🏫";
+        return <School size={14} className="text-sky-600" />;
       case "attendance":
-        return "📅";
+        return <CalendarCheck size={14} className="text-teal-600" />;
       case "fee":
-        return "💰";
+        return <DollarSign size={14} className="text-amber-600" />;
       case "exam":
-        return "📝";
+        return <FileSpreadsheet size={14} className="text-rose-600" />;
       case "notice":
-        return "📢";
+        return <Megaphone size={14} className="text-blue-600" />;
       case "whatsapp":
-        return "💬";
+        return <MessageSquare size={14} className="text-emerald-600" />;
       default:
-        return "⚙️";
+        return <Clock size={14} className="text-slate-500" />;
     }
   };
 
@@ -434,12 +434,12 @@ export default function ProHeader() {
     ? (userImage.startsWith("http") ? userImage : `${API_BASE}${userImage}`)
     : `https://ui-avatars.com/api/?name=${encodeURIComponent(userName || "U")}&background=4f46e5&color=fff&bold=true&size=40`;
   return (
-    <header className="sticky top-0 z-50 bg-white/90 backdrop-blur-md shadow-lg border-b border-slate-200/80">
-      <div className="px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between h-16 gap-2 xl:gap-4">
-          {/* Logo */}
-          <div className="flex items-center gap-2 shrink-0">
-            <div className="w-9 h-9 xl:w-10 xl:h-10 bg-gradient-to-br from-indigo-600 to-blue-600 rounded-full flex items-center justify-center shadow-md shrink-0 overflow-hidden">
+    <header className="sticky top-0 z-50 bg-white border-b border-slate-200">
+      <div className="px-3 sm:px-5 lg:px-6">
+        <div className="flex items-center justify-between h-14 gap-2 xl:gap-3">
+          {/* Logo & School Name */}
+          <div className="flex items-center gap-2.5 shrink-0">
+            <div className="w-8 h-8 rounded bg-slate-900 text-white flex items-center justify-center font-semibold text-xs overflow-hidden shrink-0 border border-slate-800">
               {schoolLogo ? (
                 <img
                   src={schoolLogo.startsWith("http") ? schoolLogo : `${API_BASE}${schoolLogo}`}
@@ -447,57 +447,51 @@ export default function ProHeader() {
                   className="w-full h-full object-cover"
                 />
               ) : (
-                <span className="text-white text-base xl:text-lg font-bold">
-                  {(schoolName || "S")[0].toUpperCase()}
-                </span>
+                <span>{(schoolName || "S")[0].toUpperCase()}</span>
               )}
             </div>
+            <span className="hidden sm:inline font-semibold text-slate-900 text-xs tracking-tight truncate max-w-[170px]">
+              {schoolName || "Punjab Public High School"}
+            </span>
           </div>
 
-          {/* Desktop Nav */}
-          <div className="hidden xl:flex flex-1 justify-center overflow-x-auto scrollbar-none px-1 xl:px-2">
-            <nav className="flex items-center gap-0.5 xl:gap-1.5 2xl:gap-2">
+          {/* Desktop Nav - Shopify Polaris Style */}
+          <div className="hidden xl:flex flex-1 justify-center overflow-x-auto scrollbar-none px-2">
+            <nav className="flex items-center gap-1">
               {visibleNavItems.map((item) => (
                 <NavLink
                   key={item.path}
                   to={item.path}
                   end={item.path === "/"}
                   className={({ isActive }) =>
-                    `relative px-1.5 py-1.5 xl:px-2.5 xl:py-2 2xl:px-3 2xl:py-2 text-[10px] xl:text-xs 2xl:text-sm font-semibold rounded-md transition-all duration-200 whitespace-nowrap
-                    ${
+                    `px-2.5 py-1.5 text-xs font-medium rounded transition-colors whitespace-nowrap flex items-center gap-1.5 ${
                       isActive
-                        ? "text-indigo-700 bg-indigo-50/80"
-                        : "text-slate-650 hover:text-indigo-600 hover:bg-slate-100/60"
+                        ? "bg-slate-100 text-slate-900 font-semibold"
+                        : "text-slate-600 hover:text-slate-900 hover:bg-slate-50"
                     }`
                   }
                 >
-                  {({ isActive }) => (
-                    <>
-                      <span className="flex items-center gap-1 xl:gap-1.5 [&>svg]:w-3.5 [&>svg]:h-3.5 xl:[&>svg]:w-4 xl:[&>svg]:h-4">
-                        {item.icon}
-                        {item.name}
-                      </span>
-                      {isActive && (
-                        <span className="absolute bottom-0 left-1 right-1 h-0.5 bg-indigo-600 rounded-full" />
-                      )}
-                    </>
-                  )}
+                  <span className="shrink-0">{item.icon}</span>
+                  <span>{item.name}</span>
                 </NavLink>
               ))}
             </nav>
           </div>
 
           {/* Right Side */}
-          <div className="flex items-center gap-2 xl:gap-3 shrink-0">
+          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
             {!isTeacher && (
               <button
                 onClick={() =>
                   window.dispatchEvent(new Event("open-branch-modal"))
                 }
-                className="w-9 h-9 xl:w-10 xl:h-10 rounded-full bg-indigo-50/60 hover:bg-indigo-50 border border-indigo-100/60 text-indigo-650 flex items-center justify-center cursor-pointer select-none transition-all hover:scale-105 active:scale-95 shadow-sm shrink-0"
+                className="px-2.5 py-1.5 rounded border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-medium flex items-center gap-1.5 shadow-2xs transition-colors cursor-pointer"
                 title={`Switch Branch/Section (Current: ${activeBranchName || "None"} - ${activeSection ? activeSection + " Section" : "None"})`}
               >
-                <School size={16} />
+                <School size={14} className="text-slate-500" />
+                <span className="hidden md:inline truncate max-w-[100px]">
+                  {activeBranchName || "Campus"}{activeSection ? ` · ${activeSection}` : ""}
+                </span>
               </button>
             )}
 
@@ -505,7 +499,7 @@ export default function ProHeader() {
             <div className="relative" ref={notifDropdownRef}>
               <button
                 onClick={() => setNotifDropdownOpen(!notifDropdownOpen)}
-                className="relative p-2 rounded-full text-slate-500 hover:text-indigo-600 hover:bg-slate-100 transition-all"
+                className="relative p-1.5 rounded text-slate-500 hover:text-slate-800 hover:bg-slate-100 transition-colors"
                 aria-label="Notifications"
               >
                 <svg
@@ -517,26 +511,26 @@ export default function ProHeader() {
                   <path
                     strokeLinecap="round"
                     strokeLinejoin="round"
-                    strokeWidth={2}
+                    strokeWidth={1.8}
                     d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"
                   />
                 </svg>
                 {unreadCount > 0 && (
-                  <span className="absolute -top-1 -right-1 min-w-4 h-4 px-1 rounded-full bg-red-500 text-[9px] font-bold text-white flex items-center justify-center ring-2 ring-white shadow-sm animate-pulse">
+                  <span className="absolute top-0.5 right-0.5 min-w-3.5 h-3.5 px-0.5 rounded-full bg-slate-900 text-[8px] font-semibold text-white flex items-center justify-center ring-2 ring-white">
                     {unreadCount}
                   </span>
                 )}
               </button>
 
               {notifDropdownOpen && (
-                <div className="fixed md:absolute top-16 md:top-auto left-4 right-4 md:left-auto md:right-0 mt-2 md:w-80 bg-white rounded-md shadow-2xl md:shadow-xl border border-slate-100 py-2 z-50 flex flex-col max-h-[450px]">
-                  <div className="px-4 py-2.5 border-b border-slate-100 flex justify-between items-center bg-slate-50/50">
+                <div className="fixed md:absolute top-14 md:top-auto left-3 right-3 md:left-auto md:right-0 mt-1.5 md:w-80 bg-white rounded-md shadow-lg border border-slate-200 py-1 z-50 flex flex-col max-h-[420px]">
+                  <div className="px-3.5 py-2 border-b border-slate-100 flex justify-between items-center bg-slate-50/70">
                     <div className="flex items-center gap-1.5">
-                      <h3 className="font-bold text-xs text-slate-800">
+                      <h3 className="font-semibold text-xs text-slate-900">
                         Notifications
                       </h3>
                       {unreadCount > 0 && (
-                        <span className="bg-indigo-100 text-indigo-700 font-extrabold text-[9px] px-1.5 py-0.5 rounded-full shrink-0">
+                        <span className="bg-slate-200 text-slate-800 font-medium text-[9px] px-1.5 py-0.2 rounded shrink-0">
                           {unreadCount} new
                         </span>
                       )}
@@ -544,50 +538,50 @@ export default function ProHeader() {
                     {unreadCount > 0 && (
                       <button
                         onClick={handleMarkAllAsRead}
-                        className="text-[10px] font-bold text-indigo-600 hover:text-indigo-800 transition cursor-pointer"
+                        className="text-[10px] font-medium text-indigo-600 hover:text-indigo-800 transition cursor-pointer"
                       >
                         Mark all as read
                       </button>
                     )}
                   </div>
-                  <div className="overflow-y-auto divide-y divide-slate-50 max-h-[350px]">
+                  <div className="overflow-y-auto divide-y divide-slate-100 max-h-[350px]">
                     {notifications.length > 0 ? (
                       notifications.map((notif) => (
                         <div
                           key={notif._id}
-                          className={`p-3 flex items-start gap-3 transition-colors ${
+                          className={`p-2.5 flex items-start gap-2.5 transition-colors ${
                             !notif.read
-                              ? "bg-indigo-50/20"
-                              : "hover:bg-slate-50"
+                              ? "bg-slate-50/70"
+                              : "hover:bg-slate-50/50"
                           }`}
                         >
                           <div
-                            className={`w-8 h-8 rounded-full flex items-center justify-center text-sm shrink-0 ${getNotifBadgeColor(notif.type)}`}
+                            className={`w-7 h-7 rounded flex items-center justify-center text-xs shrink-0 ${getNotifBadgeColor(notif.type)}`}
                           >
                             {getNotifIcon(notif.type)}
                           </div>
                           <div className="flex-1 min-w-0">
                             <div className="flex justify-between items-start gap-1">
                               <p
-                                className={`text-xs font-bold truncate ${!notif.read ? "text-slate-800" : "text-slate-700"}`}
+                                className={`text-xs truncate ${!notif.read ? "font-semibold text-slate-900" : "font-normal text-slate-700"}`}
                               >
                                 {notif.title}
                               </p>
-                              <span className="text-[9px] text-slate-400 font-medium shrink-0">
+                              <span className="text-[9px] text-slate-400 font-normal shrink-0">
                                 {formatTimeAgo(notif.createdAt)}
                               </span>
                             </div>
-                            <p className="text-[11px] text-slate-500 mt-0.5 leading-normal break-words font-medium">
+                            <p className="text-[11px] text-slate-500 mt-0.5 leading-snug break-words font-normal">
                               {notif.message}
                             </p>
                           </div>
                           {!notif.read && (
-                            <span className="w-1.5 h-1.5 bg-blue-600 rounded-full shrink-0 mt-1.5" />
+                            <span className="w-1.5 h-1.5 bg-indigo-600 rounded-full shrink-0 mt-1.5" />
                           )}
                         </div>
                       ))
                     ) : (
-                      <div className="px-4 py-8 text-center text-slate-400 text-xs font-medium">
+                      <div className="px-4 py-8 text-center text-slate-400 text-xs font-normal">
                         No notifications yet
                       </div>
                     )}
@@ -600,27 +594,27 @@ export default function ProHeader() {
             <div className="relative" ref={userDropdownRef}>
               <button
                 onClick={() => setUserDropdownOpen(!userDropdownOpen)}
-                className="focus:outline-none focus:ring-2 focus:ring-indigo-400 rounded-full hover:scale-105 transition-transform"
+                className="focus:outline-none rounded-full ring-1 ring-slate-200 hover:ring-slate-400 transition"
                 aria-label="User menu"
               >
                 <img
                   src={avatarUrl}
                   alt="User avatar"
-                  className="w-9 h-9 rounded-full ring-2 ring-slate-200 hover:ring-indigo-300"
+                  className="w-8 h-8 rounded-full object-cover"
                 />
               </button>
 
               {userDropdownOpen && (
-                <div className="absolute right-0 mt-2 w-56 bg-white rounded-md shadow-xl border border-slate-100 py-1 z-50 animate-fadeIn">
+                <div className="absolute right-0 mt-1.5 w-56 bg-white rounded-md shadow-lg border border-slate-200 py-1 z-50">
                   {/* User info */}
-                  <div className="px-4 py-3 border-b border-slate-100">
-                    <p className="text-sm font-medium text-slate-700 truncate">
+                  <div className="px-3 py-2 border-b border-slate-100">
+                    <p className="text-xs font-semibold text-slate-900 truncate">
                       {userName || "User"}
                     </p>
-                    <p className="text-xs text-slate-500 truncate">
+                    <p className="text-[11px] text-slate-500 truncate">
                       {userEmail || ""}
                     </p>
-                    <span className="inline-block mt-1 px-2 py-0.5 text-xs rounded-full bg-indigo-100 text-indigo-700 capitalize">
+                    <span className="inline-block mt-1 px-1.5 py-0.2 text-[10px] font-medium rounded bg-slate-100 text-slate-700 capitalize">
                       {userRole || "user"}
                     </span>
                   </div>
@@ -631,7 +625,7 @@ export default function ProHeader() {
                         setEditModalOpen(true);
                         setUserDropdownOpen(false);
                       }}
-                      className="w-full text-left px-3 py-2 text-sm text-slate-700 hover:bg-slate-50 rounded-md transition flex items-center gap-1.5 cursor-pointer font-semibold"
+                      className="w-full text-left px-2.5 py-1.5 text-xs text-slate-700 hover:bg-slate-50 rounded transition flex items-center gap-2 cursor-pointer font-medium"
                     >
                       <User size={14} className="text-slate-400" /> Edit Profile
                     </button>
@@ -644,10 +638,9 @@ export default function ProHeader() {
                           setSchoolSettingsModalOpen(true);
                           setUserDropdownOpen(false);
                         }}
-                        className="w-full text-left px-3 py-2 text-sm text-slate-700 hover:bg-slate-50 rounded-md transition flex items-center gap-1.5 cursor-pointer font-semibold"
+                        className="w-full text-left px-2.5 py-1.5 text-xs text-slate-700 hover:bg-slate-50 rounded transition flex items-center gap-2 cursor-pointer font-medium"
                       >
-                        <School size={14} className="text-slate-400" /> School
-                        Settings
+                        <School size={14} className="text-slate-400" /> School Settings
                       </button>
                     </div>
                   )}
@@ -658,10 +651,9 @@ export default function ProHeader() {
                           setPermissionsModalOpen(true);
                           setUserDropdownOpen(false);
                         }}
-                        className="w-full text-left px-3 py-2 text-sm text-slate-700 hover:bg-slate-50 rounded-md transition flex items-center gap-1.5 cursor-pointer font-semibold text-indigo-600 bg-indigo-50/50 hover:bg-indigo-50"
+                        className="w-full text-left px-2.5 py-1.5 text-xs text-slate-700 hover:bg-slate-50 rounded transition flex items-center gap-2 cursor-pointer font-medium"
                       >
-                        <Lock size={14} className="text-indigo-500" /> Teacher
-                        Permissions
+                        <Lock size={14} className="text-slate-400" /> Teacher Permissions
                       </button>
                     </div>
                   )}
@@ -672,10 +664,9 @@ export default function ProHeader() {
                           setWhatsappModalOpen(true);
                           setUserDropdownOpen(false);
                         }}
-                        className="w-full text-left px-3 py-2 text-sm text-slate-700 hover:bg-slate-50 rounded-md transition flex items-center gap-1.5 cursor-pointer font-semibold text-emerald-600 bg-emerald-50/50 hover:bg-emerald-50"
+                        className="w-full text-left px-2.5 py-1.5 text-xs text-slate-700 hover:bg-slate-50 rounded transition flex items-center gap-2 cursor-pointer font-medium"
                       >
-                        <MessageSquare size={14} className="text-emerald-500" />{" "}
-                        WhatsApp Simulator
+                        <MessageSquare size={14} className="text-slate-400" /> WhatsApp Simulator
                       </button>
                     </div>
                   )}
@@ -685,7 +676,7 @@ export default function ProHeader() {
                   {/* Logout */}
                   <button
                     onClick={handleLogout}
-                    className="w-full text-left px-4 py-2 text-sm text-red-600 hover:bg-red-50 transition flex items-center gap-1.5"
+                    className="w-full text-left px-2.5 py-1.5 text-xs text-rose-600 hover:bg-rose-50 rounded transition flex items-center gap-2 font-medium"
                   >
                     <LogOutIcon size={14} /> Logout
                   </button>
@@ -1352,9 +1343,7 @@ const WhatsAppSimulatorModal = ({ isOpen, onClose }) => {
         {/* Header */}
         <div className="flex items-center justify-between px-6 py-4 border-b border-slate-100">
           <div className="flex items-center gap-2">
-            <div className="w-8 h-8 rounded-full bg-emerald-50 text-emerald-600 flex items-center justify-center font-bold">
-              💬
-            </div>
+            <div className="w-8 h-8 rounded-full bg-emerald-50 text-emerald-600 flex items-center justify-center font-bold"><MessageSquare size={16} className="text-emerald-600" /></div>
             <div>
               <h2 className="text-sm font-semibold text-slate-800">
                 WhatsApp Bot Webhook Simulator

@@ -155,18 +155,18 @@ export default function BranchSectionModal({ isOpen, onClose }) {
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 bg-slate-900/40 backdrop-blur-sm z-[9000] flex items-center justify-center p-3 sm:p-4">
-      <div className="bg-white rounded-md shadow-2xl border border-slate-100 w-full max-w-md p-4 sm:p-6 relative animate-in fade-in zoom-in duration-200 max-h-[95vh] flex flex-col">
+    <div className="fixed inset-0 bg-slate-900/40 backdrop-blur-xs z-[9000] flex items-center justify-center p-3 sm:p-4">
+      <div className="bg-white rounded-md shadow-xl border border-slate-200 w-full max-w-md p-4 sm:p-5 relative max-h-[95vh] flex flex-col">
         {/* Top Header */}
-        <div className="flex items-center gap-3 mb-5 shrink-0">
-          <div className="p-3 bg-indigo-50 rounded-md text-indigo-600 shrink-0">
-            <School className="w-6 h-6" />
+        <div className="flex items-center gap-2.5 mb-4 shrink-0">
+          <div className="p-2 bg-slate-100 rounded text-slate-700 shrink-0">
+            <School className="w-5 h-5" />
           </div>
           <div>
-            <h2 className="text-lg sm:text-xl font-bold text-slate-800">
+            <h2 className="text-base font-semibold text-slate-900">
               {showAddForm ? "Add New Campus" : "Select Branch & Section"}
             </h2>
-            <p className="text-xs text-slate-400">
+            <p className="text-xs text-slate-500">
               {showAddForm
                 ? "Create a new school campus branch"
                 : "Choose campus & gender division"}
@@ -217,28 +217,28 @@ export default function BranchSectionModal({ isOpen, onClose }) {
               </div>
             </div>
 
-            <div className="flex gap-3 pt-4 border-t border-slate-100 mt-4 shrink-0">
+            <div className="flex gap-2.5 pt-3 border-t border-slate-100 mt-3 shrink-0">
               <button
                 type="button"
                 onClick={() => setShowAddForm(false)}
-                className="flex-1 py-3 px-4 border border-slate-200 text-slate-600 rounded-md text-sm font-bold hover:bg-slate-50 transition flex items-center justify-center gap-1.5"
+                className="flex-1 py-2 px-3 border border-slate-200 text-slate-700 rounded text-xs font-medium hover:bg-slate-50 transition flex items-center justify-center gap-1.5"
               >
-                <ArrowLeft className="w-4 h-4" />
+                <ArrowLeft className="w-3.5 h-3.5" />
                 Back
               </button>
               <button
                 type="submit"
                 disabled={creatingBranch}
-                className="flex-1 py-3 px-4 bg-indigo-600 hover:bg-indigo-700 text-white rounded-md text-sm font-bold shadow-lg shadow-indigo-600/10 transition flex items-center justify-center gap-1.5 disabled:opacity-50"
+                className="flex-1 py-2 px-3 bg-slate-900 hover:bg-slate-800 text-white rounded text-xs font-medium shadow-xs transition flex items-center justify-center gap-1.5 disabled:opacity-50"
               >
                 {creatingBranch ? (
                   <>
-                    <Loader2 className="w-4 h-4 animate-spin" />
+                    <Loader2 className="w-3.5 h-3.5 animate-spin" />
                     Creating...
                   </>
                 ) : (
                   <>
-                    <CheckCircle2 className="w-4 h-4" />
+                    <CheckCircle2 className="w-3.5 h-3.5" />
                     Save Branch
                   </>
                 )}
@@ -344,16 +344,16 @@ export default function BranchSectionModal({ isOpen, onClose }) {
             <button
               type="submit"
               disabled={submitting || !selectedBranch}
-              className="w-full py-3.5 px-4 bg-gradient-to-r from-indigo-600 to-indigo-700 hover:from-indigo-700 hover:to-indigo-800 text-white rounded-md text-sm font-bold shadow-lg shadow-indigo-600/10 transition flex items-center justify-center gap-2 disabled:opacity-50 shrink-0"
+              className="w-full py-2.5 px-4 bg-slate-900 hover:bg-slate-800 text-white rounded text-xs font-medium shadow-xs transition flex items-center justify-center gap-2 disabled:opacity-50 shrink-0"
             >
               {submitting ? (
                 <>
-                  <Loader2 className="w-4 h-4 animate-spin" />
+                  <Loader2 className="w-3.5 h-3.5 animate-spin" />
                   Applying configuration...
                 </>
               ) : (
                 <>
-                  <CheckCircle2 className="w-4 h-4" />
+                  <CheckCircle2 className="w-3.5 h-3.5" />
                   Confirm and Proceed
                 </>
               )}

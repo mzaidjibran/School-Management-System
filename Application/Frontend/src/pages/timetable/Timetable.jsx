@@ -113,8 +113,8 @@ const printClassTimetable = (tt, schoolName, schoolLogo) => {
                   return `
                     <td>
                       <div class="subj-name">${cell.subject}</div>
-                      ${cell.teacher ? `<div class="teacher-name">👤 ${cell.teacher}</div>` : ""}
-                      ${cell.room ? `<div class="room-name">🚪 Room: ${cell.room}</div>` : ""}
+                      ${cell.teacher ? `<div class="teacher-name font-medium">${cell.teacher}</div>` : ""}
+                      ${cell.room ? `<div class="room-name text-slate-500">Room: ${cell.room}</div>` : ""}
                     </td>
                   `;
                 }).join("")}
@@ -247,7 +247,7 @@ const ViewModal = ({ tt, schoolName, schoolLogo, onClose }) => {
                                   )}
                                   {cell.room && (
                                     <div className="text-slate-400 text-[10px]">
-                                      🚪 {cell.room}
+                                      Room {cell.room}
                                     </div>
                                   )}
                                 </div>

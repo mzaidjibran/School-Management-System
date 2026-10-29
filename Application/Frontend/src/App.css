@@ -1,62 +1,51 @@
 @import "tailwindcss";
-/* Add to your global CSS or use a plugin */
+
+/* ── Scrollbar utilities ── */
 .scrollbar-none {
-  scrollbar-width: none; /* Firefox */
-  -ms-overflow-style: none; /* IE/Edge */
+  scrollbar-width: none;
+  -ms-overflow-style: none;
 }
 .scrollbar-none::-webkit-scrollbar {
-  display: none; /* Chrome/Safari */
+  display: none;
 }
 
-/* ─── Global Full-Width and Responsive Layout Overrides ─── */
+/* ── Global page layout ── */
 main {
   width: 100% !important;
   max-width: 100% !important;
-  padding-top: 1.25rem !important;
-  padding-bottom: 1.25rem !important;
-  padding-left: 1.5rem !important;
-  padding-right: 1.5rem !important;
+  padding-top: 1rem !important;
+  padding-bottom: 1rem !important;
+  padding-left: 1.25rem !important;
+  padding-right: 1.25rem !important;
   box-sizing: border-box;
 }
 
-/* ─── High-Density Card Spacing & Grid Gap Overrides inside Pages ─── */
+/* ── Compact spacing overrides inside pages ── */
 main .space-y-6 > :not([hidden]) ~ :not([hidden]) {
-  --tw-space-y-reverse: 0;
-  margin-top: calc(1rem * calc(1 - var(--tw-space-y-reverse))) !important;
-  margin-bottom: calc(1rem * var(--tw-space-y-reverse)) !important;
-}
-main .space-y-5 > :not([hidden]) ~ :not([hidden]) {
   --tw-space-y-reverse: 0;
   margin-top: calc(0.875rem * calc(1 - var(--tw-space-y-reverse))) !important;
   margin-bottom: calc(0.875rem * var(--tw-space-y-reverse)) !important;
 }
-main .space-y-4 > :not([hidden]) ~ :not([hidden]) {
+main .space-y-5 > :not([hidden]) ~ :not([hidden]) {
   --tw-space-y-reverse: 0;
   margin-top: calc(0.75rem * calc(1 - var(--tw-space-y-reverse))) !important;
   margin-bottom: calc(0.75rem * var(--tw-space-y-reverse)) !important;
 }
-
-main .gap-6 {
-  gap: 1rem !important;
-}
-main .gap-5 {
-  gap: 0.75rem !important;
-}
-main .gap-4 {
-  gap: 0.625rem !important;
+main .space-y-4 > :not([hidden]) ~ :not([hidden]) {
+  --tw-space-y-reverse: 0;
+  margin-top: calc(0.625rem * calc(1 - var(--tw-space-y-reverse))) !important;
+  margin-bottom: calc(0.625rem * var(--tw-space-y-reverse)) !important;
 }
 
-main .p-6 {
-  padding: 1.125rem !important;
-}
-main .p-5 {
-  padding: 0.875rem !important;
-}
-main .p-4 {
-  padding: 0.75rem !important;
-}
+main .gap-6 { gap: 1rem !important; }
+main .gap-5 { gap: 0.75rem !important; }
+main .gap-4 { gap: 0.625rem !important; }
 
-/* Force all inner page wrappers to stretch 100% width and remove internal paddings/margins */
+main .p-6 { padding: 1rem !important; }
+main .p-5 { padding: 0.875rem !important; }
+main .p-4 { padding: 0.75rem !important; }
+
+/* ── Force full-width inner page wrappers ── */
 main div[class*="max-w-"]:not(.fixed):not(.absolute),
 main .max-w-7xl:not(.fixed):not(.absolute),
 main .max-w-6xl:not(.fixed):not(.absolute),
@@ -71,7 +60,7 @@ main .max-w-3xl:not(.fixed):not(.absolute) {
   padding-right: 0 !important;
 }
 
-/* Exclude double padding from primary page container wrappers */
+/* ── Prevent double padding on top-level wrappers ── */
 main > div,
 main > .space-y-6,
 main > div[class*="max-w-"],
@@ -80,7 +69,7 @@ main div[class*="min-h-screen"]:not(.fixed):not(.absolute) {
   padding-right: 0 !important;
 }
 
-/* Mobile responsive view: optimize screen space by reducing side padding */
+/* ── Mobile: tighter side padding ── */
 @media (max-width: 640px) {
   main {
     padding-top: 0.75rem !important;
@@ -89,4 +78,3 @@ main div[class*="min-h-screen"]:not(.fixed):not(.absolute) {
     padding-right: 0.5rem !important;
   }
 }
-

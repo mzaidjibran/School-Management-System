@@ -281,27 +281,7 @@ const ExamNoticeModal = ({ exam, schoolName, schoolLogo, onClose }) => {
               </div>
             </div>
             <div style="text-align: right; font-size: 11px; color: #64748b;">
-              <strong>Date:</strong> ${new Date().toLocaleDateString("en-US", { year: "numeric", month: "short", day: "numeric" })}
-            </div>
-          </div>
-
-          <div class="exam-title-box">
-            <div class="exam-type">${EXAM_TYPE_LABELS[exam.examType] || exam.examType || "Examination"}</div>
-            <h2 class="exam-name">${exam.name}</h2>
-          </div>
-
-          <div class="grid">
-            <div class="card"><div class="label">Class & Section</div><div class="val">${exam.class?.name || "—"} ${exam.class?.section ? `(${exam.class.section})` : ""}</div></div>
-            <div class="card"><div class="label">Subject</div><div class="val" style="color:#326080;">${exam.subject}</div></div>
-            <div class="card"><div class="label">Exam Date</div><div class="val">${exam.examDate ? new Date(exam.examDate).toLocaleDateString("en-US", { weekday: "short", year: "numeric", month: "short", day: "numeric" }) : "—"}</div></div>
-            <div class="card"><div class="label">Time / Duration</div><div class="val">${exam.startTime || "Morning Session"} ${exam.duration ? `(${exam.duration} mins)` : ""}</div></div>
-            <div class="card"><div class="label">Total Marks</div><div class="val">${exam.totalMarks} Marks</div></div>
-            <div class="card"><div class="label">Passing Marks</div><div class="val" style="color:#805232;">${exam.passingMarks} Marks</div></div>
-            <div class="card" style="grid-column: span 3;"><div class="label">Venue / Room</div><div class="val">${exam.venue || "Main Examination Hall / Respective Classroom"}</div></div>
-          </div>
-
-          <div class="instructions">
-            <strong>📌 Examination Instructions:</strong><br/>
+              <strong>Examination Instructions:</strong><br/>
             ${(exam.instructions || "1. Students must bring their own stationery and admit card.\n2. Cell phones and unauthorized materials are strictly prohibited.\n3. Be present in the hall 15 minutes before the exam begins.").replace(/\n/g, "<br/>")}
           </div>
 
@@ -461,7 +441,7 @@ const ExamNoticeModal = ({ exam, schoolName, schoolLogo, onClose }) => {
           {/* Instructions / Notice Notes */}
           <div className="bg-amber-50/70 border border-amber-200 rounded p-3.5 text-xs text-amber-900 leading-relaxed">
             <span className="font-bold text-amber-950 uppercase tracking-wide block mb-1">
-              📌 Instructions & Guidelines:
+              Instructions & Guidelines:
             </span>
             <p className="text-slate-700 whitespace-pre-wrap">
               {exam.instructions ||
