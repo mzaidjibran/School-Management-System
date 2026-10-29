@@ -5,6 +5,8 @@ import {
   getSingleClass,
   updateClass,
   deleteClass,
+  getPromotionPreview,
+  promoteStudents,
 } from "../controllers/Class_Controller.js";
 
 import { protect } from "../middleware/Auth_Middleware.js";
