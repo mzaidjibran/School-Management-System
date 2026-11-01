@@ -1,9 +1,9 @@
 import { useState, useRef, useEffect } from "react";
 import { UploadCloud, FileText, CheckCircle2, AlertCircle, Loader2, Save, ArrowRight, Info, RefreshCw, Calendar, Search } from "lucide-react";
-import { getHeaders } from "../../api/Api_Helper.js";
-import { getAllClasses } from "../../api/Class_Api.js";
-import { getAllStudents } from "../../api/Student_Api.js";
-import { getAttendanceByClassAndDate } from "../../api/Attendance_Api.js";
+import { getHeaders } from "../../Api/Api_Helper.js";
+import { getAllClasses } from "../../Api/Class_Api.js";
+import { getAllStudents } from "../../Api/Student_Api.js";
+import { getAttendanceByClassAndDate } from "../../Api/Attendance_Api.js";
 import toast from "react-hot-toast";
 
 const API_BASE = import.meta.env.VITE_API_BASE || "http://localhost:5000";

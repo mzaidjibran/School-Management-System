@@ -1,8 +1,8 @@
 import { useState, useEffect } from "react";
 import * as XLSX from "xlsx";
-import { getAllStudents } from "../../api/Student_Api.js";
-import { getAttendanceByStudent } from "../../api/Attendance_Api.js";
-import { getAllClasses } from "../../api/Class_Api.js";
+import { getAllStudents } from "../../Api/Student_Api.js";
+import { getAttendanceByStudent } from "../../Api/Attendance_Api.js";
+import { getAllClasses } from "../../Api/Class_Api.js";
 import toast from "react-hot-toast";
 import {
   TrendingUp,

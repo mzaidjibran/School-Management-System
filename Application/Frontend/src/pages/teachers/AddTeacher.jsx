@@ -1,6 +1,6 @@
 import { useState, useRef } from "react";
 import { useNavigate } from "react-router-dom";
-import createTeacher from "../../api/Teacher_Api.js";
+import createTeacher from "../../Api/Teacher_Api.js";
 import toast from "react-hot-toast";
 
 // ---------- Floating Label Input ----------

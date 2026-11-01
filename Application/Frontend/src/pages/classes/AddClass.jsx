@@ -1,8 +1,8 @@
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { FaBook, FaCheckCircle, FaExclamationCircle } from "react-icons/fa";
-import { createClass } from "../../api/Class_Api.js";
-import { getAllTeachers } from "../../api/Teacher_Api.js";
+import { createClass } from "../../Api/Class_Api.js";
+import { getAllTeachers } from "../../Api/Teacher_Api.js";
 import toast from "react-hot-toast";
 
 const FloatingInput = ({

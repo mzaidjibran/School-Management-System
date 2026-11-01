@@ -6,11 +6,11 @@ import {
   FaBed,
   FaSave,
 } from "react-icons/fa";
-import { getAllClasses } from "../../api/Class_Api.js";
-import { markAttendance } from "../../api/Attendance_Api.js";
+import { getAllClasses } from "../../Api/Class_Api.js";
+import { markAttendance } from "../../Api/Attendance_Api.js";
 import toast from "react-hot-toast";
 
-import { getAllStudents } from "../../api/Student_Api.js";
+import { getAllStudents } from "../../Api/Student_Api.js";
 
 const StatusRadio = ({ value, current, onChange }) => {
   const styles = {

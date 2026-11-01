@@ -16,7 +16,7 @@ import {
   FaCalendarAlt,
   FaUser,
 } from "react-icons/fa";
-import { getAllNotices, deleteNotice } from "../../api/Notice_Api.js";
+import { getAllNotices, deleteNotice } from "../../Api/Notice_Api.js";
 import toast from "react-hot-toast";
 import { confirmToast } from "../../utils/toastHelpers.jsx";
 import { useAuth } from "../auth/useAuth.js";

@@ -15,8 +15,8 @@ import {
   updateClass,
   deleteClass,
   createClass,
-} from "../../api/Class_Api.js";
-import { getAllTeachers } from "../../api/Teacher_Api.js";
+} from "../../Api/Class_Api.js";
+import { getAllTeachers } from "../../Api/Teacher_Api.js";
 import toast from "react-hot-toast";
 import { confirmToast } from "../../utils/toastHelpers.jsx";
 import { useAuth } from "../auth/useAuth.js";

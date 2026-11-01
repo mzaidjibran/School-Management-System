@@ -1,8 +1,8 @@
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { FaBook, FaSave, FaPlus, FaUndo, FaTimes } from "react-icons/fa";
-import { createExam } from "../../api/Exam_Api.js";
-import { getAllClasses } from "../../api/Class_Api.js";
+import { createExam } from "../../Api/Exam_Api.js";
+import { getAllClasses } from "../../Api/Class_Api.js";
 import toast from "react-hot-toast";
 
 const FloatingInput = ({ label, name, type = "text", value, onChange, required, error }) => (

@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { FaSave, FaPlus, FaUndo, FaTimes, FaPaperclip } from "react-icons/fa";
-import { createNotice, getNoticeById, updateNotice } from "../../api/Notice_Api.js";
+import { createNotice, getNoticeById, updateNotice } from "../../Api/Notice_Api.js";
 import toast from "react-hot-toast";
 
 // ── Backend enum values (lowercase) ──────────────────────────────

@@ -5,7 +5,7 @@ import {
 } from "react-icons/fa";
 import * as XLSX from "xlsx";
 import { saveAs } from "file-saver";
-import { getAllFees, updateFee, payFee, createFee, deleteFee } from "../../api/Fee_Api.js";
+import { getAllFees, updateFee, payFee, createFee, deleteFee } from "../../Api/Fee_Api.js";
 import { getAllClasses } from "../../Api/Class_Api.js";
 import { getAllStudents } from "../../Api/Student_Api.js";
 import { confirmToast } from "../../utils/toastHelpers.jsx";

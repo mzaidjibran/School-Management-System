@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 import { FaFileCsv, FaFileExcel, FaFilePdf } from "react-icons/fa";
 import * as XLSX from "xlsx";
 import { saveAs } from "file-saver";
-import { getAllFees, getPendingFees } from "../../api/Fee_Api.js";
+import { getAllFees, getPendingFees } from "../../Api/Fee_Api.js";
 import { useAuth } from "../auth/useAuth.js";
 import { exportProfessionalPDF } from "../../utils/pdfHelper.js";
 

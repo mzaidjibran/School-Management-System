@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { getAllClasses, getPromotionPreview, promoteStudents } from "../../api/Class_Api.js";
+import { getAllClasses, getPromotionPreview, promoteStudents } from "../../Api/Class_Api.js";
 import toast from "react-hot-toast";
 import { confirmToast } from "../../utils/toastHelpers.jsx";
 import {

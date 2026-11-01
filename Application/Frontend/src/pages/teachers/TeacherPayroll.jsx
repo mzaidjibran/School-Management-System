@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { CreditCard, Search, Wallet, CheckCircle, Clock, FileText, Loader2, AlertCircle, Save, Calendar, ArrowRight } from "lucide-react";
-import { getAllTeachers } from "../../api/Teacher_Api.js";
-import { getHeaders } from "../../api/Api_Helper.js";
+import { getAllTeachers } from "../../Api/Teacher_Api.js";
+import { getHeaders } from "../../Api/Api_Helper.js";
 import toast from "react-hot-toast";
 import { useAuth } from "../../pages/auth/useAuth.js";
 

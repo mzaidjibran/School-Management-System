@@ -8,13 +8,13 @@ import {
 } from "react-icons/fa";
 import * as XLSX from "xlsx";
 import { saveAs } from "file-saver";
-import { getAllClasses } from "../../api/Class_Api.js";
+import { getAllClasses } from "../../Api/Class_Api.js";
 import {
   getAttendanceByClassAndDate,
   markAttendance,
   deleteAttendance,
-} from "../../api/Attendance_Api.js";
-import { getAllStudents } from "../../api/Student_Api.js";
+} from "../../Api/Attendance_Api.js";
+import { getAllStudents } from "../../Api/Student_Api.js";
 import { confirmToast } from "../../utils/toastHelpers.jsx";
 import toast from "react-hot-toast";
 import { useAuth } from "../auth/useAuth.js";

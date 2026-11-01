@@ -1,8 +1,8 @@
 import { useState, useEffect } from "react";
 import * as XLSX from "xlsx";
 import { FaFileCsv, FaFileExcel, FaFilePdf, FaPrint, FaSearch, FaEye } from "react-icons/fa";
-import { getAllExams, getExamResults } from "../../api/Exam_Api.js";
-import { getAllClasses } from "../../api/Class_Api.js";
+import { getAllExams, getExamResults } from "../../Api/Exam_Api.js";
+import { getAllClasses } from "../../Api/Class_Api.js";
 import { useAuth } from "../auth/useAuth.js";
 import toast from "react-hot-toast";
 import { exportProfessionalPDF } from "../../utils/pdfHelper.js";

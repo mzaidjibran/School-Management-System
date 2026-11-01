@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import { FaBook, FaSave, FaPlus, FaUndo, FaTimes } from "react-icons/fa";
-import { addSubject } from "../../api/Subject_Api.js";
+import { addSubject } from "../../Api/Subject_Api.js";
 import { getAllClasses } from "../../Api/Class_Api.js";
 import { getAllTeachers } from "../../Api/Teacher_Api.js";
 import toast from "react-hot-toast";

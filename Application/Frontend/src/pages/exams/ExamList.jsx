@@ -15,8 +15,8 @@ import {
 } from "react-icons/fa";
 import * as XLSX from "xlsx";
 import { saveAs } from "file-saver";
-import { getAllExams, deleteExam, updateExam } from "../../api/Exam_Api.js";
-import { getAllClasses } from "../../api/Class_Api.js";
+import { getAllExams, deleteExam, updateExam } from "../../Api/Exam_Api.js";
+import { getAllClasses } from "../../Api/Class_Api.js";
 import toast from "react-hot-toast";
 import { confirmToast } from "../../utils/toastHelpers.jsx";
 import { useAuth } from "../auth/useAuth.js";

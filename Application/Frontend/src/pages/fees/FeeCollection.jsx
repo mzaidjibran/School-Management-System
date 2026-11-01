@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { FaSearch, FaMoneyBillWave, FaPrint, FaSave } from "react-icons/fa";
-import { getStudentFees, payFee, createFee } from "../../api/Fee_Api.js";
+import { getStudentFees, payFee, createFee } from "../../Api/Fee_Api.js";
 import { getHeaders } from "../../Api/Api_Helper.js";
 import toast from "react-hot-toast";
 import { useAuth } from "../../pages/auth/useAuth.js";

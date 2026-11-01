@@ -20,7 +20,7 @@ import {
   getClassTimetable,
   deleteTimetable,
   createOrUpdateTimetable,
-} from "../../api/TimeTable_Api.js";
+} from "../../Api/TimeTable_Api.js";
 import { getAllClasses } from "../../Api/Class_Api.js";
 import { useAuth } from "../auth/useAuth.js";
 

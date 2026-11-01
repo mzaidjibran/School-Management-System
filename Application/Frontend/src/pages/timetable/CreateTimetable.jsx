@@ -17,9 +17,9 @@ import {
 import {
   createOrUpdateTimetable,
   getClassTimetable,
-} from "../../api/TimeTable_Api.js";
+} from "../../Api/TimeTable_Api.js";
 import { getAllClasses } from "../../Api/Class_Api.js";
-import { getAllSubjects } from "../../api/Subject_Api.js";
+import { getAllSubjects } from "../../Api/Subject_Api.js";
 import { getAllTeachers } from "../../Api/Teacher_Api.js";
 
 const DAYS = [

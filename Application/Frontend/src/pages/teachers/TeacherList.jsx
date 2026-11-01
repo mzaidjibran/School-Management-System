@@ -3,7 +3,7 @@ import DataTable from "react-data-table-component";
 import { FaSearch, FaFileCsv, FaFileExcel, FaFilePdf } from "react-icons/fa";
 import * as XLSX from "xlsx";
 import { saveAs } from "file-saver";
-import createTeacher, { getAllTeachers, updateTeacher, deleteTeacher } from "../../api/Teacher_Api.js";
+import createTeacher, { getAllTeachers, updateTeacher, deleteTeacher } from "../../Api/Teacher_Api.js";
 import toast from "react-hot-toast";
 import { useAuth } from "../auth/useAuth.js";
 import { exportProfessionalPDF } from "../../utils/pdfHelper.js";

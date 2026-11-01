@@ -6,7 +6,7 @@ import {
 } from "react-icons/fa";
 import * as XLSX from "xlsx";
 import { saveAs } from "file-saver";
-import { getAllSubjects, updateSubject, deleteSubject, addSubject } from "../../api/Subject_Api.js";
+import { getAllSubjects, updateSubject, deleteSubject, addSubject } from "../../Api/Subject_Api.js";
 import { getAllClasses } from "../../Api/Class_Api.js";
 import { getAllTeachers } from "../../Api/Teacher_Api.js";
 import toast from "react-hot-toast";

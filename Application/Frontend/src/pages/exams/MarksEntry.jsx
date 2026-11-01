@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { FaSave, FaUndo, FaCheckCircle, FaUsers } from "react-icons/fa";
-import { getAllExams, enterMarks } from "../../api/Exam_Api.js";
-import { getAllStudents } from "../../api/Student_Api.js";
+import { getAllExams, enterMarks } from "../../Api/Exam_Api.js";
+import { getAllStudents } from "../../Api/Student_Api.js";
 
 const calculateGrade = (pct) => {
   if (pct >= 90) return "A+";
