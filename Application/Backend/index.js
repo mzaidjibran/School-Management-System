@@ -1,4 +1,4 @@
-import dotenv from "dotenv";
+﻿import dotenv from "dotenv";
 dotenv.config();
 import express from "express";
 import connectDB from "./config/config.js";
@@ -51,7 +51,8 @@ app.use(
         origin.startsWith("http://localhost") ||
         origin.startsWith("http://127.0.0.1") ||
         allowedOrigins.includes(origin) ||
-        origin.includes("nullstacksloution.online")
+        origin.includes("nullstacksloution.online") ||
+        origin.includes("vercel.app")
       ) {
         return callback(null, true);
       }
