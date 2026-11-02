@@ -7,6 +7,7 @@ import TimeTable from "../models/TimeTable_model.js";
 import { Result, Exam } from "../models/Exam_Model.js";
 import { Fee } from "../models/Fee_Model.js";
 import Notice from "../models/Notice_Model.js";
+import { createNotificationHelper } from "./Notification_Controller.js";
 
 // Helper to resolve studentId
 const resolveStudentId = async (req) => {
@@ -56,12 +57,22 @@ export const getStudentDashboard = async (req, res) => {
     // Run parallel queries for maximum speed
     const [attendanceList, resultsList, feesList, todayTimetable, noticesList] = await Promise.all([
       Attendance.find({ student: studentId }).sort({ date: -1 }).limit(60).lean(),
-      Result.find({ student: studentId }).populate("exam", "name subject totalMarks passingMarks examDate").sort({ createdAt: -1 }).lean(),
+      Result.find({ student: studentId })
+        .populate("exam", "name subject totalMarks passingMarks examDate")
+        .sort({ createdAt: -1 })
+        .lean(),
       Fee.find({ student: studentId }).sort({ year: -1, month: -1 }).lean(),
       student.currentClass
-        ? TimeTable.findOne({ class: student.currentClass._id || student.currentClass, day: todayDay, isActive: true }).lean()
+        ? TimeTable.findOne({
+            class: student.currentClass._id || student.currentClass,
+            day: todayDay,
+            isActive: true,
+          }).lean()
         : null,
-      Notice.find({ status: "published", targetAudience: { $in: ["all", "students"] } }).sort({ publishDate: -1 }).limit(5).lean(),
+      Notice.find({ status: "published", targetAudience: { $in: ["all", "students"] } })
+        .sort({ publishDate: -1 })
+        .limit(5)
+        .lean(),
     ]);
 
     // Calculate Attendance metrics
@@ -70,13 +81,16 @@ export const getStudentDashboard = async (req, res) => {
     const lateDays = attendanceList.filter((a) => a.status === "late").length;
     const absentDays = attendanceList.filter((a) => a.status === "absent").length;
     const leaveDays = attendanceList.filter((a) => a.status === "leave").length;
-    const attendancePercentage = totalDays > 0 ? Math.round(((presentDays + lateDays) / totalDays) * 100) : 100;
+    const attendancePercentage =
+      totalDays > 0 ? Math.round(((presentDays + lateDays) / totalDays) * 100) : 100;
 
     // Calculate Fee metrics
     const totalFeeAmount = feesList.reduce((acc, f) => acc + (f.amount || 0), 0);
     const totalPaidAmount = feesList.reduce((acc, f) => acc + (f.paidAmount || 0), 0);
     const pendingBalance = Math.max(0, totalFeeAmount - totalPaidAmount);
-    const pendingInvoices = feesList.filter((f) => f.status === "pending" || f.status === "partial" || f.status === "overdue");
+    const pendingInvoices = feesList.filter(
+      (f) => f.status === "pending" || f.status === "partial" || f.status === "overdue"
+    );
 
     // Calculate Exam metrics
     const totalExams = resultsList.length;
@@ -110,6 +124,8 @@ export const getStudentDashboard = async (req, res) => {
           guardianName: student.guardian?.name || "N/A",
           guardianPhone: student.guardian?.phone || "N/A",
           profileImage: student.profileImage || null,
+          isProfileCompleted: Boolean(student.isProfileCompleted),
+          profileSubmittedAt: student.profileSubmittedAt || null,
           schoolName: student.createdBy?.schoolName || req.user.schoolName || "School ERP",
           schoolLogo: student.createdBy?.schoolLogo || req.user.schoolLogo || "",
         },
@@ -156,7 +172,8 @@ export const getStudentDashboard = async (req, res) => {
 export const getStudentAttendance = async (req, res) => {
   try {
     const studentId = await resolveStudentId(req);
-    if (!studentId) return res.status(404).json({ success: false, error: true, message: "Student not found." });
+    if (!studentId)
+      return res.status(404).json({ success: false, error: true, message: "Student not found." });
 
     const records = await Attendance.find({ student: studentId }).sort({ date: -1 }).lean();
 
@@ -165,7 +182,8 @@ export const getStudentAttendance = async (req, res) => {
     const lateDays = records.filter((r) => r.status === "late").length;
     const absentDays = records.filter((r) => r.status === "absent").length;
     const leaveDays = records.filter((r) => r.status === "leave").length;
-    const percentage = totalDays > 0 ? Math.round(((presentDays + lateDays) / totalDays) * 100) : 100;
+    const percentage =
+      totalDays > 0 ? Math.round(((presentDays + lateDays) / totalDays) * 100) : 100;
 
     return res.status(200).json({
       success: true,
@@ -184,7 +202,8 @@ export const getStudentAttendance = async (req, res) => {
 export const getStudentTimetable = async (req, res) => {
   try {
     const studentId = await resolveStudentId(req);
-    if (!studentId) return res.status(404).json({ success: false, error: true, message: "Student not found." });
+    if (!studentId)
+      return res.status(404).json({ success: false, error: true, message: "Student not found." });
 
     const student = await Student.findById(studentId).populate("currentClass", "name");
     if (!student || !student.currentClass) {
@@ -216,9 +235,13 @@ export const getStudentTimetable = async (req, res) => {
 export const getStudentResults = async (req, res) => {
   try {
     const studentId = await resolveStudentId(req);
-    if (!studentId) return res.status(404).json({ success: false, error: true, message: "Student not found." });
+    if (!studentId)
+      return res.status(404).json({ success: false, error: true, message: "Student not found." });
 
-    const student = await Student.findById(studentId).populate("createdBy", "schoolName schoolLogo");
+    const student = await Student.findById(studentId).populate(
+      "createdBy",
+      "schoolName schoolLogo"
+    );
     const results = await Result.find({ student: studentId })
       .populate({
         path: "exam",
@@ -250,9 +273,12 @@ export const getStudentResults = async (req, res) => {
 export const getStudentFees = async (req, res) => {
   try {
     const studentId = await resolveStudentId(req);
-    if (!studentId) return res.status(404).json({ success: false, error: true, message: "Student not found." });
+    if (!studentId)
+      return res.status(404).json({ success: false, error: true, message: "Student not found." });
 
-    const student = await Student.findById(studentId).populate("createdBy", "schoolName schoolLogo").populate("currentClass", "name");
+    const student = await Student.findById(studentId)
+      .populate("createdBy", "schoolName schoolLogo")
+      .populate("currentClass", "name");
     const fees = await Fee.find({ student: studentId }).sort({ year: -1, month: -1 }).lean();
 
     const totalFee = fees.reduce((sum, f) => sum + (f.amount || 0), 0);
@@ -342,6 +368,269 @@ export const changeStudentPassword = async (req, res) => {
       success: true,
       error: false,
       message: "Password updated successfully!",
+    });
+  } catch (error) {
+    return res.status(500).json({ success: false, error: true, message: error.message });
+  }
+};
+
+// ── GET /api/student-portal/biodata ───────────────────────────────────────────
+export const getStudentBioData = async (req, res) => {
+  try {
+    const studentId = await resolveStudentId(req);
+    if (!studentId) {
+      return res.status(404).json({
+        success: false,
+        error: true,
+        message: "Student record not linked to this user.",
+      });
+    }
+
+    const student = await Student.findById(studentId)
+      .populate("currentClass", "name grade section")
+      .populate("createdBy", "schoolName schoolLogo");
+
+    if (!student) {
+      return res.status(404).json({
+        success: false,
+        error: true,
+        message: "Student not found.",
+      });
+    }
+
+    const formatImg = (p) => {
+      if (!p) return null;
+      if (p.startsWith("http://") || p.startsWith("https://")) return p;
+      if (p.startsWith("/image/")) return p;
+      return `/image/${p.split(/[\\/]/).pop()}`;
+    };
+
+    return res.status(200).json({
+      success: true,
+      error: false,
+      data: {
+        id: student._id,
+        firstName: student.firstName || "",
+        lastName: student.lastName || "",
+        fullName: `${student.firstName || ""} ${student.lastName || ""}`.trim(),
+        dateOfBirth: student.dateOfBirth
+          ? new Date(student.dateOfBirth).toISOString().split("T")[0]
+          : "",
+        gender: student.gender || "male",
+        profileImage: formatImg(student.profileImage),
+        email: student.email || "",
+        phone: student.phone || "",
+        address: student.address || "",
+        city: student.city || "",
+        CNIC: student.CNIC || "",
+        religion: student.religion || "",
+        nationality: student.nationality || "Pakistani",
+        bloodGroup: student.bloodGroup || "",
+        motherName: student.motherName || "",
+        guardian: {
+          name: student.guardian?.name || "",
+          relationship: student.guardian?.relationship || "father",
+          phone: student.guardian?.phone || "",
+          email: student.guardian?.email || "",
+          cnic: student.guardian?.cnic || "",
+        },
+        emergencyName: student.emergencyName || "",
+        emergencyPhone: student.emergencyPhone || "",
+        previousSchool: student.previousSchool || "",
+        medicalInfo: student.medicalInfo || "",
+        rollNumber: student.rollNumber || "N/A",
+        admissionNumber: student.admissionNumber || "N/A",
+        className: student.currentClass?.name || "N/A",
+        section: student.section || "A",
+        admissionDate: student.admissionDate || null,
+        isProfileCompleted: Boolean(student.isProfileCompleted),
+        profileSubmittedAt: student.profileSubmittedAt || null,
+        schoolName: student.createdBy?.schoolName || req.user?.schoolName || "School ERP",
+        schoolLogo: student.createdBy?.schoolLogo || req.user?.schoolLogo || "",
+      },
+    });
+  } catch (error) {
+    return res.status(500).json({ success: false, error: true, message: error.message });
+  }
+};
+
+// ── POST /api/student-portal/biodata ──────────────────────────────────────────
+export const submitStudentBioData = async (req, res) => {
+  try {
+    const studentId = await resolveStudentId(req);
+    if (!studentId) {
+      return res.status(404).json({
+        success: false,
+        error: true,
+        message: "Student record not linked to this user.",
+      });
+    }
+
+    const student = await Student.findById(studentId);
+    if (!student) {
+      return res.status(404).json({
+        success: false,
+        error: true,
+        message: "Student not found.",
+      });
+    }
+
+    // STRICT VERIFICATION: Student can only submit ONCE!
+    if (student.isProfileCompleted) {
+      return res.status(403).json({
+        success: false,
+        error: true,
+        message:
+          "Your official Student Bio-Data Form has already been submitted and locked into the school database. Please contact school administration for any corrections.",
+      });
+    }
+
+    const {
+      firstName,
+      lastName,
+      dateOfBirth,
+      gender,
+      bloodGroup,
+      cnic,
+      religion,
+      nationality,
+      phone,
+      email,
+      address,
+      city,
+      fatherName,
+      guardianName,
+      guardianRelationship,
+      motherName,
+      parentPhone,
+      guardianPhone,
+      guardianCnic,
+      guardianEmail,
+      emergencyName,
+      emergencyPhone,
+      previousSchool,
+      medicalInfo,
+    } = req.body;
+
+    // Validate mandatory fields
+    if (!firstName || !firstName.trim()) {
+      return res.status(400).json({
+        success: false,
+        error: true,
+        message: "Student First Name is mandatory.",
+      });
+    }
+    if (!dateOfBirth) {
+      return res.status(400).json({
+        success: false,
+        error: true,
+        message: "Date of Birth is mandatory.",
+      });
+    }
+    if (!gender || !["male", "female", "other"].includes(gender.toLowerCase())) {
+      return res.status(400).json({
+        success: false,
+        error: true,
+        message: "Valid Gender is mandatory.",
+      });
+    }
+
+    const resolvedGuardianName = (guardianName || fatherName || "").trim();
+    const resolvedGuardianPhone = (guardianPhone || parentPhone || "").trim();
+
+    if (!resolvedGuardianName) {
+      return res.status(400).json({
+        success: false,
+        error: true,
+        message: "Father or Guardian Name is mandatory.",
+      });
+    }
+    if (!resolvedGuardianPhone) {
+      return res.status(400).json({
+        success: false,
+        error: true,
+        message: "Guardian Phone Number is mandatory.",
+      });
+    }
+
+    // Update all Student fields
+    student.firstName = firstName.trim();
+    student.lastName = (lastName || "").trim();
+    student.dateOfBirth = new Date(dateOfBirth);
+    student.gender = gender.toLowerCase();
+    if (bloodGroup) student.bloodGroup = bloodGroup.trim();
+    if (cnic) student.CNIC = cnic.trim();
+    if (religion) student.religion = religion.trim();
+    if (nationality) student.nationality = nationality.trim();
+    if (phone) student.phone = phone.trim();
+    if (email) student.email = email.toLowerCase().trim();
+    if (address) student.address = address.trim();
+    if (city) student.city = city.trim();
+    if (motherName) student.motherName = motherName.trim();
+    if (emergencyName) student.emergencyName = emergencyName.trim();
+    if (emergencyPhone) student.emergencyPhone = emergencyPhone.trim();
+    if (previousSchool) student.previousSchool = previousSchool.trim();
+    if (medicalInfo) student.medicalInfo = medicalInfo.trim();
+
+    student.guardian = {
+      name: resolvedGuardianName,
+      relationship: ["father", "mother", "other"].includes(
+        (guardianRelationship || "").toLowerCase()
+      )
+        ? guardianRelationship.toLowerCase()
+        : "father",
+      phone: resolvedGuardianPhone,
+      email: (guardianEmail || "").toLowerCase().trim(),
+      cnic: (guardianCnic || "").trim(),
+    };
+
+    // If profile image was uploaded
+    if (req.file) {
+      student.profileImage =
+        req.file.path ||
+        req.file.secure_url ||
+        req.file.url ||
+        `/image/${req.file.filename}`;
+    }
+
+    // Lock the form: can never be submitted again by the student
+    student.isProfileCompleted = true;
+    student.profileSubmittedAt = new Date();
+
+    await student.save();
+
+    // Sync with User account if exists
+    if (req.userId) {
+      const userUpdate = {
+        Name: `${student.firstName} ${student.lastName || ""}`.trim(),
+        gender: student.gender,
+      };
+      if (student.profileImage) {
+        userUpdate.profileImage = student.profileImage;
+      }
+      await User_Model.findByIdAndUpdate(req.userId, userUpdate);
+    }
+
+    // Notify School Administration
+    try {
+      await createNotificationHelper(
+        "Student Bio-Data Submitted",
+        `${student.firstName} ${student.lastName || ""} (Roll #${student.rollNumber || student.admissionNumber || "N/A"}) has submitted their official bio-data form.`,
+        "student",
+        student.createdBy
+      );
+    } catch (e) {
+      console.error("Failed to create admin notification:", e.message);
+    }
+
+    return res.status(200).json({
+      success: true,
+      error: false,
+      message: "Student Bio-Data submitted successfully and locked into database!",
+      data: {
+        isProfileCompleted: true,
+        profileSubmittedAt: student.profileSubmittedAt,
+      },
     });
   } catch (error) {
     return res.status(500).json({ success: false, error: true, message: error.message });

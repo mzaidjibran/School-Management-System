@@ -69,3 +69,27 @@ export const changePortalPassword = async (currentPassword, newPassword) => {
   if (!res.ok) throw new Error(data.message || "Failed to change password");
   return data;
 };
+
+export const getPortalBioData = async () => {
+  const res = await fetch(`${API_BASE}/api/student-portal/biodata`, {
+    headers: authHeaders(),
+  });
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.message || "Failed to load bio-data");
+  return data.data;
+};
+
+export const submitPortalBioData = async (formData) => {
+  const token = localStorage.getItem("accessToken") || "";
+  const res = await fetch(`${API_BASE}/api/student-portal/biodata`, {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
+    body: formData,
+  });
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.message || "Failed to submit bio-data form");
+  return data;
+};
+

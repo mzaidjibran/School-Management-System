@@ -77,6 +77,7 @@ import ContactUs from "../pages/footer/ContactUs";
 // Student Portal Components
 import StudentPortalLayout from "../pages/studentPortal/StudentPortalLayout";
 import StudentDashboard from "../pages/studentPortal/StudentDashboard";
+import StudentBioData from "../pages/studentPortal/StudentBioData";
 import StudentAttendance from "../pages/studentPortal/StudentAttendance";
 import StudentTimetable from "../pages/studentPortal/StudentTimetable";
 import StudentResults from "../pages/studentPortal/StudentResults";
@@ -139,6 +140,7 @@ export default function AppRoutes() {
         }
       >
         <Route index element={<StudentDashboard />} />
+        <Route path="biodata" element={<StudentBioData />} />
         <Route path="attendance" element={<StudentAttendance />} />
         <Route path="timetable" element={<StudentTimetable />} />
         <Route path="results" element={<StudentResults />} />

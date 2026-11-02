@@ -16,10 +16,12 @@ import {
   X,
   School,
   ShieldCheck,
+  ClipboardCheck,
 } from "lucide-react";
 
 const studentNavItems = [
   { name: "Dashboard", path: "/student-portal", icon: <LayoutDashboard size={15} /> },
+  { name: "Bio-Data Form", path: "/student-portal/biodata", icon: <ClipboardCheck size={15} /> },
   { name: "Attendance", path: "/student-portal/attendance", icon: <CalendarCheck size={15} /> },
   { name: "Timetable", path: "/student-portal/timetable", icon: <Clock size={15} /> },
   { name: "Results", path: "/student-portal/results", icon: <FileSpreadsheet size={15} /> },

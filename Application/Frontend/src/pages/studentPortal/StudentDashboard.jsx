@@ -15,6 +15,7 @@ import {
   XCircle,
   Calendar,
   Award,
+  ClipboardCheck,
 } from "lucide-react";
 
 export default function StudentDashboard() {
@@ -81,6 +82,31 @@ export default function StudentDashboard() {
 
   return (
     <div className="space-y-6">
+      {/* ── Bio-Data One-Time Submission Pending Notice ── */}
+      {!student.isProfileCompleted && (
+        <div className="p-4 sm:p-5 rounded-2xl bg-gradient-to-r from-amber-50 via-orange-50 to-amber-50 border border-amber-200 text-amber-900 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-xs">
+          <div className="flex items-start gap-3">
+            <div className="w-8 h-8 rounded-xl bg-amber-500 text-white flex items-center justify-center shrink-0 mt-0.5 shadow-xs">
+              <ClipboardCheck size={17} />
+            </div>
+            <div>
+              <div className="font-extrabold text-sm text-amber-950">
+                Action Required: Complete Your Official Bio-Data
+              </div>
+              <p className="text-xs text-amber-800 mt-0.5">
+                Your student profile information is pending. You can only submit this form once to register all your official details in the database.
+              </p>
+            </div>
+          </div>
+          <Link
+            to="/student-portal/biodata"
+            className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold bg-amber-600 hover:bg-amber-700 text-white shadow-xs transition shrink-0 whitespace-nowrap cursor-pointer"
+          >
+            Fill Bio-Data Form <ArrowRight size={13} />
+          </Link>
+        </div>
+      )}
+
       {/* ── Student Identity Card Banner ── */}
       <div className="relative overflow-hidden bg-gradient-to-r from-[#326080] via-[#2a526d] to-[#1e3b4f] rounded-2xl text-white p-5 sm:p-7 shadow-md">
         <div className="relative z-10 flex flex-col sm:flex-row items-center sm:items-start gap-4 sm:gap-6 text-center sm:text-left">
@@ -97,8 +123,22 @@ export default function StudentDashboard() {
 
           {/* Student Details */}
           <div className="flex-1 min-w-0">
-            <div className="inline-block px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-white/20 backdrop-blur-xs text-white mb-1.5 border border-white/20">
-              Roll No: #{student.rollNumber}
+            <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2 mb-1.5">
+              <span className="px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-white/20 backdrop-blur-xs text-white border border-white/20">
+                Roll No: #{student.rollNumber}
+              </span>
+              {student.isProfileCompleted ? (
+                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/30 text-emerald-100 border border-emerald-400/30">
+                  <CheckCircle2 size={11} /> Bio-Data Verified
+                </span>
+              ) : (
+                <Link
+                  to="/student-portal/biodata"
+                  className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-400/25 text-amber-200 border border-amber-300/40 hover:bg-amber-400/40 transition"
+                >
+                  <AlertCircle size={11} /> Bio-Data Pending
+                </Link>
+              )}
             </div>
             <h2 className="text-xl sm:text-2xl font-extrabold text-white truncate">
               {student.name}
@@ -350,6 +390,21 @@ export default function StudentDashboard() {
           <div className="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-xs">
             <h3 className="font-bold text-slate-800 text-sm mb-3">Quick Navigation</h3>
             <div className="space-y-2">
+              <Link
+                to="/student-portal/biodata"
+                className="w-full flex items-center justify-between p-3 rounded-xl border border-slate-200 hover:border-[#326080] hover:bg-[#326080]/5 transition text-xs font-semibold text-slate-700"
+              >
+                <div className="flex items-center gap-2.5">
+                  <ClipboardCheck size={16} className="text-[#326080]" />
+                  <span>
+                    {student.isProfileCompleted
+                      ? "View / Print Bio-Data"
+                      : "Fill Official Bio-Data"}
+                  </span>
+                </div>
+                <ArrowRight size={14} className="text-slate-400" />
+              </Link>
+
               <Link
                 to="/student-portal/results"
                 className="w-full flex items-center justify-between p-3 rounded-xl border border-slate-200 hover:border-[#326080] hover:bg-[#326080]/5 transition text-xs font-semibold text-slate-700"

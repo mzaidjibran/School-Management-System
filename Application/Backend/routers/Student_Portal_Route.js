@@ -1,5 +1,6 @@
 import express from "express";
 import { protect } from "../middleware/Auth_Middleware.js";
+import { upload } from "../middleware/Upload_Middleware.js";
 import {
   getStudentDashboard,
   getStudentAttendance,
@@ -8,6 +9,8 @@ import {
   getStudentFees,
   getStudentNotices,
   changeStudentPassword,
+  getStudentBioData,
+  submitStudentBioData,
 } from "../controllers/Student_Portal_Controller.js";
 
 const router = express.Router();
@@ -22,5 +25,9 @@ router.get("/results", getStudentResults);
 router.get("/fees", getStudentFees);
 router.get("/notices", getStudentNotices);
 router.put("/change-password", changeStudentPassword);
+
+// Bio-Data self-entry endpoints (One-Time Submission)
+router.get("/biodata", getStudentBioData);
+router.post("/biodata", upload.single("profileImage"), submitStudentBioData);
 
 export default router;

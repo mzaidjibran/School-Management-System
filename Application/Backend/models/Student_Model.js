@@ -22,9 +22,9 @@ const studentSchema = new mongoose.Schema(
       required: [true, "Gender is mandatory"],
     },
     profileImage: {
-  type: String,
-  default: null,
-},
+      type: String,
+      default: null,
+    },
 
     email: {
       type: String,
@@ -116,6 +116,15 @@ const studentSchema = new mongoose.Schema(
       type: String,
       enum: ["active", "inactive", "graduated", "expelled", "transferred"],
       default: "active",
+    },
+
+    isProfileCompleted: {
+      type: Boolean,
+      default: false,
+    },
+    profileSubmittedAt: {
+      type: Date,
+      default: null,
     },
 
     documents: [
