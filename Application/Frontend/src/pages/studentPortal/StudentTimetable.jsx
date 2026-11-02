@@ -178,7 +178,7 @@ export default function StudentTimetable() {
   return (
     <div className="space-y-6">
       {/* ── Page Header ── */}
-      <div className="flex flex-wrap items-center justify-between gap-3">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
           <h1 className="text-xl sm:text-2xl font-black text-slate-800 tracking-tight">
             Class Timetable
@@ -190,14 +190,14 @@ export default function StudentTimetable() {
 
         <button
           onClick={handlePrint}
-          className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold bg-[#326080] hover:bg-[#254961] text-white shadow-xs transition"
+          className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold bg-[#326080] hover:bg-[#254961] text-white shadow-xs transition cursor-pointer"
         >
           <Printer size={15} /> Print Timetable
         </button>
       </div>
 
       {/* ── Day Selector Tabs ── */}
-      <div className="flex items-center gap-1.5 overflow-x-auto pb-2 scrollbar-none">
+      <div className="flex items-center gap-1.5 overflow-x-auto pb-1.5 scrollbar-none touch-pan-x">
         {DAYS.map((day) => {
           const isSelected = selectedDay === day;
           return (

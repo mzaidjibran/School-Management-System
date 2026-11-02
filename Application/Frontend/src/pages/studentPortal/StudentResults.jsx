@@ -233,66 +233,133 @@ export default function StudentResults() {
             No exam results posted for this student yet.
           </div>
         ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs">
-              <thead className="bg-slate-50 border-b border-slate-200 text-slate-600 font-bold uppercase tracking-wider text-[10px]">
-                <tr>
-                  <th className="py-3 px-4">Exam Name</th>
-                  <th className="py-3 px-4">Subject</th>
-                  <th className="py-3 px-4 text-center">Total Marks</th>
-                  <th className="py-3 px-4 text-center">Obtained</th>
-                  <th className="py-3 px-4 text-center">Grade</th>
-                  <th className="py-3 px-4 text-center">Status</th>
-                  <th className="py-3 px-4 text-right">Action</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100 font-medium text-slate-700">
-                {results.map((r, i) => {
-                  const exam = r.exam || {};
-                  return (
-                    <tr key={i} className="hover:bg-slate-50/60 transition">
-                      <td className="py-3.5 px-4 font-bold text-slate-800">
-                        {exam.name || "Exam"}
-                      </td>
-                      <td className="py-3.5 px-4 font-semibold text-[#326080]">
-                        {exam.subject || "—"}
-                      </td>
-                      <td className="py-3.5 px-4 text-center text-slate-500">
-                        {exam.totalMarks || 100}
-                      </td>
-                      <td className="py-3.5 px-4 text-center font-extrabold text-slate-900 text-sm">
-                        {r.obtainedMarks}
-                      </td>
-                      <td className="py-3.5 px-4 text-center">
-                        <span className="inline-block px-2 py-0.5 rounded text-[11px] font-black bg-slate-100 text-slate-800">
-                          {r.grade || "A"}
-                        </span>
-                      </td>
-                      <td className="py-3.5 px-4 text-center">
-                        {r.status === "pass" ? (
-                          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800">
+          <>
+            {/* Desktop Table (Visible on md and larger) */}
+            <div className="hidden md:block overflow-x-auto">
+              <table className="w-full text-left text-xs">
+                <thead className="bg-slate-50 border-b border-slate-200 text-slate-600 font-bold uppercase tracking-wider text-[10px]">
+                  <tr>
+                    <th className="py-3 px-4">Exam Name</th>
+                    <th className="py-3 px-4">Subject</th>
+                    <th className="py-3 px-4 text-center">Total Marks</th>
+                    <th className="py-3 px-4 text-center">Obtained</th>
+                    <th className="py-3 px-4 text-center">Grade</th>
+                    <th className="py-3 px-4 text-center">Status</th>
+                    <th className="py-3 px-4 text-right">Action</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-100 font-medium text-slate-700">
+                  {results.map((r, i) => {
+                    const exam = r.exam || {};
+                    return (
+                      <tr key={i} className="hover:bg-slate-50/60 transition">
+                        <td className="py-3.5 px-4 font-bold text-slate-800">
+                          {exam.name || "Exam"}
+                        </td>
+                        <td className="py-3.5 px-4 font-semibold text-[#326080]">
+                          {exam.subject || "—"}
+                        </td>
+                        <td className="py-3.5 px-4 text-center text-slate-500">
+                          {exam.totalMarks || 100}
+                        </td>
+                        <td className="py-3.5 px-4 text-center font-extrabold text-slate-900 text-sm">
+                          {r.obtainedMarks}
+                        </td>
+                        <td className="py-3.5 px-4 text-center">
+                          <span className="inline-block px-2 py-0.5 rounded text-[11px] font-black bg-slate-100 text-slate-800">
+                            {r.grade || "A"}
+                          </span>
+                        </td>
+                        <td className="py-3.5 px-4 text-center">
+                          {r.status === "pass" ? (
+                            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800">
+                              <CheckCircle2 size={11} /> PASS
+                            </span>
+                          ) : (
+                            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-red-100 text-red-800">
+                              <XCircle size={11} /> FAIL
+                            </span>
+                          )}
+                        </td>
+                        <td className="py-3.5 px-4 text-right">
+                          <button
+                            onClick={() => handlePrintReport(r)}
+                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold bg-[#326080]/10 hover:bg-[#326080] text-[#326080] hover:text-white transition cursor-pointer"
+                          >
+                            <Printer size={13} /> Print
+                          </button>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+
+            {/* Mobile Card Feed (Visible on screens smaller than md) */}
+            <div className="block md:hidden divide-y divide-slate-100">
+              {results.map((r, i) => {
+                const exam = r.exam || {};
+                const pct = exam.totalMarks
+                  ? Math.round((r.obtainedMarks / exam.totalMarks) * 100)
+                  : 0;
+                const isPass = r.status === "pass";
+                return (
+                  <div key={i} className="p-4 space-y-3 bg-white">
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="min-w-0">
+                        <div className="font-bold text-slate-800 text-sm truncate">
+                          {exam.name || "Exam"}
+                        </div>
+                        <div className="text-xs font-medium text-[#326080] mt-0.5">
+                          {exam.subject || "All Subjects"}
+                        </div>
+                      </div>
+                      <div>
+                        {isPass ? (
+                          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800 shrink-0">
                             <CheckCircle2 size={11} /> PASS
                           </span>
                         ) : (
-                          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-red-100 text-red-800">
+                          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-red-100 text-red-800 shrink-0">
                             <XCircle size={11} /> FAIL
                           </span>
                         )}
-                      </td>
-                      <td className="py-3.5 px-4 text-right">
-                        <button
-                          onClick={() => handlePrintReport(r)}
-                          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold bg-[#326080]/10 hover:bg-[#326080] text-[#326080] hover:text-white transition"
-                        >
-                          <Printer size={13} /> Print
-                        </button>
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
+                      </div>
+                    </div>
+
+                    <div className="grid grid-cols-3 gap-2 bg-slate-50 p-2.5 rounded-xl border border-slate-100 text-center">
+                      <div>
+                        <div className="text-[10px] uppercase font-bold text-slate-400">Marks</div>
+                        <div className="text-xs font-black text-slate-800 mt-0.5">
+                          {r.obtainedMarks} / {exam.totalMarks || 100}
+                        </div>
+                      </div>
+                      <div>
+                        <div className="text-[10px] uppercase font-bold text-slate-400">Percentage</div>
+                        <div className="text-xs font-black text-slate-800 mt-0.5">
+                          {pct}%
+                        </div>
+                      </div>
+                      <div>
+                        <div className="text-[10px] uppercase font-bold text-slate-400">Grade</div>
+                        <div className="text-xs font-black text-[#326080] mt-0.5">
+                          {r.grade || "A"}
+                        </div>
+                      </div>
+                    </div>
+
+                    <button
+                      onClick={() => handlePrintReport(r)}
+                      className="w-full flex items-center justify-center gap-1.5 py-2 rounded-xl text-xs font-bold bg-[#326080]/10 hover:bg-[#326080] text-[#326080] hover:text-white transition cursor-pointer"
+                    >
+                      <Printer size={13} /> Print Report Card
+                    </button>
+                  </div>
+                );
+              })}
+            </div>
+          </>
         )}
       </div>
     </div>

@@ -11,15 +11,13 @@ import {
   X,
   ArrowRight,
   ShieldAlert,
-  BookOpen,
-  Award,
-  GraduationCap,
+  ShieldCheck,
   Pencil,
   Trash2,
   Camera,
   User,
-  Ruler,
-  Brain,
+  CheckCircle2,
+  AlertCircle,
 } from "lucide-react";
 import {
   forgotPassword,
@@ -35,6 +33,10 @@ import {
 export default function Login() {
   const [form, setForm] = useState({ email: "", password: "" });
   const [loading, setLoading] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
+  const navigate = useNavigate();
+
+  // ── Forgot Password Modal State ─────────────────────────────────────────────
   const [forgotOpen, setForgotOpen] = useState(false);
   const [forgotStep, setForgotStep] = useState("email");
   const [forgotForm, setForgotForm] = useState({
@@ -44,10 +46,8 @@ export default function Login() {
     confirmPassword: "",
   });
   const [resetToken, setResetToken] = useState("");
-  const [showPassword, setShowPassword] = useState(false);
-  const [spotlight, setSpotlight] = useState({ x: 0, y: 0 });
-  const navigate = useNavigate();
 
+  // ── Developer Access Portal State ───────────────────────────────────────────
   const [devAccessOpen, setDevAccessOpen] = useState(false);
   const [devVerified, setDevVerified] = useState(false);
   const [devLoginForm, setDevLoginForm] = useState({
@@ -65,6 +65,8 @@ export default function Login() {
   });
   const [principalsList, setPrincipalsList] = useState([]);
   const [devLoading, setDevLoading] = useState(false);
+
+  const API_BASE = import.meta.env.VITE_API_BASE || "http://localhost:5000";
 
   function handleDevLoginChange(e) {
     setDevLoginForm((prev) => ({ ...prev, [e.target.name]: e.target.value }));
@@ -261,7 +263,7 @@ export default function Login() {
     setLoading(true);
     try {
       const result = await signIn(form.email, form.password);
-      toast.success(`Welcome back, ${result.Name || ""}!`);
+      toast.success(`Welcome back, ${result.Name || "User"}!`);
       if (result.role === "student") {
         navigate("/student-portal");
       } else if (
@@ -312,7 +314,7 @@ export default function Login() {
     try {
       const result = await verifyOtp(
         forgotForm.email.trim(),
-        forgotForm.otp.trim(),
+        forgotForm.otp.trim()
       );
       setResetToken(result.resetToken);
       toast.success(result.message || "OTP verified!");
@@ -331,7 +333,7 @@ export default function Login() {
     try {
       const result = await resetPassword(
         resetToken,
-        forgotForm.newPassword.trim(),
+        forgotForm.newPassword.trim()
       );
       toast.success(result.message || "Password reset successfully!");
       closeForgotPassword();
@@ -340,14 +342,10 @@ export default function Login() {
     }
   }
 
-  function handleContainerMouseMove(e) {
-    setSpotlight({ x: e.clientX, y: e.clientY });
-  }
-
   const matchedPrincipal = principalsList.find(
     (p) =>
       p.email &&
-      p.email.toLowerCase().trim() === form.email.toLowerCase().trim(),
+      p.email.toLowerCase().trim() === form.email.toLowerCase().trim()
   );
   const displaySchoolName =
     matchedPrincipal?.schoolName ||
@@ -355,247 +353,213 @@ export default function Login() {
     "Punjab Public High School";
   const displaySchoolLogo =
     matchedPrincipal?.schoolLogo || principalsList[0]?.schoolLogo || "";
-  const API_BASE = import.meta.env.VITE_API_BASE || "http://localhost:5000";
+
+  const initialLetter = (displaySchoolName || "S").trim().charAt(0).toUpperCase();
 
   return (
-    <div className="signin-container" onMouseMove={handleContainerMouseMove}>
-      {/* Interactive Cursor Spotlight Glow */}
-      <div
-        className="cursor-glow"
-        style={{
-          left: `${spotlight.x}px`,
-          top: `${spotlight.y}px`,
-        }}
-      ></div>
+    <div className="pos-login-page">
+      {/* Ambient background glow like Inventory POS */}
+      <div className="pos-ambient-glow"></div>
 
-      {/* Floating Academic Icons in Background */}
-      <div className="floating-items-container">
-        <div className="floating-item item-1">
-          <GraduationCap size={28} />
-        </div>
-        <div className="floating-item item-2">
-          <BookOpen size={24} />
-        </div>
-        <div className="floating-item item-3">
-          <Pencil size={20} />
-        </div>
-        <div className="floating-item item-4">
-          <School size={28} />
-        </div>
-        <div className="floating-item item-5">
-          <Ruler size={22} />
-        </div>
-        <div className="floating-item item-6">
-          <Award size={26} />
-        </div>
-        <div className="floating-item item-7">
-          <Brain size={24} />
-        </div>
-        <div className="floating-item item-8">
-          <BookOpen size={22} />
-        </div>
-        <div className="floating-item item-9">
-          <GraduationCap size={22} />
-        </div>
-        <div className="floating-item item-10">
-          <Pencil size={24} />
-        </div>
-      </div>
-
-      <div className="signin-card">
-        {/* TOP SECTION: Gradient header */}
-        <div className="card-header-section">
-          <div className="signin-logo">
-            <div className="logo-ring">
-              <div className="logo-orbit-dot"></div>
-              <div
-                className="logo-inner"
-                style={{
-                  overflow: "hidden",
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                }}
-              >
-                {displaySchoolLogo ? (
-                  <img
-                    src={displaySchoolLogo.startsWith("http") ? displaySchoolLogo : `${API_BASE}${displaySchoolLogo}`}
-                    alt="School Logo"
-                    style={{
-                      width: "100%",
-                      height: "100%",
-                      objectFit: "cover",
-                      borderRadius: "50%",
-                    }}
-                  />
-                ) : (
-                  <School className="logo-icon" size={24} />
-                )}
-              </div>
-            </div>
+      {/* Main Login Card (Compact Shopify Polaris Style) */}
+      <div className="pos-login-card">
+        {/* Logo area with orbital dashed ring animation */}
+        <div className="pos-logo-wrap">
+          <div className="pos-logo-pulse-halo"></div>
+          <div className="pos-logo-orbit">
+            <span className="pos-orbit-dot pos-orbit-dot-1"></span>
+            <span className="pos-orbit-dot pos-orbit-dot-2"></span>
+            <span className="pos-orbit-dot pos-orbit-dot-3"></span>
           </div>
-          <h2 className="header-title">{displaySchoolName}</h2>
-          <p className="header-subtitle">School Management System</p>
-          <div className="badge-row">
-            <span className="header-badge">Education</span>
-            <span className="header-badge">Discipline</span>
-            <span className="header-badge">Success</span>
+          <div className="pos-logo-circle">
+            {displaySchoolLogo ? (
+              <img
+                src={
+                  displaySchoolLogo.startsWith("http")
+                    ? displaySchoolLogo
+                    : `${API_BASE}${displaySchoolLogo}`
+                }
+                alt="School Logo"
+                className="pos-logo-img"
+              />
+            ) : (
+              <div className="pos-logo-monogram">
+                {initialLetter}
+              </div>
+            )}
           </div>
         </div>
 
-        {/* BOTTOM SECTION: White body */}
-        <div className="card-body-section">
-          <h3 className="body-title">Welcome Back</h3>
-          <p className="body-subtitle">Sign in to your school account</p>
+        {/* School Name & Subtitle */}
+        <div className="text-center">
+          <h2 className="pos-shop-name">{displaySchoolName}</h2>
+          <div className="pos-shop-subtitle">School Management ERP</div>
+        </div>
 
-          <form onSubmit={handleSubmit} className="signin-form">
-            <div className="form-group mb-3">
-              <label className="form-label">Email or Roll Number</label>
-              <div className="input-wrapper">
-                <Mail className="input-icon" size={18} />
-                <input
-                  name="email"
-                  type="text"
-                  className="form-control"
-                  placeholder="name@example.com or Roll Number"
-                  value={form.email}
-                  onChange={handleChange}
-                  required
-                  autoFocus
-                />
-              </div>
+        {/* Sign In Form */}
+        <form onSubmit={handleSubmit} className="pos-form">
+          <div className="pos-field-group">
+            <label className="pos-field-label">Email or Roll Number</label>
+            <div className="pos-input-wrapper">
+              <Mail className="pos-field-icon" size={15} />
+              <input
+                name="email"
+                type="text"
+                className="pos-input"
+                placeholder="name@school.com or Roll No"
+                value={form.email}
+                onChange={handleChange}
+                required
+                autoFocus
+              />
             </div>
+          </div>
 
-            <div className="form-group mb-3">
-              <label className="form-label">Password</label>
-              <div className="input-wrapper">
-                <Lock className="input-icon" size={18} />
-                <input
-                  name="password"
-                  type={showPassword ? "text" : "password"}
-                  className="form-control"
-                  placeholder="Enter your password"
-                  value={form.password}
-                  onChange={handleChange}
-                  required
-                />
-                <button
-                  type="button"
-                  className="password-toggle"
-                  onClick={() => setShowPassword(!showPassword)}
-                  tabIndex="-1"
-                >
-                  {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
-                </button>
-              </div>
-            </div>
-
-            <div className="form-options mb-4">
-              <label className="remember-me">
-                <input type="checkbox" className="remember-checkbox" />
-                <span>Remember me</span>
-              </label>
+          <div className="pos-field-group">
+            <label className="pos-field-label">Password</label>
+            <div className="pos-input-wrapper">
+              <Lock className="pos-field-icon" size={15} />
+              <input
+                name="password"
+                type={showPassword ? "text" : "password"}
+                className="pos-input"
+                placeholder="Enter password"
+                value={form.password}
+                onChange={handleChange}
+                required
+              />
               <button
                 type="button"
-                className="btn-link"
-                onClick={openForgotPassword}
+                className="pos-pw-toggle"
+                onClick={() => setShowPassword(!showPassword)}
+                tabIndex="-1"
               >
-                Forgot password?
+                {showPassword ? <EyeOff size={15} /> : <Eye size={15} />}
               </button>
             </div>
+          </div>
 
-            <button
-              type="submit"
-              className="btn-primary w-100"
-              disabled={loading}
-            >
-              {loading ? (
-                <span className="d-flex align-items-center justify-content-center">
-                  <Loader2 className="spinner me-2" size={18} />
-                  Signing in...
-                </span>
-              ) : (
-                <span className="d-flex align-items-center justify-content-center gap-2">
-                  Sign In to Dashboard <ArrowRight size={16} />
-                </span>
-              )}
-            </button>
-          </form>
-
-          <p className="secure-login-text">
-            Secure login — Contact your administrator for access
-          </p>
-
-          <div className="dev-access-trigger-container">
+          <div className="pos-options-row">
+            <label className="pos-remember-label">
+              <input type="checkbox" className="pos-checkbox" />
+              <span>Remember me</span>
+            </label>
             <button
               type="button"
-              className="btn-dev-access"
-              onClick={openDevAccess}
+              className="pos-forgot-btn"
+              onClick={openForgotPassword}
             >
-              Developer Access
+              Forgot password?
             </button>
           </div>
 
-          <div className="footer-credit">
+          <button
+            type="submit"
+            className="pos-btn-primary"
+            disabled={loading}
+          >
+            {loading ? (
+              <span className="flex items-center justify-center gap-2">
+                <Loader2 className="animate-spin" size={16} />
+                Signing in...
+              </span>
+            ) : (
+              <span className="flex items-center justify-center gap-1.5">
+                Sign In to Portal <ArrowRight size={14} />
+              </span>
+            )}
+          </button>
+        </form>
+
+        {/* Footer, Trust Note & Developed by Nullstack */}
+        <div className="pos-login-footer text-center">
+          <div className="pos-trust-badge">
+            <ShieldCheck size={11} />
+            <span>Authorized Access Only</span>
+          </div>
+          <p className="pos-trust-note">
+            Secure multi-role authentication for Students, Teachers &amp; Admins
+          </p>
+
+          <div className="pos-credit-brand">
             <span>Developed by </span>
             <a
               href="https://nullstack.com"
               target="_blank"
               rel="noopener noreferrer"
-              className="developer-link"
+              className="pos-credit-link"
             >
               Nullstack
             </a>
+          </div>
+
+          <div className="pos-dev-trigger-wrap">
+            <button
+              type="button"
+              className="pos-dev-trigger-btn"
+              onClick={openDevAccess}
+            >
+              Developer Access
+            </button>
           </div>
         </div>
       </div>
 
       {/* Floating Brand Badge (Bottom Left) */}
-      <div className="nullstack-float-badge">
-        <div className="nullstack-badge-inner">N</div>
-        <span className="nullstack-badge-text">nullstack</span>
+      <div className="pos-brand-badge">
+        <div className="pos-brand-inner">N</div>
+        <span className="pos-brand-text">nullstack</span>
       </div>
 
       {/* Forgot Password Modal */}
       {forgotOpen && (
-        <div className="forgot-modal-backdrop">
-          <div className="card forgot-modal-card">
-            <div className="d-flex justify-content-between align-items-center mb-4">
-              <h5 className="modal-title m-0">Reset Password</h5>
+        <div className="pos-modal-backdrop">
+          <div className="pos-modal-card">
+            <div className="pos-modal-header">
+              <div className="flex items-center gap-2">
+                <div className="w-7 h-7 rounded-lg bg-[#326080]/10 text-[#326080] flex items-center justify-center">
+                  <Lock size={15} />
+                </div>
+                <h5 className="pos-modal-title">Reset Password</h5>
+              </div>
               <button
                 type="button"
-                className="btn-sm-close"
+                className="pos-modal-close"
                 onClick={closeForgotPassword}
               >
-                <X size={16} />
+                <X size={15} />
               </button>
             </div>
 
             {forgotStep === "email" && (
-              <form onSubmit={handleSendOtp} className="signin-form">
-                <div className="form-group mb-4">
-                  <label className="form-label">Registered Email</label>
-                  <div className="input-wrapper">
-                    <Mail className="input-icon" size={18} />
+              <form onSubmit={handleSendOtp} className="pos-form">
+                <p className="pos-modal-desc">
+                  Enter your registered email address and we&apos;ll send you a 6-digit OTP code to reset your password.
+                </p>
+                <div className="pos-field-group">
+                  <label className="pos-field-label">Registered Email</label>
+                  <div className="pos-input-wrapper">
+                    <Mail className="pos-field-icon" size={15} />
                     <input
                       type="email"
-                      className="form-control modal-input"
+                      className="pos-input"
                       value={forgotForm.email}
                       onChange={(e) =>
                         setForgotForm((p) => ({ ...p, email: e.target.value }))
                       }
-                      placeholder="Enter registered email"
+                      placeholder="name@school.com"
                       required
+                      autoFocus
                     />
                   </div>
                 </div>
-                <div className="d-flex gap-3">
-                  <button type="submit" className="btn-primary w-100">
-                    <span>Send OTP</span>
+                <div className="pos-modal-actions">
+                  <button type="submit" className="pos-btn-primary">
+                    Send OTP Code
                   </button>
                   <button
                     type="button"
-                    className="btn-outline-secondary w-100"
+                    className="pos-btn-secondary"
                     onClick={closeForgotPassword}
                   >
                     Cancel
@@ -605,30 +569,35 @@ export default function Login() {
             )}
 
             {forgotStep === "otp" && (
-              <form onSubmit={handleVerifyOtp} className="signin-form">
-                <div className="form-group mb-4">
-                  <label className="form-label">Enter OTP</label>
-                  <div className="input-wrapper">
-                    <ShieldAlert className="input-icon" size={18} />
+              <form onSubmit={handleVerifyOtp} className="pos-form">
+                <p className="pos-modal-desc">
+                  Please enter the 6-digit verification code sent to <strong>{forgotForm.email}</strong>.
+                </p>
+                <div className="pos-field-group">
+                  <label className="pos-field-label">Enter OTP Code</label>
+                  <div className="pos-input-wrapper">
+                    <ShieldAlert className="pos-field-icon" size={15} />
                     <input
                       type="text"
-                      className="form-control modal-input"
+                      className="pos-input text-center tracking-widest font-mono text-base"
                       value={forgotForm.otp}
                       onChange={(e) =>
                         setForgotForm((p) => ({ ...p, otp: e.target.value }))
                       }
-                      placeholder="6-digit OTP"
+                      placeholder="• • • • • •"
+                      maxLength={6}
                       required
+                      autoFocus
                     />
                   </div>
                 </div>
-                <div className="d-flex gap-3">
-                  <button type="submit" className="btn-primary w-100">
-                    <span>Verify OTP</span>
+                <div className="pos-modal-actions">
+                  <button type="submit" className="pos-btn-primary">
+                    Verify Code
                   </button>
                   <button
                     type="button"
-                    className="btn-outline-secondary w-100"
+                    className="pos-btn-secondary"
                     onClick={() => setForgotStep("email")}
                   >
                     Back
@@ -638,14 +607,17 @@ export default function Login() {
             )}
 
             {forgotStep === "reset" && (
-              <form onSubmit={handleResetPassword} className="signin-form">
-                <div className="form-group mb-4">
-                  <label className="form-label">New Password</label>
-                  <div className="input-wrapper">
-                    <Lock className="input-icon" size={18} />
+              <form onSubmit={handleResetPassword} className="pos-form">
+                <p className="pos-modal-desc">
+                  Verification successful. Choose a strong new password for your account.
+                </p>
+                <div className="pos-field-group">
+                  <label className="pos-field-label">New Password</label>
+                  <div className="pos-input-wrapper">
+                    <Lock className="pos-field-icon" size={15} />
                     <input
                       type="password"
-                      className="form-control modal-input"
+                      className="pos-input"
                       value={forgotForm.newPassword}
                       onChange={(e) =>
                         setForgotForm((p) => ({
@@ -653,18 +625,19 @@ export default function Login() {
                           newPassword: e.target.value,
                         }))
                       }
-                      placeholder="Enter new password (min 6 chars)"
+                      placeholder="At least 6 characters"
                       required
+                      autoFocus
                     />
                   </div>
                 </div>
-                <div className="form-group mb-4">
-                  <label className="form-label">Confirm Password</label>
-                  <div className="input-wrapper">
-                    <Lock className="input-icon" size={18} />
+                <div className="pos-field-group">
+                  <label className="pos-field-label">Confirm Password</label>
+                  <div className="pos-input-wrapper">
+                    <Lock className="pos-field-icon" size={15} />
                     <input
                       type="password"
-                      className="form-control modal-input"
+                      className="pos-input"
                       value={forgotForm.confirmPassword}
                       onChange={(e) =>
                         setForgotForm((p) => ({
@@ -677,13 +650,13 @@ export default function Login() {
                     />
                   </div>
                 </div>
-                <div className="d-flex gap-3">
-                  <button type="submit" className="btn-primary w-100">
-                    <span>Update Password</span>
+                <div className="pos-modal-actions">
+                  <button type="submit" className="pos-btn-primary">
+                    Update Password
                   </button>
                   <button
                     type="button"
-                    className="btn-outline-secondary w-100"
+                    className="pos-btn-secondary"
                     onClick={closeForgotPassword}
                   >
                     Cancel
@@ -697,69 +670,76 @@ export default function Login() {
 
       {/* Developer Access Modal */}
       {devAccessOpen && (
-        <div className="forgot-modal-backdrop">
+        <div className="pos-modal-backdrop">
           <div
-            className={`card forgot-modal-card ${devVerified ? "dev-dashboard-modal" : ""}`}
+            className={`pos-modal-card ${
+              devVerified ? "pos-dev-modal-wide" : ""
+            }`}
           >
-            <div className="d-flex justify-content-between align-items-center mb-4">
-              <h5 className="modal-title m-0">
-                {devVerified ? "Developer Dashboard" : "Developer Verification"}
-              </h5>
+            <div className="pos-modal-header">
+              <div className="flex items-center gap-2">
+                <div className="w-7 h-7 rounded-lg bg-slate-900 text-white flex items-center justify-center font-bold text-xs">
+                  DEV
+                </div>
+                <h5 className="pos-modal-title">
+                  {devVerified ? "Developer Portal Console" : "Developer Verification"}
+                </h5>
+              </div>
               <button
                 type="button"
-                className="btn-sm-close"
+                className="pos-modal-close"
                 onClick={closeDevAccess}
               >
-                <X size={16} />
+                <X size={15} />
               </button>
             </div>
 
             {!devVerified ? (
               /* Verification Form */
-              <form onSubmit={handleDevLoginSubmit} className="signin-form">
-                <p className="body-subtitle mb-4" style={{ color: "#475569" }}>
-                  Please verify your credentials to access developer utilities.
+              <form onSubmit={handleDevLoginSubmit} className="pos-form">
+                <p className="pos-modal-desc">
+                  Authentication is restricted. Enter authorized master credentials to configure institution accounts.
                 </p>
-                <div className="form-group mb-3">
-                  <label className="form-label">Username</label>
-                  <div className="input-wrapper">
-                    <Mail className="input-icon" size={18} />
+                <div className="pos-field-group">
+                  <label className="pos-field-label">Developer Username</label>
+                  <div className="pos-input-wrapper">
+                    <Mail className="pos-field-icon" size={15} />
                     <input
                       name="username"
                       type="text"
-                      className="form-control modal-input"
+                      className="pos-input"
                       value={devLoginForm.username}
                       onChange={handleDevLoginChange}
-                      placeholder="Enter developer username"
+                      placeholder="developer@domain.com"
                       required
                       autoFocus
                     />
                   </div>
                 </div>
 
-                <div className="form-group mb-4">
-                  <label className="form-label">Password</label>
-                  <div className="input-wrapper">
-                    <Lock className="input-icon" size={18} />
+                <div className="pos-field-group">
+                  <label className="pos-field-label">Developer Password</label>
+                  <div className="pos-input-wrapper">
+                    <Lock className="pos-field-icon" size={15} />
                     <input
                       name="password"
                       type="password"
-                      className="form-control modal-input"
+                      className="pos-input"
                       value={devLoginForm.password}
                       onChange={handleDevLoginChange}
-                      placeholder="Enter developer password"
+                      placeholder="••••••••••••"
                       required
                     />
                   </div>
                 </div>
 
-                <div className="d-flex gap-3">
-                  <button type="submit" className="btn-primary w-100">
-                    <span>Verify Credentials</span>
+                <div className="pos-modal-actions">
+                  <button type="submit" className="pos-btn-primary">
+                    Verify Access
                   </button>
                   <button
                     type="button"
-                    className="btn-outline-secondary w-100"
+                    className="pos-btn-secondary"
                     onClick={closeDevAccess}
                   >
                     Cancel
@@ -767,238 +747,233 @@ export default function Login() {
                 </div>
               </form>
             ) : (
-              /* Unlocked Developer Dashboard: Dual-Column Layout */
-              <div className="dev-panel-content">
-                <div className="dev-panel-columns">
-                  {/* Left Column: Create or Edit Principal */}
-                  <div className="dev-panel-left">
-                    <div className="d-flex align-items-center justify-content-between mb-2">
-                      <h6 className="dev-section-title m-0">
-                        {editingPrincipalId ? "Edit Principal Account" : "Create Principal Account"}
-                      </h6>
+              /* Developer Dashboard Dual-Column Console */
+              <div className="pos-dev-console-grid">
+                {/* Left Column: Create or Edit Principal */}
+                <div className="pos-dev-form-col">
+                  <div className="flex items-center justify-between pb-2 mb-3 border-b border-slate-100">
+                    <h6 className="pos-col-title">
+                      {editingPrincipalId ? "Edit Principal Account" : "Register Principal Account"}
+                    </h6>
+                    {editingPrincipalId && (
+                      <button
+                        type="button"
+                        className="text-xs text-red-600 font-bold hover:underline"
+                        onClick={handleCancelEditPrincipal}
+                      >
+                        Cancel
+                      </button>
+                    )}
+                  </div>
+
+                  <form onSubmit={handlePrincipalFormSubmit} className="pos-form">
+                    {/* Principal Profile Photo Upload */}
+                    <div className="flex flex-col items-center gap-1.5 mb-2">
+                      <div className="pos-principal-photo-circle">
+                        {principalImagePreview ? (
+                          <img
+                            src={principalImagePreview}
+                            alt="Principal Preview"
+                            className="w-full h-full object-cover rounded-full"
+                          />
+                        ) : (
+                          <User size={26} className="text-slate-400" />
+                        )}
+                        <label
+                          htmlFor="principal-img-upload"
+                          className="pos-photo-badge"
+                          title="Upload Principal Photo"
+                        >
+                          <Camera size={12} />
+                          <input
+                            id="principal-img-upload"
+                            type="file"
+                            accept="image/*"
+                            className="hidden"
+                            onChange={(e) => {
+                              const file = e.target.files[0];
+                              if (file) {
+                                setPrincipalImageFile(file);
+                                setPrincipalImagePreview(
+                                  URL.createObjectURL(file)
+                                );
+                              }
+                            }}
+                          />
+                        </label>
+                      </div>
+                      <span className="text-[10px] text-slate-400 font-medium">
+                        {editingPrincipalId ? "Change Photo" : "Upload Photo"}
+                      </span>
+                    </div>
+
+                    <div className="pos-field-group">
+                      <label className="pos-field-label">Principal Name</label>
+                      <input
+                        name="Name"
+                        type="text"
+                        className="pos-input"
+                        value={principalForm.Name}
+                        onChange={handlePrincipalChange}
+                        placeholder="e.g. Dr. Muhammad Ali"
+                        required
+                        autoFocus
+                      />
+                    </div>
+
+                    <div className="pos-field-group">
+                      <label className="pos-field-label">School / Institution Name</label>
+                      <input
+                        name="schoolName"
+                        type="text"
+                        className="pos-input"
+                        value={principalForm.schoolName}
+                        onChange={handlePrincipalChange}
+                        placeholder="e.g. Punjab Public High School"
+                      />
+                    </div>
+
+                    <div className="pos-field-group">
+                      <label className="pos-field-label">Email Address</label>
+                      <input
+                        name="email"
+                        type="email"
+                        className="pos-input"
+                        value={principalForm.email}
+                        onChange={handlePrincipalChange}
+                        placeholder="principal@school.edu"
+                        required
+                      />
+                    </div>
+
+                    <div className="pos-field-group">
+                      <label className="pos-field-label">
+                        {editingPrincipalId
+                          ? "New Password (Leave blank to keep)"
+                          : "Account Password"}
+                      </label>
+                      <input
+                        name="password"
+                        type="password"
+                        className="pos-input"
+                        value={principalForm.password}
+                        onChange={handlePrincipalChange}
+                        placeholder={
+                          editingPrincipalId
+                            ? "Optional (Min 6 chars)"
+                            : "Min 6 characters"
+                        }
+                        required={!editingPrincipalId}
+                      />
+                    </div>
+
+                    <div className="pos-modal-actions pt-2">
+                      <button
+                        type="submit"
+                        className="pos-btn-primary"
+                        disabled={devLoading}
+                      >
+                        {devLoading ? (
+                          <span className="flex items-center justify-center gap-1.5">
+                            <Loader2 className="animate-spin" size={14} />
+                            Saving...
+                          </span>
+                        ) : editingPrincipalId ? (
+                          "Update Principal"
+                        ) : (
+                          "Create Principal"
+                        )}
+                      </button>
                       {editingPrincipalId && (
                         <button
                           type="button"
-                          className="btn-cancel-edit"
+                          className="pos-btn-secondary"
                           onClick={handleCancelEditPrincipal}
                         >
-                          Cancel Edit
+                          Cancel
                         </button>
                       )}
                     </div>
-                    <form
-                      onSubmit={handlePrincipalFormSubmit}
-                      className="signin-form"
-                    >
-                      {/* Principal Profile Photo Upload */}
-                      <div className="form-group mb-3 text-center">
-                        <div className="principal-upload-wrapper">
-                          <div className="principal-preview-circle">
-                            {principalImagePreview ? (
-                              <img
-                                src={principalImagePreview}
-                                alt="Principal Preview"
-                                className="principal-preview-img"
-                              />
-                            ) : (
-                              <User size={28} style={{ color: "#94a3b8" }} />
-                            )}
-                            <label
-                              htmlFor="principal-img-upload"
-                              className="principal-upload-badge"
-                              title="Upload Principal Photo"
-                            >
-                              <Camera size={13} />
-                              <input
-                                id="principal-img-upload"
-                                type="file"
-                                accept="image/*"
-                                style={{ display: "none" }}
-                                onChange={(e) => {
-                                  const file = e.target.files[0];
-                                  if (file) {
-                                    setPrincipalImageFile(file);
-                                    setPrincipalImagePreview(
-                                      URL.createObjectURL(file)
-                                    );
-                                  }
-                                }}
-                              />
-                            </label>
-                          </div>
-                          <span className="upload-label-hint">
-                            {editingPrincipalId
-                              ? "Change Profile Photo"
-                              : "Upload Profile Photo"}
-                          </span>
-                        </div>
-                      </div>
+                  </form>
+                </div>
 
-                      <div className="form-group mb-3">
-                        <label className="form-label">Principal Name</label>
-                        <input
-                          name="Name"
-                          type="text"
-                          className="form-control modal-input"
-                          value={principalForm.Name}
-                          onChange={handlePrincipalChange}
-                          placeholder="e.g. Dr. John Doe"
-                          required
-                          autoFocus
-                        />
-                      </div>
-                      <div className="form-group mb-3">
-                        <label className="form-label">School Name</label>
-                        <input
-                          name="schoolName"
-                          type="text"
-                          className="form-control modal-input"
-                          value={principalForm.schoolName}
-                          onChange={handlePrincipalChange}
-                          placeholder="e.g. Punjab Public High School"
-                        />
-                      </div>
-                      <div className="form-group mb-3">
-                        <label className="form-label">Email Address</label>
-                        <input
-                          name="email"
-                          type="email"
-                          className="form-control modal-input"
-                          value={principalForm.email}
-                          onChange={handlePrincipalChange}
-                          placeholder="principal@school.com"
-                          required
-                        />
-                      </div>
-                      <div className="form-group mb-4">
-                        <label className="form-label">
-                          {editingPrincipalId
-                            ? "New Password (Leave blank to keep current)"
-                            : "Password"}
-                        </label>
-                        <input
-                          name="password"
-                          type="password"
-                          className="form-control modal-input"
-                          value={principalForm.password}
-                          onChange={handlePrincipalChange}
-                          placeholder={
-                            editingPrincipalId
-                              ? "Optional (Min 6 chars)"
-                              : "Min 6 characters"
-                          }
-                          required={!editingPrincipalId}
-                        />
-                      </div>
-                      <div className="d-flex gap-2">
-                        <button
-                          type="submit"
-                          className="btn-primary w-100"
-                          disabled={devLoading}
-                        >
-                          {devLoading ? (
-                            <span className="d-flex align-items-center justify-content-center">
-                              <Loader2 className="spinner me-2" size={18} />
-                              {editingPrincipalId ? "Saving..." : "Creating..."}
-                            </span>
-                          ) : editingPrincipalId ? (
-                            "Update Principal"
-                          ) : (
-                            "Create Principal Account"
-                          )}
-                        </button>
-                        {editingPrincipalId && (
-                          <button
-                            type="button"
-                            className="btn-outline-secondary"
-                            onClick={handleCancelEditPrincipal}
-                            style={{ minWidth: "80px" }}
-                          >
-                            Cancel
-                          </button>
-                        )}
-                      </div>
-                    </form>
+                {/* Right Column: Principals List */}
+                <div className="pos-dev-list-col">
+                  <div className="flex items-center justify-between pb-2 mb-3 border-b border-slate-100">
+                    <h6 className="pos-col-title">
+                      Active Institutions ({principalsList.length})
+                    </h6>
                   </div>
 
-                  {/* Right Column: Principals List */}
-                  <div className="dev-panel-right">
-                    <h6 className="dev-section-title">Registered Principals</h6>
-                    <div className="principals-list-container">
-                      {principalsList.length === 0 ? (
-                        <div className="empty-list-text">
-                          No Principal accounts registered yet.
-                        </div>
-                      ) : (
-                        principalsList.map((p, idx) => {
-                          const pImg = p.profileImage || p.image || "";
-                          const pImgUrl = pImg
-                            ? pImg.startsWith("http")
-                              ? pImg
-                              : `${API_BASE}${pImg}`
-                            : null;
-                          return (
-                            <div
-                              className={`principal-item ${
-                                editingPrincipalId === p._id
-                                  ? "editing-active"
-                                  : ""
-                              }`}
-                              key={p._id || idx}
-                            >
-                              <div className="principal-item-main">
-                                <div className="principal-avatar">
-                                  {pImgUrl ? (
-                                    <img
-                                      src={pImgUrl}
-                                      alt={p.Name}
-                                      className="principal-avatar-img"
-                                    />
-                                  ) : p.Name ? (
-                                    p.Name.charAt(0).toUpperCase()
-                                  ) : (
-                                    "P"
-                                  )}
-                                </div>
-                                <div className="principal-info">
-                                  <div className="principal-name">
-                                    {p.Name}
-                                    {p.schoolName && (
-                                      <span className="principal-school-tag">
-                                        {p.schoolName}
-                                      </span>
-                                    )}
-                                  </div>
-                                  <div className="principal-email">
-                                    {p.email}
-                                  </div>
-                                </div>
+                  <div className="pos-dev-list-scroll">
+                    {principalsList.length === 0 ? (
+                      <div className="py-12 text-center text-slate-400 text-xs">
+                        No principal accounts registered yet.
+                      </div>
+                    ) : (
+                      principalsList.map((p, idx) => {
+                        const pImg = p.profileImage || p.image || "";
+                        const pImgUrl = pImg
+                          ? pImg.startsWith("http")
+                            ? pImg
+                            : `${API_BASE}${pImg}`
+                          : null;
+                        const isSelected = editingPrincipalId === p._id;
+                        return (
+                          <div
+                            key={p._id || idx}
+                            className={`pos-principal-item ${
+                              isSelected ? "pos-principal-item-active" : ""
+                            }`}
+                          >
+                            <div className="pos-principal-item-avatar">
+                              {pImgUrl ? (
+                                <img
+                                  src={pImgUrl}
+                                  alt={p.Name}
+                                  className="w-full h-full object-cover rounded-full"
+                                />
+                              ) : (
+                                <span>{p.Name ? p.Name.charAt(0).toUpperCase() : "P"}</span>
+                              )}
+                            </div>
+
+                            <div className="flex-1 min-w-0">
+                              <div className="font-bold text-slate-800 text-xs truncate flex items-center gap-1.5">
+                                <span>{p.Name}</span>
+                                {p.schoolName && (
+                                  <span className="text-[10px] font-semibold px-1.5 py-0.2 rounded bg-slate-100 text-slate-600 truncate max-w-[120px]">
+                                    {p.schoolName}
+                                  </span>
+                                )}
                               </div>
-                              <div className="principal-actions">
-                                <button
-                                  type="button"
-                                  className="principal-action-btn edit"
-                                  title="Edit Principal"
-                                  onClick={() => handleStartEditPrincipal(p)}
-                                >
-                                  <Pencil size={15} />
-                                </button>
-                                <button
-                                  type="button"
-                                  className="principal-action-btn delete"
-                                  title="Delete Principal"
-                                  onClick={() =>
-                                    handleDeletePrincipal(p._id, p.Name)
-                                  }
-                                >
-                                  <Trash2 size={15} />
-                                </button>
+                              <div className="text-[11px] text-slate-400 truncate">
+                                {p.email}
                               </div>
                             </div>
-                          );
-                        })
-                      )}
-                    </div>
+
+                            <div className="flex items-center gap-1 shrink-0">
+                              <button
+                                type="button"
+                                className="pos-icon-btn pos-icon-edit"
+                                title="Edit"
+                                onClick={() => handleStartEditPrincipal(p)}
+                              >
+                                <Pencil size={13} />
+                              </button>
+                              <button
+                                type="button"
+                                className="pos-icon-btn pos-icon-del"
+                                title="Delete"
+                                onClick={() => handleDeletePrincipal(p._id, p.Name)}
+                              >
+                                <Trash2 size={13} />
+                              </button>
+                            </div>
+                          </div>
+                        );
+                      })
+                    )}
                   </div>
                 </div>
               </div>
@@ -1007,634 +982,643 @@ export default function Login() {
         </div>
       )}
 
+      {/* POS Theme CSS (Embedded for clean isolation and exact POS look) */}
       <style>{`
-        /* Google Font Import */
-        @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap');
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap');
 
-        .signin-container { 
-          display: flex; 
-          justify-content: center; 
-          align-items: center; 
-          min-height: 100vh; 
-          background-color: #FFF1E7;
-          background-image: radial-gradient(circle at 50% 50%, #FFF1E7 0%, #dbe8f1 100%);
+        .pos-login-page {
+          min-height: 100vh;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          background: radial-gradient(
+            ellipse at 50% 20%,
+            #1e293b 0%,
+            #0f172a 60%,
+            #020617 100%
+          );
           position: relative;
-          overflow: hidden;
-          font-family: 'Outfit', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-        }
-
-        /* Mouse cursor spotlight glow */
-        .cursor-glow {
-          position: fixed;
-          width: 600px;
-          height: 600px;
-          background: radial-gradient(circle, rgba(50, 96, 128, 0.1) 0%, rgba(128, 82, 50, 0.02) 50%, transparent 70%);
-          border-radius: 50%;
-          transform: translate(-50%, -50%);
-          pointer-events: none;
-          z-index: 2;
-          mix-blend-mode: multiply;
-        }
-
-        /* Floating background items */
-        .floating-items-container {
-          position: absolute;
-          inset: 0;
-          z-index: 1;
-          pointer-events: none;
+          padding: 1.25rem;
+          font-family: 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
           overflow: hidden;
         }
-        .floating-item {
-          position: absolute;
-          bottom: -50px;
-          color: rgba(50, 96, 128, 0.12);
-          animation: rise 25s linear infinite;
-          opacity: 0;
-        }
-        
-        .item-1 { left: 8%; animation-delay: 0s; animation-duration: 22s; }
-        .item-2 { left: 22%; animation-delay: 4s; animation-duration: 28s; }
-        .item-3 { left: 35%; animation-delay: 9s; animation-duration: 20s; }
-        .item-4 { left: 50%; animation-delay: 2s; animation-duration: 32s; }
-        .item-5 { left: 65%; animation-delay: 12s; animation-duration: 24s; }
-        .item-6 { left: 78%; animation-delay: 6s; animation-duration: 30s; }
-        .item-7 { left: 90%; animation-delay: 15s; animation-duration: 26s; }
-        .item-8 { left: 15%; animation-delay: 14s; animation-duration: 25s; }
-        .item-9 { left: 42%; animation-delay: 18s; animation-duration: 27s; }
-        .item-10 { left: 70%; animation-delay: 21s; animation-duration: 23s; }
 
-        @keyframes rise {
-          0% {
-            transform: translateY(110vh) rotate(0deg) scale(0.8);
+        .pos-ambient-glow {
+          position: absolute;
+          width: 550px;
+          height: 550px;
+          background: radial-gradient(
+            circle,
+            rgba(50, 96, 128, 0.22) 0%,
+            rgba(0, 0, 0, 0) 70%
+          );
+          top: 10%;
+          left: 50%;
+          transform: translateX(-50%);
+          pointer-events: none;
+        }
+
+        /* Main POS Card — Ultra-Compact & Elegant Shopify Style */
+        .pos-login-card {
+          width: 330px;
+          max-width: 94vw;
+          background: #ffffff;
+          border: 1px solid #e1e3e5;
+          border-radius: 12px;
+          box-shadow:
+            0 20px 45px -10px rgba(0, 0, 0, 0.45),
+            0 2px 10px rgba(50, 96, 128, 0.1);
+          padding: 1.25rem 1.35rem 1rem 1.35rem;
+          position: relative;
+          z-index: 10;
+          animation: posCardSlide 0.35s ease-out;
+        }
+
+        @keyframes posCardSlide {
+          from {
             opacity: 0;
+            transform: translateY(12px);
           }
-          10% {
-            opacity: 0.15;
+          to {
+            opacity: 1;
+            transform: translateY(0);
           }
-          90% {
-            opacity: 0.15;
+        }
+
+        /* Logo Area with Orbital Dot Animation */
+        .pos-logo-wrap {
+          position: relative;
+          width: 60px;
+          height: 60px;
+          margin: 0.1rem auto 0.45rem auto;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+        }
+
+        .pos-logo-pulse-halo {
+          position: absolute;
+          inset: -5px;
+          border-radius: 50%;
+          background: radial-gradient(
+            circle,
+            rgba(50, 96, 128, 0.28) 0%,
+            rgba(50, 96, 128, 0) 70%
+          );
+          animation: posHaloBreath 3s ease-in-out infinite alternate;
+          pointer-events: none;
+          z-index: 1;
+        }
+
+        @keyframes posHaloBreath {
+          0% {
+            transform: scale(0.92);
+            opacity: 0.4;
           }
           100% {
-            transform: translateY(-10vh) rotate(360deg) scale(1.2);
-            opacity: 0;
+            transform: scale(1.15);
+            opacity: 0.9;
           }
         }
 
-        /* Compact Centered Login Card */
-        .signin-card { 
-          width: 90% !important; 
-          max-width: 360px !important; 
-          border-radius: 1.25rem !important; 
-          background: #ffffff; 
-          box-shadow: 0 20px 50px rgba(50, 96, 128, 0.12) !important; 
-          z-index: 10;
-          margin: auto !important;
-          position: relative;
+        .pos-logo-orbit {
+          position: absolute;
+          inset: -4px;
+          border-radius: 50%;
+          border: 1.5px dashed rgba(50, 96, 128, 0.45);
+          animation: posOrbitSpin 8s linear infinite;
+          pointer-events: none;
+          z-index: 2;
+        }
+
+        @keyframes posOrbitSpin {
+          from {
+            transform: rotate(0deg);
+          }
+          to {
+            transform: rotate(360deg);
+          }
+        }
+
+        .pos-orbit-dot {
+          position: absolute;
+          border-radius: 50%;
+        }
+
+        .pos-orbit-dot-1 {
+          top: -3.5px;
+          left: 50%;
+          transform: translateX(-50%);
+          width: 6.5px;
+          height: 6.5px;
+          background: #326080;
+          box-shadow: 0 0 8px #326080, 0 0 14px rgba(50, 96, 128, 0.85);
+        }
+
+        .pos-orbit-dot-2 {
+          bottom: -3.5px;
+          left: 50%;
+          transform: translateX(-50%);
+          width: 5.5px;
+          height: 5.5px;
+          background: #38bdf8;
+          box-shadow: 0 0 6px #38bdf8, 0 0 12px rgba(56, 189, 248, 0.75);
+        }
+
+        .pos-orbit-dot-3 {
+          top: 50%;
+          right: -3px;
+          transform: translateY(-50%);
+          width: 4px;
+          height: 4px;
+          background: #6366f1;
+          box-shadow: 0 0 5px #6366f1;
+        }
+
+        .pos-logo-circle {
+          width: 48px;
+          height: 48px;
+          border-radius: 50%;
+          background: #ffffff;
+          border: 1.5px solid #e1e3e5;
+          box-shadow:
+            0 3px 10px rgba(0, 0, 0, 0.08),
+            0 0 0 2px rgba(50, 96, 128, 0.12);
+          display: flex;
+          align-items: center;
+          justify-content: center;
           overflow: hidden;
-          animation: entrySlide 0.8s cubic-bezier(0.16, 1, 0.3, 1) both;
-          border: 1px solid rgba(255, 255, 255, 0.1);
-        }
-
-        @keyframes entrySlide {
-          0% { opacity: 0; transform: translateY(30px); }
-          100% { opacity: 1; transform: translateY(0); }
-        }
-
-        /* CARD HEADER (Gradient) */
-        .card-header-section {
-          background: linear-gradient(135deg, #326080 0%, #4e7e9f 100%);
-          padding: 1.75rem 1.5rem 1.25rem 1.5rem !important;
-          display: flex;
-          flex-direction: column;
-          align-items: center;
-          text-align: center;
-          color: #ffffff;
           position: relative;
-        }
-        .card-header-section::after {
-          content: '';
-          position: absolute;
-          bottom: 0;
-          left: 0;
-          right: 0;
-          height: 1px;
-          background: rgba(255, 255, 255, 0.1);
+          z-index: 3;
+          transition: transform 0.25s ease, box-shadow 0.25s ease;
         }
 
-        /* Logo Ring and Icon */
-        .signin-logo {
-          display: flex;
-          justify-content: center;
-          margin-bottom: 0.75rem !important;
+        .pos-logo-wrap:hover .pos-logo-circle {
+          transform: scale(1.05);
+          box-shadow:
+            0 4px 14px rgba(0, 0, 0, 0.12),
+            0 0 0 3px rgba(50, 96, 128, 0.22);
         }
-        .logo-ring {
-          width: 52px !important;
-          height: 52px !important;
+
+        .pos-logo-img {
+          width: 100%;
+          height: 100%;
+          object-fit: cover;
           border-radius: 50%;
-          background: rgba(255, 255, 255, 0.15);
-          backdrop-filter: blur(10px);
-          -webkit-backdrop-filter: blur(10px);
-          padding: 3px;
-          border: 1.5px solid rgba(255, 255, 255, 0.35);
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          animation: logoGlow 4s ease-in-out infinite alternate;
-          position: relative;
+          padding: 2px;
         }
-        .logo-orbit-dot {
-          position: absolute;
-          width: 5px !important;
-          height: 5px !important;
-          background-color: #ffffff;
-          border-radius: 50%;
-          box-shadow: 0 0 6px #ffffff, 0 0 12px #326080;
-          top: -2.5px;
-          left: calc(50% - 2.5px);
-          transform-origin: 2.5px 29px !important;
-          animation: orbit 4s linear infinite;
-          z-index: 5;
-        }
-        @keyframes orbit {
-          0% { transform: rotate(0deg); }
-          100% { transform: rotate(360deg); }
-        }
-        @keyframes logoGlow {
-          0% { border-color: rgba(255, 255, 255, 0.35); box-shadow: 0 0 10px rgba(255, 255, 255, 0.1); }
-          100% { border-color: rgba(255, 255, 255, 0.7); box-shadow: 0 0 20px rgba(255, 255, 255, 0.3); }
-        }
-        .logo-inner {
+
+        .pos-logo-monogram {
           width: 100%;
           height: 100%;
           border-radius: 50%;
-          background: rgba(255, 255, 255, 0.1);
+          background: linear-gradient(135deg, #326080 0%, #1c3d52 100%);
+          color: #ffffff;
+          font-family: 'Plus Jakarta Sans', sans-serif;
+          font-size: 20px;
+          font-weight: 800;
           display: flex;
           align-items: center;
           justify-content: center;
-        }
-        .logo-icon {
-          color: #ffffff;
-        }
-
-        /* School Details */
-        .header-title {
-          font-size: 1.2rem !important;
-          font-weight: 750 !important;
-          margin: 0 0 0.2rem 0;
-          letter-spacing: -0.01em;
-          text-shadow: 0 2px 4px rgba(0,0,0,0.15);
-        }
-        .header-subtitle {
-          font-size: 0.75rem !important;
-          color: rgba(255, 255, 255, 0.75);
-          margin: 0 0 1rem 0 !important;
-          font-weight: 400;
+          letter-spacing: 0.5px;
+          box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.2);
         }
 
-        /* Badge Row */
-        .badge-row {
-          display: flex;
-          gap: 0.4rem !important;
-          justify-content: center;
-        }
-        .header-badge {
-          background: rgba(255, 255, 255, 0.12);
-          border: 1px solid rgba(255, 255, 255, 0.25);
-          color: #ffffff;
-          padding: 0.2rem 0.5rem !important;
-          border-radius: 2rem;
-          font-size: 0.625rem !important;
-          font-weight: 600;
-          letter-spacing: 0.05em;
-          text-transform: uppercase;
-        }
-
-        /* CARD BODY (White Form) */
-        .card-body-section {
-          background: #ffffff;
-          padding: 1.5rem 1.5rem 1.25rem 1.5rem !important;
-        }
-        .body-title {
-          font-size: 1.15rem !important;
-          font-weight: 700;
+        /* School Name & Subtitle */
+        .pos-shop-name {
+          font-family: 'Plus Jakarta Sans', sans-serif;
+          font-size: 1.15rem;
+          font-weight: 800;
+          letter-spacing: -0.3px;
           color: #1e293b;
-          margin: 0 0 0.2rem 0;
-        }
-        .body-subtitle {
-          font-size: 0.775rem !important;
-          color: #64748b;
-          margin: 0 0 1.25rem 0 !important;
+          margin-bottom: 0.1rem;
+          line-height: 1.25;
         }
 
-        /* Form styling */
-        .signin-form {
+        .pos-shop-subtitle {
+          font-size: 0.68rem;
+          color: #64748b;
+          font-weight: 600;
+          letter-spacing: 0.5px;
+          text-transform: uppercase;
+          margin-bottom: 0.85rem;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          gap: 6px;
+        }
+
+        .pos-shop-subtitle::before,
+        .pos-shop-subtitle::after {
+          content: "";
+          display: inline-block;
+          width: 12px;
+          height: 1px;
+          background: #e2e8f0;
+        }
+
+        /* Form elements */
+        .pos-form {
           display: flex;
           flex-direction: column;
         }
-        .form-label {
-          display: block; 
-          margin-bottom: 0.35rem !important; 
-          font-size: 0.775rem !important; 
-          font-weight: 600; 
-          color: #475569;
-          letter-spacing: 0.01em;
+
+        .pos-field-group {
+          margin-bottom: 0.65rem;
         }
-        .input-wrapper {
+
+        .pos-field-label {
+          font-size: 11px;
+          font-weight: 600;
+          color: #334155;
+          margin-bottom: 0.25rem;
+          display: block;
+        }
+
+        .pos-input-wrapper {
           position: relative;
           display: flex;
           align-items: center;
         }
-        .input-icon {
+
+        .pos-field-icon {
           position: absolute;
-          left: 0.85rem !important;
+          left: 10px;
           color: #94a3b8;
           pointer-events: none;
-          transition: color 0.2s;
-        }
-        .form-control { 
-          width: 100%;
-          border-radius: 0.5rem !important; 
-          border: 1.5px solid #e2e8f0; 
-          background: #f8fafc;
-          padding: 0.55rem 1rem 0.55rem 2.3rem !important; 
-          color: #0f172a;
-          font-size: 0.85rem !important;
-          transition: all 0.25s ease; 
-        }
-        .form-control::placeholder {
-          color: #94a3b8;
-        }
-        .form-control:focus { 
-          border-color: #326080; 
-          box-shadow: 0 0 0 3px rgba(50, 96, 128, 0.1); 
-          background: #ffffff;
-          outline: none; 
-        }
-        .form-control:focus ~ .input-icon {
-          color: #326080;
         }
 
-        /* Password Toggle */
-        .password-toggle {
+        .pos-input {
+          width: 100%;
+          border: 1px solid #cbd5e1;
+          background: #ffffff;
+          border-radius: 6px;
+          padding: 0.44rem 0.75rem 0.44rem 2rem;
+          font-size: 0.825rem;
+          color: #0f172a;
+          transition: all 0.2s ease;
+        }
+
+        .pos-input:focus {
+          border-color: #326080;
+          box-shadow: 0 0 0 2.5px rgba(50, 96, 128, 0.18);
+          outline: none;
+        }
+
+        .pos-pw-toggle {
           position: absolute;
-          right: 1rem;
-          background: none;
+          right: 10px;
+          background: transparent;
           border: none;
           color: #94a3b8;
           cursor: pointer;
           display: flex;
           align-items: center;
           padding: 0;
-          transition: color 0.2s;
-        }
-        .password-toggle:hover {
-          color: #475569;
         }
 
-        /* Form Options (Remember Me & Forgot Link) */
-        .form-options {
-          display: flex;
-          justify-content: space-between;
-          align-items: center;
+        .pos-pw-toggle:hover {
+          color: #334155;
         }
-        .remember-me {
+
+        .pos-options-row {
           display: flex;
           align-items: center;
-          gap: 0.4rem;
-          cursor: pointer;
-          font-size: 0.85rem;
+          justify-content: space-between;
+          margin-top: 0.1rem;
+          margin-bottom: 0.75rem;
+        }
+
+        .pos-remember-label {
+          display: flex;
+          align-items: center;
+          gap: 5px;
+          font-size: 11px;
           color: #64748b;
           font-weight: 500;
-          user-select: none;
-        }
-        .remember-checkbox {
-          width: 15px;
-          height: 15px;
-          accent-color: #326080;
-          border-radius: 4px;
           cursor: pointer;
-        }
-        .btn-link { 
-          color: #326080; 
-          font-size: 0.85rem; 
-          font-weight: 600;
-          background: none; 
-          border: none; 
-          cursor: pointer; 
-          transition: color 0.2s;
-          padding: 0;
-        }
-        .btn-link:hover { 
-          color: #1c3f58; 
         }
 
-        /* Primary Sign-In Button */
-        .btn-primary { 
-          width: 100%;
-          background: linear-gradient(90deg, #326080 0%, #4e7e9f 100%); 
-          border: none; 
-          border-radius: 0.75rem; 
-          padding: 0.8rem; 
-          font-weight: 600; 
-          color: #ffffff; 
+        .pos-checkbox {
+          width: 13px;
+          height: 13px;
+          accent-color: #326080;
           cursor: pointer;
-          font-size: 0.95rem;
-          box-shadow: 0 4px 12px rgba(50, 96, 128, 0.25);
-          transition: all 0.25s ease;
         }
-        .btn-primary:hover:not(:disabled) { 
-          opacity: 0.95;
+
+        .pos-forgot-btn {
+          background: none;
+          border: none;
+          padding: 0;
+          font-size: 11px;
+          font-weight: 600;
+          color: #326080;
+          cursor: pointer;
+          transition: color 0.15s;
+        }
+
+        .pos-forgot-btn:hover {
+          color: #1c3d52;
+          text-decoration: underline;
+        }
+
+        /* Primary Button */
+        .pos-btn-primary {
+          width: 100%;
+          background: #326080;
+          border: 1px solid #254961;
+          color: #ffffff;
+          border-radius: 6px;
+          padding: 0.52rem 0.85rem;
+          font-weight: 700;
+          font-size: 0.84rem;
+          box-shadow: 0 2px 6px rgba(50, 96, 128, 0.25);
+          transition: all 0.2s ease;
+          cursor: pointer;
+        }
+
+        .pos-btn-primary:hover:not(:disabled) {
+          background: #254961;
+          box-shadow: 0 4px 12px rgba(50, 96, 128, 0.35);
           transform: translateY(-1px);
-          box-shadow: 0 6px 16px rgba(50, 96, 128, 0.35);
         }
-        .btn-primary:active:not(:disabled) {
+
+        .pos-btn-primary:active:not(:disabled) {
           transform: translateY(0);
         }
-        .btn-primary:disabled {
+
+        .pos-btn-primary:disabled {
           opacity: 0.6;
           cursor: not-allowed;
         }
-        .spinner {
-          animation: spin 1s linear infinite;
-        }
-        @keyframes spin {
-          to { transform: rotate(360deg); }
+
+        .pos-btn-secondary {
+          background: #f8fafc;
+          border: 1px solid #cbd5e1;
+          color: #334155;
+          border-radius: 6px;
+          padding: 0.48rem 0.85rem;
+          font-weight: 600;
+          font-size: 0.825rem;
+          cursor: pointer;
+          transition: all 0.15s;
         }
 
-        /* Bottom Text Details */
-        .secure-login-text {
-          text-align: center;
-          font-size: 0.75rem;
-          color: #94a3b8;
-          margin-top: 1.5rem;
-          margin-bottom: 1.25rem;
+        .pos-btn-secondary:hover {
+          background: #f1f5f9;
+          color: #0f172a;
         }
-        .footer-credit {
-          text-align: center;
-          font-size: 0.775rem;
-          color: #94a3b8;
+
+        /* Footer & Credits */
+        .pos-login-footer {
+          margin-top: 0.75rem;
+          padding-top: 0.65rem;
+          border-top: 1px solid #f1f5f9;
         }
-        .developer-link {
+
+        .pos-trust-badge {
+          display: inline-flex;
+          align-items: center;
+          gap: 4px;
+          background: #f0fdf4;
+          border: 1px solid #bbf7d0;
+          padding: 2px 7px;
+          border-radius: 4px;
+          font-size: 9.5px;
           font-weight: 700;
-          color: #64748b;
-          text-decoration: none;
-          transition: color 0.2s;
-        }
-        .developer-link:hover {
-          color: #326080;
+          color: #166534;
+          margin-bottom: 3px;
         }
 
-        /* nullstack Floating Brand Badge (Bottom-Left) */
-        .nullstack-float-badge {
+        .pos-trust-note {
+          font-size: 9.5px;
+          color: #64748b;
+          line-height: 1.3;
+          margin-bottom: 0.35rem;
+        }
+
+        .pos-credit-brand {
+          font-size: 10.5px;
+          color: #64748b;
+          font-weight: 500;
+          margin-bottom: 0.2rem;
+        }
+
+        .pos-credit-link {
+          color: #0f172a;
+          font-weight: 700;
+          text-decoration: none;
+          transition: color 0.15s;
+        }
+
+        .pos-credit-link:hover {
+          color: #326080;
+          text-decoration: underline;
+        }
+
+        .pos-dev-trigger-wrap {
+          border-top: 1px dashed #e2e8f0;
+          margin-top: 0.45rem;
+          padding-top: 0.45rem;
+        }
+
+        .pos-dev-trigger-btn {
+          background: transparent;
+          border: 1px solid #cbd5e1;
+          color: #64748b;
+          font-size: 10px;
+          font-weight: 600;
+          padding: 2px 8px;
+          border-radius: 4px;
+          transition: all 0.2s ease;
+          cursor: pointer;
+        }
+
+        .pos-dev-trigger-btn:hover {
+          background: #0f172a;
+          border-color: #0f172a;
+          color: #ffffff;
+          box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+        }
+
+        /* Floating Brand Badge (Bottom-Left) */
+        .pos-brand-badge {
           position: fixed;
-          bottom: 1.5rem;
-          left: 1.5rem;
+          bottom: 1.25rem;
+          left: 1.25rem;
           display: flex;
           align-items: center;
-          gap: 0.5rem;
-          background: rgba(0, 0, 0, 0.6);
-          backdrop-filter: blur(10px);
-          -webkit-backdrop-filter: blur(10px);
+          gap: 0.45rem;
+          background: rgba(15, 23, 42, 0.7);
+          backdrop-filter: blur(8px);
+          -webkit-backdrop-filter: blur(8px);
           border: 1px solid rgba(255, 255, 255, 0.1);
-          padding: 0.4rem 0.8rem;
-          border-radius: 2rem;
+          padding: 0.35rem 0.7rem;
+          border-radius: 9999px;
           color: #ffffff;
-          font-size: 0.8rem;
+          font-size: 0.75rem;
           font-weight: 600;
           z-index: 20;
-          cursor: pointer;
-          transition: all 0.3s;
-          box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+          transition: all 0.2s;
         }
-        .nullstack-float-badge:hover {
-          background: rgba(0, 0, 0, 0.85);
+
+        .pos-brand-badge:hover {
+          background: rgba(15, 23, 42, 0.9);
           border-color: rgba(50, 96, 128, 0.4);
-          box-shadow: 0 0 15px rgba(50, 96, 128, 0.25);
         }
-        .nullstack-badge-inner {
-          width: 20px;
-          height: 20px;
+
+        .pos-brand-inner {
+          width: 18px;
+          height: 18px;
           border-radius: 50%;
           background: #ffffff;
-          color: #000000;
+          color: #0f172a;
           display: flex;
           align-items: center;
           justify-content: center;
           font-weight: 800;
-          font-size: 0.725rem;
+          font-size: 0.65rem;
         }
-        .nullstack-badge-text {
+
+        .pos-brand-text {
           letter-spacing: 0.02em;
         }
 
         /* Modals */
-        .forgot-modal-backdrop { 
-          position: fixed; 
-          inset: 0; 
-          background: rgba(255, 241, 231, 0.75); 
-          backdrop-filter: blur(10px);
-          -webkit-backdrop-filter: blur(10px);
-          display: flex; 
-          align-items: center; 
-          justify-content: center; 
-          z-index: 1050; 
+        .pos-modal-backdrop {
+          position: fixed;
+          inset: 0;
+          background: rgba(15, 23, 42, 0.75);
+          backdrop-filter: blur(5px);
+          -webkit-backdrop-filter: blur(5px);
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          z-index: 1050;
           padding: 1rem;
-          animation: fadeIn 0.25s ease-out;
+          animation: posFadeIn 0.2s ease-out;
         }
-        @keyframes fadeIn {
+
+        @keyframes posFadeIn {
           from { opacity: 0; }
           to { opacity: 1; }
         }
-        
-        .forgot-modal-card { 
-          width: 100%; 
-          max-width: 400px; 
-          padding: 2rem; 
-          border-radius: 1.5rem; 
-          background: #ffffff; 
-          border: 1px solid #e2e8f0; 
-          box-shadow: 0 25px 50px rgba(50, 96, 128, 0.1); 
-          color: #1e293b;
-          animation: modalEntrance 0.4s cubic-bezier(0.16, 1, 0.3, 1) both;
+
+        .pos-modal-card {
+          width: 100%;
+          max-width: 380px;
+          background: #ffffff;
+          border: 1px solid #e1e3e5;
+          border-radius: 12px;
+          padding: 1.5rem;
+          box-shadow: 0 20px 45px rgba(0, 0, 0, 0.25);
+          animation: posCardSlide 0.25s ease-out;
           max-height: 90vh;
           overflow-y: auto;
         }
-        @keyframes modalEntrance {
-          0% { transform: scale(0.93) translateY(15px); opacity: 0; }
-          100% { transform: scale(1) translateY(0); opacity: 1; }
+
+        .pos-dev-modal-wide {
+          max-width: 760px;
         }
 
-        .modal-title {
-          font-size: 1.2rem;
-          font-weight: 700;
-          color: #1e293b;
+        .pos-modal-header {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          margin-bottom: 1rem;
+          padding-bottom: 0.5rem;
+          border-bottom: 1px solid #f1f5f9;
         }
 
-        .btn-sm-close {
+        .pos-modal-title {
+          font-size: 1rem;
+          font-weight: 750;
+          color: #0f172a;
+          margin: 0;
+        }
+
+        .pos-modal-close {
           background: #f1f5f9;
           border: none;
           color: #64748b;
           border-radius: 50%;
-          width: 32px;
-          height: 32px;
+          width: 28px;
+          height: 28px;
           display: flex;
           align-items: center;
           justify-content: center;
           cursor: pointer;
-          transition: all 0.2s;
+          transition: all 0.15s;
         }
-        .btn-sm-close:hover {
+
+        .pos-modal-close:hover {
           background: #e2e8f0;
           color: #0f172a;
         }
 
-        .modal-input {
-          background: #f8fafc !important;
-          border: 1.5px solid #e2e8f0 !important;
-          color: #0f172a !important;
-        }
-        .modal-input:focus {
-          border-color: #326080 !important;
-          background: #ffffff !important;
+        .pos-modal-desc {
+          font-size: 0.75rem;
+          color: #64748b;
+          line-height: 1.4;
+          margin-bottom: 1rem;
         }
 
-        .btn-outline-secondary {
-          background: #ffffff; 
-          border: 1.5px solid #cbd5e1; 
-          border-radius: 0.75rem; 
-          padding: 0.8rem; 
-          font-weight: 600;
-          color: #475569;
-          cursor: pointer;
-          transition: all 0.2s;
-        }
-        .btn-outline-secondary:hover {
-          background: #f8fafc;
-          border-color: #94a3b8;
-          color: #0f172a;
-        }
-
-        /* Spacing and Utilities */
-        .mb-3 { margin-bottom: 0.85rem; }
-        .mb-4 { margin-bottom: 1.25rem; }
-        .m-0 { margin: 0; }
-        .w-100 { width: 100%; }
-        .d-flex { display: flex; }
-        .gap-3 { gap: 0.75rem; }
-        .justify-content-between { justify-content: space-between; }
-        .justify-content-center { justify-content: center; }
-        .align-items-center { align-items: center; }
-
-        /* Developer Access Panel Styles */
-        .dev-access-trigger-container {
+        .pos-modal-actions {
           display: flex;
-          justify-content: center;
-          margin-top: 0.5rem;
-          margin-bottom: 0.75rem;
-        }
-        .btn-dev-access {
-          background: none;
-          border: none;
-          color: #326080;
-          font-size: 0.825rem;
-          font-weight: 600;
-          cursor: pointer;
-          transition: all 0.2s;
-          display: flex;
-          align-items: center;
-          gap: 0.25rem;
-        }
-        .btn-dev-access:hover {
-          color: #1c3f58;
-          text-shadow: 0 0 8px rgba(50, 96, 128, 0.15);
-        }
-        .dev-dashboard-modal {
-          max-width: 720px !important;
-          width: 100%;
-        }
-        .dev-panel-content {
+          gap: 0.5rem;
           margin-top: 1rem;
         }
-        .dev-panel-columns {
-          display: flex;
-          gap: 2rem;
-          flex-direction: row;
-        }
-        .dev-panel-left {
+
+        .pos-modal-actions button {
           flex: 1;
         }
-        .dev-panel-right {
-          flex: 1;
-          display: flex;
-          flex-direction: column;
-          border-left: 1px solid #cbd5e1;
-          padding-left: 2rem;
+
+        /* Developer Console Grid */
+        .pos-dev-console-grid {
+          display: grid;
+          grid-template-columns: 1fr 1fr;
+          gap: 1.5rem;
+          margin-top: 0.5rem;
         }
-        .dev-section-title {
-          font-size: 0.9rem;
+
+        @media (max-width: 680px) {
+          .pos-dev-console-grid {
+            grid-template-columns: 1fr;
+            gap: 1.25rem;
+          }
+          .pos-dev-list-col {
+            border-top: 1px solid #e2e8f0;
+            padding-top: 1rem;
+          }
+        }
+
+        .pos-col-title {
+          font-size: 0.8rem;
           font-weight: 700;
-          color: #1e293b;
-          margin: 0 0 1rem 0;
+          color: #0f172a;
           text-transform: uppercase;
           letter-spacing: 0.05em;
-          border-bottom: 1.5px solid #f1f5f9;
-          padding-bottom: 0.5rem;
+          margin: 0;
         }
-        
-        .principals-list-container {
-          max-height: 250px;
-          overflow-y: auto;
-          display: flex;
-          flex-direction: column;
-          gap: 0.75rem;
-          padding-right: 0.5rem;
-        }
-        .principals-list-container::-webkit-scrollbar {
-          width: 6px;
-        }
-        .principals-list-container::-webkit-scrollbar-track {
-          background: #f1f5f9;
-          border-radius: 4px;
-        }
-        .principals-list-container::-webkit-scrollbar-thumb {
-          background: #cbd5e1;
-          border-radius: 4px;
-        }
-        .principals-list-container::-webkit-scrollbar-thumb:hover {
-          background: #94a3b8;
-        }
-        
-        .principal-upload-wrapper {
-          display: flex;
-          flex-direction: column;
-          align-items: center;
-          gap: 0.35rem;
-          margin-bottom: 0.5rem;
-        }
-        .principal-preview-circle {
-          width: 64px;
-          height: 64px;
+
+        .pos-principal-photo-circle {
+          width: 58px;
+          height: 58px;
           border-radius: 50%;
-          background: #f1f5f9;
-          border: 2px dashed #cbd5e1;
+          background: #f8fafc;
+          border: 1.5px dashed #cbd5e1;
           display: flex;
           align-items: center;
           justify-content: center;
           position: relative;
-          overflow: visible;
         }
-        .principal-preview-img {
-          width: 100%;
-          height: 100%;
-          object-fit: cover;
-          border-radius: 50%;
-        }
-        .principal-upload-badge {
+
+        .pos-photo-badge {
           position: absolute;
           bottom: -2px;
           right: -2px;
-          width: 24px;
-          height: 24px;
+          width: 22px;
+          height: 22px;
           border-radius: 50%;
           background: #326080;
           color: #ffffff;
@@ -1642,62 +1626,48 @@ export default function Login() {
           align-items: center;
           justify-content: center;
           cursor: pointer;
-          box-shadow: 0 2px 4px rgba(0, 0, 0, 0.15);
-          transition: transform 0.15s ease, background 0.15s ease;
+          box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+          transition: transform 0.15s ease;
         }
-        .principal-upload-badge:hover {
+
+        .pos-photo-badge:hover {
           transform: scale(1.1);
-          background: #1e3a4f;
         }
-        .upload-label-hint {
-          font-size: 0.72rem;
-          color: #64748b;
-          font-weight: 500;
-        }
-        .btn-cancel-edit {
-          background: transparent;
-          border: none;
-          color: #ef4444;
-          font-size: 0.75rem;
-          font-weight: 600;
-          cursor: pointer;
-          text-decoration: underline;
-          padding: 0;
-        }
-        .btn-cancel-edit:hover {
-          color: #b91c1c;
-        }
-        .principal-item {
+
+        .pos-dev-list-scroll {
+          max-height: 280px;
+          overflow-y: auto;
           display: flex;
-          align-items: center;
-          justify-content: space-between;
+          flex-direction: column;
           gap: 0.5rem;
-          padding: 0.6rem 0.75rem;
-          background: #f8fafc;
-          border: 1px solid #e2e8f0;
-          border-radius: 0.5rem;
-          transition: all 0.2s;
+          padding-right: 0.25rem;
         }
-        .principal-item:hover {
-          background: #f1f5f9;
-          border-color: #cbd5e1;
-        }
-        .principal-item.editing-active {
-          background: #f0fdf4;
-          border-color: #22c55e;
-          box-shadow: 0 0 0 2px rgba(34, 197, 94, 0.2);
-        }
-        .principal-item-main {
+
+        .pos-principal-item {
           display: flex;
           align-items: center;
           gap: 0.65rem;
-          flex: 1;
-          min-width: 0;
+          padding: 0.5rem 0.65rem;
+          background: #f8fafc;
+          border: 1px solid #e2e8f0;
+          border-radius: 8px;
+          transition: all 0.15s;
         }
-        .principal-avatar {
-          width: 34px;
-          height: 34px;
-          min-width: 34px;
+
+        .pos-principal-item:hover {
+          background: #f1f5f9;
+          border-color: #cbd5e1;
+        }
+
+        .pos-principal-item-active {
+          background: #f0fdf4;
+          border-color: #22c55e;
+          box-shadow: 0 0 0 1.5px rgba(34, 197, 94, 0.3);
+        }
+
+        .pos-principal-item-avatar {
+          width: 32px;
+          height: 32px;
           border-radius: 50%;
           background: #326080;
           color: #ffffff;
@@ -1705,121 +1675,37 @@ export default function Login() {
           align-items: center;
           justify-content: center;
           font-weight: 700;
-          font-size: 0.85rem;
+          font-size: 0.8rem;
+          shrink-0: 0;
           overflow: hidden;
         }
-        .principal-avatar-img {
-          width: 100%;
-          height: 100%;
-          object-fit: cover;
-          border-radius: 50%;
-        }
-        .principal-info {
-          display: flex;
-          flex-direction: column;
-          text-align: left;
-          overflow: hidden;
-        }
-        .principal-name {
-          font-size: 0.85rem;
-          font-weight: 700;
-          color: #0f172a;
-          white-space: nowrap;
-          overflow: hidden;
-          text-overflow: ellipsis;
-          display: flex;
-          align-items: center;
-          gap: 0.35rem;
-        }
-        .principal-school-tag {
-          font-size: 0.65rem;
-          font-weight: 600;
-          background: #e2e8f0;
-          color: #475569;
-          padding: 0.1rem 0.35rem;
-          border-radius: 0.25rem;
-          max-width: 120px;
-          overflow: hidden;
-          text-overflow: ellipsis;
-        }
-        .principal-email {
-          font-size: 0.75rem;
-          color: #64748b;
-          white-space: nowrap;
-          overflow: hidden;
-          text-overflow: ellipsis;
-        }
-        .principal-actions {
-          display: flex;
-          align-items: center;
-          gap: 0.25rem;
-          flex-shrink: 0;
-        }
-        .principal-action-btn {
+
+        .pos-icon-btn {
           background: transparent;
           border: none;
-          padding: 0.35rem;
-          border-radius: 0.375rem;
+          padding: 0.3rem;
+          border-radius: 5px;
           cursor: pointer;
           display: flex;
           align-items: center;
           justify-content: center;
           transition: all 0.15s ease;
         }
-        .principal-action-btn.edit {
+
+        .pos-icon-edit {
           color: #326080;
         }
-        .principal-action-btn.edit:hover {
+        .pos-icon-edit:hover {
           background: #e0f2fe;
           color: #0369a1;
         }
-        .principal-action-btn.delete {
+
+        .pos-icon-del {
           color: #ef4444;
         }
-        .principal-action-btn.delete:hover {
+        .pos-icon-del:hover {
           background: #fee2e2;
           color: #b91c1c;
-        }
-        .empty-list-text {
-          font-size: 0.85rem;
-          color: #94a3b8;
-          text-align: center;
-          padding: 2rem 0;
-        }
-        
-        @media (max-width: 680px) {
-          .dev-panel-columns {
-            flex-direction: column;
-            gap: 1.5rem;
-          }
-          .dev-panel-right {
-            border-left: none;
-            border-top: 1px solid #cbd5e1;
-            padding-left: 0;
-            padding-top: 1.5rem;
-          }
-          .dev-dashboard-modal {
-            max-width: 400px !important;
-          }
-        }
-        @media (max-width: 480px) {
-          .signin-card {
-            margin: 0.75rem;
-            border-radius: 1.5rem;
-          }
-          .card-header-section {
-            padding: 2rem 1.5rem 1.5rem 1.5rem;
-          }
-          .card-body-section {
-            padding: 1.5rem 1.25rem 1.5rem 1.25rem;
-          }
-          .forgot-modal-card {
-            padding: 1.25rem;
-            border-radius: 1rem;
-          }
-          .forgot-modal-backdrop {
-            padding: 0.5rem;
-          }
         }
       `}</style>
     </div>

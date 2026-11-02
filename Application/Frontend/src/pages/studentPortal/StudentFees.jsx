@@ -199,47 +199,48 @@ export default function StudentFees() {
       </div>
 
       {/* ── Summary Counters ── */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-        <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-xs">
-          <div className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 sm:gap-3">
+        <div className="bg-white p-3.5 sm:p-4 rounded-xl border border-slate-200/90 shadow-2xs">
+          <div className="text-[10px] sm:text-[11px] font-bold text-slate-500 uppercase tracking-wider">
             Total Billed
           </div>
-          <div className="text-2xl font-black text-slate-800 mt-1">
+          <div className="text-xl sm:text-2xl font-black text-slate-900 mt-1">
             Rs. {summary.totalFee.toLocaleString()}
           </div>
         </div>
 
-        <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-xs">
-          <div className="text-[11px] font-bold text-emerald-600 uppercase tracking-wider">
+        <div className="bg-white p-3.5 sm:p-4 rounded-xl border border-slate-200/90 shadow-2xs">
+          <div className="text-[10px] sm:text-[11px] font-bold text-emerald-600 uppercase tracking-wider">
             Total Paid
           </div>
-          <div className="text-2xl font-black text-emerald-700 mt-1">
+          <div className="text-xl sm:text-2xl font-black text-emerald-700 mt-1">
             Rs. {summary.paidFee.toLocaleString()}
           </div>
         </div>
 
         <div
-          className={`p-4 rounded-xl text-white shadow-xs ${
+          className={`p-3.5 sm:p-4 rounded-xl text-white shadow-2xs ${
             summary.pendingBalance === 0
-              ? "bg-gradient-to-br from-emerald-600 to-emerald-700"
-              : "bg-gradient-to-br from-amber-600 to-amber-700"
+              ? "bg-slate-900"
+              : "bg-amber-600"
           }`}
         >
-          <div className="text-[11px] font-bold uppercase tracking-wider text-white/80">
+          <div className="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-slate-200">
             Remaining Balance
           </div>
-          <div className="text-2xl font-black mt-1">
+          <div className="text-xl sm:text-2xl font-black mt-1">
             {summary.pendingBalance === 0 ? "All Clear" : `Rs. ${summary.pendingBalance.toLocaleString()}`}
           </div>
         </div>
       </div>
 
-      {/* ── Vouchers Table ── */}
-      <div className="bg-white rounded-2xl border border-slate-200/90 shadow-xs overflow-hidden">
-        <div className="p-4 border-b border-slate-100 flex items-center justify-between">
+      {/* ── Vouchers Table & Mobile Cards ── */}
+      <div className="bg-white rounded-xl border border-slate-200/90 shadow-2xs overflow-hidden">
+        <div className="p-3.5 sm:p-4 border-b border-slate-100 flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <DollarSign className="w-4 h-4 text-[#326080]" />
-            <h3 className="font-bold text-slate-800 text-sm">Billing Vouchers</h3>
+            <DollarSign className="w-4 h-4 text-slate-700" />
+            <h3 className="font-semibold text-slate-900 text-sm">Billing Vouchers</h3>
+            <span className="text-xs text-slate-400">({fees.length})</span>
           </div>
         </div>
 
@@ -248,79 +249,155 @@ export default function StudentFees() {
             No fee vouchers recorded for this student yet.
           </div>
         ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs">
-              <thead className="bg-slate-50 border-b border-slate-200 text-slate-600 font-bold uppercase tracking-wider text-[10px]">
-                <tr>
-                  <th className="py-3 px-4">Billing Month</th>
-                  <th className="py-3 px-4">Fee Type</th>
-                  <th className="py-3 px-4">Due Date</th>
-                  <th className="py-3 px-4 text-right">Total Amount</th>
-                  <th className="py-3 px-4 text-right">Paid</th>
-                  <th className="py-3 px-4 text-right">Balance</th>
-                  <th className="py-3 px-4 text-center">Status</th>
-                  <th className="py-3 px-4 text-right">Action</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100 font-medium text-slate-700">
-                {fees.map((f, i) => {
-                  const balance = Math.max(0, (f.amount || 0) - (f.paidAmount || 0));
-                  return (
-                    <tr key={i} className="hover:bg-slate-50/60 transition">
-                      <td className="py-3.5 px-4 font-bold text-slate-800">
-                        {f.month ? `${months[f.month]} ${f.year}` : `${f.year}`}
-                      </td>
-                      <td className="py-3.5 px-4 capitalize font-semibold text-[#326080]">
-                        {f.feeType}
-                      </td>
-                      <td className="py-3.5 px-4 text-slate-500">
-                        {f.dueDate ? new Date(f.dueDate).toLocaleDateString() : "—"}
-                      </td>
-                      <td className="py-3.5 px-4 text-right font-semibold text-slate-800">
-                        Rs. {(f.amount || 0).toLocaleString()}
-                      </td>
-                      <td className="py-3.5 px-4 text-right font-semibold text-emerald-600">
-                        Rs. {(f.paidAmount || 0).toLocaleString()}
-                      </td>
-                      <td className="py-3.5 px-4 text-right font-bold text-slate-900">
-                        Rs. {balance.toLocaleString()}
-                      </td>
-                      <td className="py-3.5 px-4 text-center">
+          <>
+            {/* Desktop Table View */}
+            <div className="hidden md:block overflow-x-auto">
+              <table className="w-full text-left text-xs">
+                <thead className="bg-slate-50 border-b border-slate-200 text-slate-600 font-semibold uppercase tracking-wider text-[10px]">
+                  <tr>
+                    <th className="py-3 px-4">Billing Month</th>
+                    <th className="py-3 px-4">Fee Type</th>
+                    <th className="py-3 px-4">Due Date</th>
+                    <th className="py-3 px-4 text-right">Total Amount</th>
+                    <th className="py-3 px-4 text-right">Paid</th>
+                    <th className="py-3 px-4 text-right">Balance</th>
+                    <th className="py-3 px-4 text-center">Status</th>
+                    <th className="py-3 px-4 text-right">Action</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-100 font-medium text-slate-700">
+                  {fees.map((f, i) => {
+                    const balance = Math.max(0, (f.amount || 0) - (f.paidAmount || 0));
+                    return (
+                      <tr key={i} className="hover:bg-slate-50/60 transition">
+                        <td className="py-3.5 px-4 font-semibold text-slate-900">
+                          {f.month ? `${months[f.month]} ${f.year}` : `${f.year}`}
+                        </td>
+                        <td className="py-3.5 px-4 capitalize font-medium text-slate-600">
+                          {f.feeType}
+                        </td>
+                        <td className="py-3.5 px-4 text-slate-500">
+                          {f.dueDate ? new Date(f.dueDate).toLocaleDateString() : "—"}
+                        </td>
+                        <td className="py-3.5 px-4 text-right font-medium text-slate-800">
+                          Rs. {(f.amount || 0).toLocaleString()}
+                        </td>
+                        <td className="py-3.5 px-4 text-right font-medium text-emerald-600">
+                          Rs. {(f.paidAmount || 0).toLocaleString()}
+                        </td>
+                        <td className="py-3.5 px-4 text-right font-bold text-slate-900">
+                          Rs. {balance.toLocaleString()}
+                        </td>
+                        <td className="py-3.5 px-4 text-center">
+                          {f.status === "paid" && (
+                            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                              <CheckCircle2 size={11} /> PAID
+                            </span>
+                          )}
+                          {f.status === "partial" && (
+                            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-amber-50 text-amber-700 border border-amber-200">
+                              <Clock size={11} /> PARTIAL
+                            </span>
+                          )}
+                          {(f.status === "pending" || !f.status) && (
+                            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-blue-50 text-blue-700 border border-blue-200">
+                              PENDING
+                            </span>
+                          )}
+                          {f.status === "overdue" && (
+                            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-rose-50 text-rose-700 border border-rose-200">
+                              OVERDUE
+                            </span>
+                          )}
+                        </td>
+                        <td className="py-3.5 px-4 text-right">
+                          <button
+                            onClick={() => handlePrintChallan(f)}
+                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded border border-slate-200 text-xs font-medium text-slate-700 bg-white hover:bg-slate-50 transition shadow-2xs"
+                          >
+                            <Printer size={13} /> Challan
+                          </button>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+
+            {/* Mobile Card Feed View */}
+            <div className="block md:hidden divide-y divide-slate-100">
+              {fees.map((f, i) => {
+                const balance = Math.max(0, (f.amount || 0) - (f.paidAmount || 0));
+                return (
+                  <div key={i} className="p-3.5 space-y-3 hover:bg-slate-50/50 transition">
+                    <div className="flex items-start justify-between gap-2">
+                      <div>
+                        <div className="flex items-center gap-2">
+                          <span className="font-semibold text-slate-900 text-sm">
+                            {f.month ? `${months[f.month]} ${f.year}` : `${f.year}`}
+                          </span>
+                          <span className="text-[10px] font-medium text-slate-500 uppercase px-1.5 py-0.5 rounded bg-slate-100 border border-slate-200">
+                            {f.feeType}
+                          </span>
+                        </div>
+                        <p className="text-[11px] text-slate-400 mt-0.5">
+                          Due: {f.dueDate ? new Date(f.dueDate).toLocaleDateString() : "—"}
+                        </p>
+                      </div>
+
+                      <div>
                         {f.status === "paid" && (
-                          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800">
+                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
                             <CheckCircle2 size={11} /> PAID
                           </span>
                         )}
                         {f.status === "partial" && (
-                          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800">
+                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amber-50 text-amber-700 border border-amber-200">
                             <Clock size={11} /> PARTIAL
                           </span>
                         )}
                         {(f.status === "pending" || !f.status) && (
-                          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-blue-100 text-blue-800">
+                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-blue-50 text-blue-700 border border-blue-200">
                             PENDING
                           </span>
                         )}
                         {f.status === "overdue" && (
-                          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-red-100 text-red-800">
+                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-rose-50 text-rose-700 border border-rose-200">
                             OVERDUE
                           </span>
                         )}
-                      </td>
-                      <td className="py-3.5 px-4 text-right">
-                        <button
-                          onClick={() => handlePrintChallan(f)}
-                          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold bg-[#326080]/10 hover:bg-[#326080] text-[#326080] hover:text-white transition"
-                        >
-                          <Printer size={13} /> Challan
-                        </button>
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
+                      </div>
+                    </div>
+
+                    <div className="grid grid-cols-3 gap-2 p-2.5 rounded-lg bg-slate-50/80 border border-slate-100 text-center">
+                      <div>
+                        <span className="block text-[10px] font-medium text-slate-400 uppercase">Billed</span>
+                        <span className="text-xs font-semibold text-slate-700">Rs. {(f.amount || 0).toLocaleString()}</span>
+                      </div>
+                      <div>
+                        <span className="block text-[10px] font-medium text-slate-400 uppercase">Paid</span>
+                        <span className="text-xs font-semibold text-emerald-600">Rs. {(f.paidAmount || 0).toLocaleString()}</span>
+                      </div>
+                      <div>
+                        <span className="block text-[10px] font-medium text-slate-400 uppercase">Balance</span>
+                        <span className={`text-xs font-bold ${balance > 0 ? "text-rose-600" : "text-slate-900"}`}>
+                          Rs. {balance.toLocaleString()}
+                        </span>
+                      </div>
+                    </div>
+
+                    <button
+                      onClick={() => handlePrintChallan(f)}
+                      className="w-full py-2 px-3 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-800 text-xs font-medium flex items-center justify-center gap-1.5 shadow-2xs transition"
+                    >
+                      <Printer size={13} /> Print Official Fee Challan
+                    </button>
+                  </div>
+                );
+              })}
+            </div>
+          </>
         )}
       </div>
     </div>
