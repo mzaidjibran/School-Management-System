@@ -94,7 +94,9 @@ export default function ParentDashboard() {
     return (
       <div className="bg-red-50 border border-red-200 text-red-700 p-6 rounded-2xl text-center my-6">
         <AlertCircle className="w-10 h-10 text-red-500 mx-auto mb-2" />
-        <h3 className="font-bold text-base mb-1">Could Not Load Parent Dashboard</h3>
+        <h3 className="font-bold text-base mb-1">
+          Could Not Load Parent Dashboard
+        </h3>
         <p className="text-xs text-red-600 mb-4">{error}</p>
         <button
           onClick={loadOverview}
@@ -111,13 +113,16 @@ export default function ParentDashboard() {
 
   return (
     <div className="space-y-6">
-      {/* ── Parent / Guardian Welcome Banner ── */}
       <div className="bg-white rounded-2xl text-slate-900 p-5 sm:p-6 shadow-2xs border border-slate-200/90">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="flex items-center gap-4 min-w-0">
             <div className="w-16 h-16 sm:w-18 sm:h-18 rounded-full bg-slate-50 border-2 border-indigo-200 overflow-hidden shrink-0 flex items-center justify-center shadow-xs">
               {schoolLogoUrl ? (
-                <img src={schoolLogoUrl} alt={parent.schoolName} className="w-full h-full object-cover" />
+                <img
+                  src={schoolLogoUrl}
+                  alt={parent.schoolName}
+                  className="w-full h-full object-cover"
+                />
               ) : (
                 <span className="font-extrabold text-xl text-indigo-700">
                   {(parent.name || "P").charAt(0).toUpperCase()}
@@ -175,7 +180,6 @@ export default function ParentDashboard() {
         </div>
       </div>
 
-      {/* ── Unified Family Metrics Strip (Single-Row Responsive) ── */}
       <div className="bg-white rounded-xl border border-slate-200/90 shadow-2xs overflow-hidden">
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-slate-100">
           <div className="p-3.5 sm:p-4 hover:bg-slate-50/50 transition-colors">
@@ -206,7 +210,9 @@ export default function ParentDashboard() {
             </div>
             <div
               className={`text-xs font-semibold ${
-                aggregateStats.combinedPendingFee === 0 ? "text-emerald-600" : "text-amber-600"
+                aggregateStats.combinedPendingFee === 0
+                  ? "text-emerald-600"
+                  : "text-amber-600"
               }`}
             >
               {aggregateStats.combinedPendingFee === 0
@@ -220,7 +226,10 @@ export default function ParentDashboard() {
             className="p-3.5 sm:p-4 hover:bg-slate-50/50 transition-colors block"
           >
             <div className="flex items-center gap-1.5 text-slate-600 font-medium text-xs sm:text-[13px]">
-              <CalendarCheck size={15} className="text-slate-500 stroke-[1.75]" />
+              <CalendarCheck
+                size={15}
+                className="text-slate-500 stroke-[1.75]"
+              />
               <span>Family Attendance Avg</span>
             </div>
             <div className="text-[26px] sm:text-[28px] font-bold text-slate-900 leading-tight tracking-tight my-2">
@@ -257,7 +266,8 @@ export default function ParentDashboard() {
               My Children ({children.length})
             </h3>
             <p className="text-xs text-slate-500">
-              Tap any child module below to inspect attendance, diary, exams, or fee challans
+              Tap any child module below to inspect attendance, diary, exams, or
+              fee challans
             </p>
           </div>
         </div>
@@ -270,7 +280,8 @@ export default function ParentDashboard() {
           {children.map((child) => {
             const photo = resolveMediaUrl(child.profileImage);
             const badge =
-              TODAY_BADGES[child.attendance?.todayStatus] || TODAY_BADGES.unmarked;
+              TODAY_BADGES[child.attendance?.todayStatus] ||
+              TODAY_BADGES.unmarked;
             const BadgeIcon = badge.icon;
 
             return (
@@ -290,7 +301,9 @@ export default function ParentDashboard() {
                         />
                       ) : (
                         <span className="font-bold text-lg text-slate-700">
-                          {(child.firstName || child.name || "S").charAt(0).toUpperCase()}
+                          {(child.firstName || child.name || "S")
+                            .charAt(0)
+                            .toUpperCase()}
                         </span>
                       )}
                     </div>
@@ -334,28 +347,39 @@ export default function ParentDashboard() {
                 {/* Child Mini Metrics */}
                 <div className="grid grid-cols-3 gap-2.5 bg-slate-50/80 rounded-xl p-3 border border-slate-100">
                   <div>
-                    <div className="text-[11px] font-medium text-slate-500">Attendance</div>
+                    <div className="text-[11px] font-medium text-slate-500">
+                      Attendance
+                    </div>
                     <div className="text-base font-bold text-slate-900 mt-0.5">
                       {child.attendance?.percentage ?? 100}%
                     </div>
                     <div className="text-[10px] text-slate-400">
-                      {child.attendance?.presentDays || 0}/{child.attendance?.totalDays || 0} days
+                      {child.attendance?.presentDays || 0}/
+                      {child.attendance?.totalDays || 0} days
                     </div>
                   </div>
                   <div>
-                    <div className="text-[11px] font-medium text-slate-500">Exam Avg</div>
+                    <div className="text-[11px] font-medium text-slate-500">
+                      Exam Avg
+                    </div>
                     <div className="text-base font-bold text-slate-900 mt-0.5">
-                      {child.exams?.averageScore > 0 ? `${child.exams.averageScore}%` : "—"}
+                      {child.exams?.averageScore > 0
+                        ? `${child.exams.averageScore}%`
+                        : "—"}
                     </div>
                     <div className="text-[10px] text-slate-400">
                       {child.exams?.totalExams || 0} exam(s)
                     </div>
                   </div>
                   <div>
-                    <div className="text-[11px] font-medium text-slate-500">Pending Fee</div>
+                    <div className="text-[11px] font-medium text-slate-500">
+                      Pending Fee
+                    </div>
                     <div
                       className={`text-base font-bold mt-0.5 ${
-                        child.fees?.pendingBalance > 0 ? "text-amber-600" : "text-emerald-600"
+                        child.fees?.pendingBalance > 0
+                          ? "text-amber-600"
+                          : "text-emerald-600"
                       }`}
                     >
                       {child.fees?.pendingBalance > 0
@@ -372,28 +396,36 @@ export default function ParentDashboard() {
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                   <button
                     type="button"
-                    onClick={() => openChildSection(child.id, "/parent-portal/attendance")}
+                    onClick={() =>
+                      openChildSection(child.id, "/parent-portal/attendance")
+                    }
                     className="flex items-center justify-center gap-1.5 py-2 px-2.5 rounded-lg bg-slate-50 hover:bg-slate-900 hover:text-white text-slate-700 border border-slate-200 text-xs font-semibold transition cursor-pointer"
                   >
                     <CalendarCheck size={13} /> Attendance
                   </button>
                   <button
                     type="button"
-                    onClick={() => openChildSection(child.id, "/parent-portal/homework")}
+                    onClick={() =>
+                      openChildSection(child.id, "/parent-portal/homework")
+                    }
                     className="flex items-center justify-center gap-1.5 py-2 px-2.5 rounded-lg bg-slate-50 hover:bg-slate-900 hover:text-white text-slate-700 border border-slate-200 text-xs font-semibold transition cursor-pointer"
                   >
                     <BookOpen size={13} /> Homework
                   </button>
                   <button
                     type="button"
-                    onClick={() => openChildSection(child.id, "/parent-portal/results")}
+                    onClick={() =>
+                      openChildSection(child.id, "/parent-portal/results")
+                    }
                     className="flex items-center justify-center gap-1.5 py-2 px-2.5 rounded-lg bg-slate-50 hover:bg-slate-900 hover:text-white text-slate-700 border border-slate-200 text-xs font-semibold transition cursor-pointer"
                   >
                     <FileSpreadsheet size={13} /> Results
                   </button>
                   <button
                     type="button"
-                    onClick={() => openChildSection(child.id, "/parent-portal/fees")}
+                    onClick={() =>
+                      openChildSection(child.id, "/parent-portal/fees")
+                    }
                     className="flex items-center justify-center gap-1.5 py-2 px-2.5 rounded-lg bg-slate-50 hover:bg-slate-900 hover:text-white text-slate-700 border border-slate-200 text-xs font-semibold transition cursor-pointer"
                   >
                     <Receipt size={13} /> Fees
@@ -448,7 +480,9 @@ export default function ParentDashboard() {
                       </div>
                       <div className="text-xs text-slate-500 mt-0.5 capitalize">
                         {f.feeType} Fee · Due:{" "}
-                        {f.dueDate ? new Date(f.dueDate).toLocaleDateString() : "—"}
+                        {f.dueDate
+                          ? new Date(f.dueDate).toLocaleDateString()
+                          : "—"}
                         {f.discount > 0 && (
                           <span className="text-emerald-600 font-semibold ml-2">
                             (-Rs. {f.discount} Sibling Disc.)
@@ -460,10 +494,15 @@ export default function ParentDashboard() {
                     <div className="flex items-center gap-3 shrink-0">
                       <div className="text-right">
                         <div className="text-sm font-bold text-slate-900">
-                          Rs. {Number(isPaid ? f.netAmount : f.balance).toLocaleString()}
+                          Rs.{" "}
+                          {Number(
+                            isPaid ? f.netAmount : f.balance,
+                          ).toLocaleString()}
                         </div>
                         <div className="text-[10px] text-slate-400">
-                          {isPaid ? "Paid in full" : `of Rs. ${f.netAmount.toLocaleString()}`}
+                          {isPaid
+                            ? "Paid in full"
+                            : `of Rs. ${f.netAmount.toLocaleString()}`}
                         </div>
                       </div>
                       <span
@@ -488,7 +527,9 @@ export default function ParentDashboard() {
           <div className="flex items-center justify-between mb-4 pb-3 border-b border-slate-100">
             <div className="flex items-center gap-2">
               <Megaphone className="w-4 h-4 text-slate-600" />
-              <h3 className="font-bold text-slate-800 text-sm">School Circulars</h3>
+              <h3 className="font-bold text-slate-800 text-sm">
+                School Circulars
+              </h3>
             </div>
             <Link
               to="/parent-portal/notices"
@@ -519,9 +560,13 @@ export default function ParentDashboard() {
                       </span>
                     )}
                   </div>
-                  <p className="text-[11px] text-slate-600 line-clamp-2">{n.content}</p>
+                  <p className="text-[11px] text-slate-600 line-clamp-2">
+                    {n.content}
+                  </p>
                   <div className="text-[10px] text-slate-400">
-                    {new Date(n.publishDate || n.createdAt).toLocaleDateString()}
+                    {new Date(
+                      n.publishDate || n.createdAt,
+                    ).toLocaleDateString()}
                   </div>
                 </div>
               ))}
