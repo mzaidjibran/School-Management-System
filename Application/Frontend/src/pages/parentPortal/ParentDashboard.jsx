@@ -258,7 +258,6 @@ export default function ParentDashboard() {
         </div>
       </div>
 
-      {/* ── Multi-Child Cards Grid ── */}
       <div className="space-y-3">
         <div className="flex items-center justify-between">
           <div>
@@ -289,7 +288,6 @@ export default function ParentDashboard() {
                 key={child.id}
                 className="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-2xs hover:shadow-sm transition-shadow flex flex-col justify-between gap-4"
               >
-                {/* Child Identity Header */}
                 <div className="flex items-start justify-between gap-3">
                   <div className="flex items-center gap-3.5 min-w-0">
                     <div className="w-14 h-14 rounded-full bg-slate-100 border-2 border-slate-200 overflow-hidden shrink-0 flex items-center justify-center">
