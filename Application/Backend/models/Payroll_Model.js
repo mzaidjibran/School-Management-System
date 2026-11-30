@@ -61,3 +61,4 @@ const payrollSchema = new mongoose.Schema(
 payrollSchema.index({ teacher: 1, month: 1 }, { unique: true });
 
 export const Payroll = mongoose.model("Payroll", payrollSchema);
+export default Payroll;

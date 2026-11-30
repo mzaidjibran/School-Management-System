@@ -32,17 +32,22 @@ export const protect = async (request, response, next) => {
       return response.status(401).json({
         success: false,
         error: true,
-        message: "User not found. Please login again",
+        message: "User not  found. Please login again",
       });
     }
 
     if (user.role === "teacher" && !user.gender) {
       try {
         const TeacherModel = mongoose.model("Teacher");
-        const teacherDoc = await TeacherModel.findOne({ email: user.email.toLowerCase().trim() });
+        const teacherDoc = await TeacherModel.findOne({
+          email: user.email.toLowerCase().trim(),
+        });
         if (teacherDoc) {
           user.gender = teacherDoc.gender || "male";
-          await User_Model.updateOne({ _id: user._id }, { gender: user.gender });
+          await User_Model.updateOne(
+            { _id: user._id },
+            { gender: user.gender },
+          );
         }
       } catch (err) {
         console.error("Failed to populate teacher gender:", err.message);
@@ -51,7 +56,7 @@ export const protect = async (request, response, next) => {
 
     // request.userId set karo — controllers mein isi se access hota hai
     request.userId = user._id;
-    request.user   = user;
+    request.user = user;
     next();
   } catch (error) {
     return response.status(401).json({

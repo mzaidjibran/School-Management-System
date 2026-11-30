@@ -57,7 +57,7 @@ export const createExam = async (req, res) => {
     await exam.save();
     await createNotificationHelper(
       "New Exam Scheduled",
-      `Exam "${exam.title}" of type ${exam.examType || "test"} has been scheduled.`,
+      `Exam "${exam.name}" of type ${exam.examType || "test"} has been scheduled.`,
       "exam",
       examData.createdBy
     );
@@ -203,16 +203,23 @@ export const getStudentResults = async (req, res) => {
 export const getResultReport = async (req, res) => {
   try {
     const { classId, examType, session } = req.query;
-    const examFilter = { createdBy: req.userId };
+    const ownerId = req.user && req.user.role === "teacher" ? req.user.createdBy : req.userId;
+    const examFilter = { createdBy: ownerId };
     if (classId)  examFilter.class    = classId;
     if (examType) examFilter.examType = examType;
     if (session)  examFilter.session  = session;
+    if (req.headers["x-branch-id"]) examFilter.branch = req.headers["x-branch-id"];
+    if (req.user && req.user.role === "teacher") {
+      examFilter.schoolSection = req.user.gender === "female" ? "girls" : "boys";
+    } else if (req.headers["x-section"]) {
+      examFilter.schoolSection = req.headers["x-section"];
+    }
 
     const exams   = await Exam.find(examFilter, "_id name subject");
     const examIds = exams.map((e) => e._id);
     const results = await Result.find({ exam: { $in: examIds } })
       .populate("student", "firstName lastName rollNumber")
-      .populate("exam", "name subject totalMarks passingMarks");
+      .populate("exam", "name subject totalMarks passingMarks examDate examType");
 
     res.json({ success: true, error: false, message: "Report fetched", data: results });
   } catch (err) {

@@ -119,9 +119,9 @@ export default function StudentFees() {
             @page { size: landscape; margin: 10mm; }
             body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; margin: 0; color: #0f172a; }
             .challan-container { display: flex; gap: 16px; justify-content: space-between; }
-            .challan-copy { flex: 1; border: 1px dashed #326080; border-radius: 6px; padding: 14px; background: #ffffff; }
-            .header { display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 1.5px solid #326080; padding-bottom: 8px; margin-bottom: 10px; }
-            .school-name { font-size: 13px; font-weight: 800; color: #326080; text-transform: uppercase; }
+            .challan-copy { flex: 1; border: 1px dashed #0f172a; border-radius: 6px; padding: 14px; background: #ffffff; }
+            .header { display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 1.5px solid #0f172a; padding-bottom: 8px; margin-bottom: 10px; }
+            .school-name { font-size: 13px; font-weight: 800; color: #0f172a; text-transform: uppercase; }
             .copy-tag { font-size: 10px; font-weight: 700; color: #64748b; text-transform: uppercase; letter-spacing: 0.5px; }
             .challan-no { font-size: 11px; font-weight: 700; color: #0f172a; }
             .info-table { width: 100%; font-size: 10px; margin-bottom: 10px; border-collapse: collapse; }
@@ -198,38 +198,48 @@ export default function StudentFees() {
         </p>
       </div>
 
-      {/* ── Summary Counters ── */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 sm:gap-3">
-        <div className="bg-white p-3.5 sm:p-4 rounded-xl border border-slate-200/90 shadow-2xs">
-          <div className="text-[10px] sm:text-[11px] font-bold text-slate-500 uppercase tracking-wider">
-            Total Billed
+      {/* ── Summary Counters Strip ── */}
+      <div className="bg-white rounded-xl border border-slate-200/90 shadow-2xs overflow-hidden">
+        <div className="grid grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-slate-100">
+          <div className="p-3.5 sm:p-4 hover:bg-slate-50/50 transition-colors">
+            <div className="flex items-center gap-1.5 text-slate-600 font-medium text-xs sm:text-[13px]">
+              <svg className="w-4 h-4 text-slate-500 stroke-[1.75]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
+              </svg>
+              <span>Total Billed</span>
+            </div>
+            <div className="text-[24px] sm:text-[26px] font-bold text-slate-900 leading-tight tracking-tight my-2">
+              Rs. {summary.totalFee.toLocaleString()}
+            </div>
+            <div className="text-xs font-normal text-slate-500">All term invoices</div>
           </div>
-          <div className="text-xl sm:text-2xl font-black text-slate-900 mt-1">
-            Rs. {summary.totalFee.toLocaleString()}
-          </div>
-        </div>
 
-        <div className="bg-white p-3.5 sm:p-4 rounded-xl border border-slate-200/90 shadow-2xs">
-          <div className="text-[10px] sm:text-[11px] font-bold text-emerald-600 uppercase tracking-wider">
-            Total Paid
+          <div className="p-3.5 sm:p-4 hover:bg-slate-50/50 transition-colors">
+            <div className="flex items-center gap-1.5 text-slate-600 font-medium text-xs sm:text-[13px]">
+              <svg className="w-4 h-4 text-slate-500 stroke-[1.75]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+              </svg>
+              <span>Total Paid</span>
+            </div>
+            <div className="text-[24px] sm:text-[26px] font-bold text-slate-900 leading-tight tracking-tight my-2">
+              Rs. {summary.paidFee.toLocaleString()}
+            </div>
+            <div className="text-xs font-semibold text-emerald-600">Payments verified</div>
           </div>
-          <div className="text-xl sm:text-2xl font-black text-emerald-700 mt-1">
-            Rs. {summary.paidFee.toLocaleString()}
-          </div>
-        </div>
 
-        <div
-          className={`p-3.5 sm:p-4 rounded-xl text-white shadow-2xs ${
-            summary.pendingBalance === 0
-              ? "bg-slate-900"
-              : "bg-amber-600"
-          }`}
-        >
-          <div className="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-slate-200">
-            Remaining Balance
-          </div>
-          <div className="text-xl sm:text-2xl font-black mt-1">
-            {summary.pendingBalance === 0 ? "All Clear" : `Rs. ${summary.pendingBalance.toLocaleString()}`}
+          <div className="p-3.5 sm:p-4 hover:bg-slate-50/50 transition-colors">
+            <div className="flex items-center gap-1.5 text-slate-600 font-medium text-xs sm:text-[13px]">
+              <svg className="w-4 h-4 text-slate-500 stroke-[1.75]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+              </svg>
+              <span>Remaining Balance</span>
+            </div>
+            <div className="text-[24px] sm:text-[26px] font-bold text-slate-900 leading-tight tracking-tight my-2">
+              {summary.pendingBalance === 0 ? "All Clear" : `Rs. ${summary.pendingBalance.toLocaleString()}`}
+            </div>
+            <div className={`text-xs font-semibold ${summary.pendingBalance === 0 ? "text-emerald-600" : "text-amber-600"}`}>
+              {summary.pendingBalance === 0 ? "No pending dues" : "Outstanding balance"}
+            </div>
           </div>
         </div>
       </div>

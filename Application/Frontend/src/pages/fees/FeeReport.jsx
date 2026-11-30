@@ -10,19 +10,24 @@ const MONTHS_SHORT = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct
 const MONTHS_FULL = ["January","February","March","April","May","June","July","August","September","October","November","December"];
 
 // ---------- Stats Card ----------
-const StatsCard = ({ label, value, bgColor, iconColor, icon }) => (
-  <div className="bg-white rounded shadow-sm border border-slate-100">
-    <div className="p-4 flex justify-between items-center">
-      <div>
-        <p className="text-sm text-slate-500">{label}</p>
-        <p className="text-lg font-bold text-slate-800">{value}</p>
-      </div>
-      <div className={`w-10 h-10 rounded-full ${bgColor} flex items-center justify-center`}>
-        <svg className={`w-5 h-5 ${iconColor}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d={icon} />
+const StatsCard = ({ label, value, subtext, subtextColor = "text-emerald-600 font-semibold", icon }) => (
+  <div className="p-3.5 sm:p-4 hover:bg-slate-50/50 transition-colors">
+    <div className="flex items-center gap-1.5 text-slate-600 font-medium text-xs sm:text-[13px]">
+      {icon && (
+        <svg className="w-4 h-4 text-slate-500 stroke-[1.75]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d={icon} />
         </svg>
-      </div>
+      )}
+      <span>{label}</span>
     </div>
+    <div className="text-[24px] sm:text-[26px] font-bold text-slate-900 leading-tight tracking-tight my-2">
+      {value}
+    </div>
+    {subtext && (
+      <div className={'text-xs flex items-center gap-1 ' + subtextColor}>
+        {subtext}
+      </div>
+    )}
   </div>
 );
 
@@ -218,37 +223,45 @@ export default function FeeReports() {
       )}
 
       {/* Stats */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
-        <StatsCard
-          label="Total Collected"
-          value={`PKR ${totalCollected.toLocaleString()}`}
-          bgColor="bg-emerald-100" iconColor="text-emerald-600"
-          icon="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"
-        />
-        <StatsCard
-          label="Total Pending"
-          value={`PKR ${totalPending.toLocaleString()}`}
-          bgColor="bg-amber-100" iconColor="text-amber-600"
-          icon="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"
-        />
-        <StatsCard
-          label="Total Overdue"
-          value={`PKR ${totalOverdue.toLocaleString()}`}
-          bgColor="bg-red-100" iconColor="text-red-500"
-          icon="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"
-        />
-        <StatsCard
-          label="Collection Rate"
-          value={`${collectionRate}%`}
-          bgColor="bg-indigo-100" iconColor="text-indigo-600"
-          icon="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"
-        />
-        <StatsCard
-          label="Current Month"
-          value={`PKR ${currentMonthCollection.toLocaleString()}`}
-          bgColor="bg-blue-100" iconColor="text-blue-600"
-          icon="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"
-        />
+      {/* Stats Strip */}
+      <div className="bg-white rounded-xl border border-slate-200/90 shadow-2xs overflow-hidden mb-3.5">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 divide-y sm:divide-y-0 sm:divide-x divide-slate-100">
+          <StatsCard
+            label="Total Collected"
+            value={'PKR ' + totalCollected.toLocaleString()}
+            subtext="Term collections"
+            subtextColor="text-emerald-600 font-semibold"
+            icon="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"
+          />
+          <StatsCard
+            label="Total Pending"
+            value={'PKR ' + totalPending.toLocaleString()}
+            subtext="Unpaid dues"
+            subtextColor="text-amber-600 font-semibold"
+            icon="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"
+          />
+          <StatsCard
+            label="Total Overdue"
+            value={'PKR ' + totalOverdue.toLocaleString()}
+            subtext="Overdue invoices"
+            subtextColor="text-rose-600 font-semibold"
+            icon="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"
+          />
+          <StatsCard
+            label="Collection Rate"
+            value={collectionRate + '%'}
+            subtext="Overall efficiency"
+            subtextColor="text-blue-600 font-semibold"
+            icon="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"
+          />
+          <StatsCard
+            label="Current Month"
+            value={'PKR ' + currentMonthCollection.toLocaleString()}
+            subtext="Received this month"
+            subtextColor="text-emerald-600 font-semibold"
+            icon="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"
+          />
+        </div>
       </div>
 
       {/* Filters + Exports */}

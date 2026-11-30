@@ -7,6 +7,7 @@ import TimeTable from "../models/TimeTable_model.js";
 import { Result, Exam } from "../models/Exam_Model.js";
 import { Fee } from "../models/Fee_Model.js";
 import Notice from "../models/Notice_Model.js";
+import { buildPortalNoticeFilter } from "../utils/noticeFilter.js";
 import { createNotificationHelper } from "./Notification_Controller.js";
 
 // Helper to resolve studentId
@@ -54,6 +55,15 @@ export const getStudentDashboard = async (req, res) => {
 
     const todayDay = DAYS[new Date().getDay()];
 
+    const schoolOwnerId = student.createdBy?._id || student.createdBy || req.user?.createdBy;
+    const studentNoticeFilter = buildPortalNoticeFilter({
+      ownerId: schoolOwnerId,
+      audiences: ["all", "students"],
+      branchIds: student.branch ? [student.branch?._id || student.branch] : [],
+      classIds: student.currentClass ? [student.currentClass?._id || student.currentClass] : [],
+      sections: student.schoolSection ? [student.schoolSection] : [],
+    });
+
     // Run parallel queries for maximum speed
     const [attendanceList, resultsList, feesList, todayTimetable, noticesList] = await Promise.all([
       Attendance.find({ student: studentId }).sort({ date: -1 }).limit(60).lean(),
@@ -69,8 +79,8 @@ export const getStudentDashboard = async (req, res) => {
             isActive: true,
           }).lean()
         : null,
-      Notice.find({ status: "published", targetAudience: { $in: ["all", "students"] } })
-        .sort({ publishDate: -1 })
+      Notice.find(studentNoticeFilter)
+        .sort({ publishDate: -1, createdAt: -1 })
         .limit(5)
         .lean(),
     ]);
@@ -310,11 +320,34 @@ export const getStudentFees = async (req, res) => {
 // ── GET /api/student-portal/notices ────────────────────────────────────────────
 export const getStudentNotices = async (req, res) => {
   try {
-    const notices = await Notice.find({
-      status: "published",
-      targetAudience: { $in: ["all", "students"] },
-    })
-      .sort({ publishDate: -1 })
+    const studentId = await resolveStudentId(req);
+    let schoolOwnerId = req.user?.createdBy;
+    let studentBranch = req.user?.branch;
+    let studentClass = null;
+    let studentSection = null;
+
+    if (studentId) {
+      const student = await Student.findById(studentId).select(
+        "createdBy branch currentClass schoolSection"
+      );
+      if (student) {
+        schoolOwnerId = student.createdBy?._id || student.createdBy || schoolOwnerId;
+        studentBranch = student.branch || studentBranch;
+        studentClass = student.currentClass || null;
+        studentSection = student.schoolSection || null;
+      }
+    }
+
+    const noticeFilter = buildPortalNoticeFilter({
+      ownerId: schoolOwnerId,
+      audiences: ["all", "students"],
+      branchIds: studentBranch ? [studentBranch] : [],
+      classIds: studentClass ? [studentClass] : [],
+      sections: studentSection ? [studentSection] : [],
+    });
+
+    const notices = await Notice.find(noticeFilter)
+      .sort({ publishDate: -1, createdAt: -1 })
       .lean();
 
     return res.status(200).json({
@@ -536,7 +569,7 @@ export const submitStudentBioData = async (req, res) => {
     }
 
     const resolvedGuardianName = (guardianName || fatherName || "").trim();
-    const resolvedGuardianPhone = (guardianPhone || parentPhone || "").trim();
+    const resolvedGuardianPhone = (guardianPhone || parentPhone || req.body.fatherPhone || "").trim();
 
     if (!resolvedGuardianName) {
       return res.status(400).json({
@@ -559,7 +592,8 @@ export const submitStudentBioData = async (req, res) => {
     student.dateOfBirth = new Date(dateOfBirth);
     student.gender = gender.toLowerCase();
     if (bloodGroup) student.bloodGroup = bloodGroup.trim();
-    if (cnic) student.CNIC = cnic.trim();
+    const resolvedCnic = (cnic || req.body.bFormOrCnic || "").trim();
+    if (resolvedCnic) student.CNIC = resolvedCnic;
     if (religion) student.religion = religion.trim();
     if (nationality) student.nationality = nationality.trim();
     if (phone) student.phone = phone.trim();
@@ -567,10 +601,13 @@ export const submitStudentBioData = async (req, res) => {
     if (address) student.address = address.trim();
     if (city) student.city = city.trim();
     if (motherName) student.motherName = motherName.trim();
-    if (emergencyName) student.emergencyName = emergencyName.trim();
-    if (emergencyPhone) student.emergencyPhone = emergencyPhone.trim();
+    const resolvedEmergencyName = (emergencyName || req.body.emergencyContactName || "").trim();
+    if (resolvedEmergencyName) student.emergencyName = resolvedEmergencyName;
+    const resolvedEmergencyPhone = (emergencyPhone || req.body.emergencyContactPhone || "").trim();
+    if (resolvedEmergencyPhone) student.emergencyPhone = resolvedEmergencyPhone;
     if (previousSchool) student.previousSchool = previousSchool.trim();
-    if (medicalInfo) student.medicalInfo = medicalInfo.trim();
+    const resolvedMedical = (medicalInfo || req.body.medicalConditions || "").trim();
+    if (resolvedMedical) student.medicalInfo = resolvedMedical;
 
     student.guardian = {
       name: resolvedGuardianName,
@@ -581,7 +618,7 @@ export const submitStudentBioData = async (req, res) => {
         : "father",
       phone: resolvedGuardianPhone,
       email: (guardianEmail || "").toLowerCase().trim(),
-      cnic: (guardianCnic || "").trim(),
+      cnic: (guardianCnic || req.body.fatherCnic || "").trim(),
     };
 
     // If profile image was uploaded

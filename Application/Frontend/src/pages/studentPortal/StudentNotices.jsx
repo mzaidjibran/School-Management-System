@@ -71,7 +71,7 @@ export default function StudentNotices() {
           {notices.map((n, i) => (
             <div
               key={i}
-              className="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-xs hover:border-[#326080]/40 transition space-y-3"
+              className="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-xs hover:border-slate-300 transition space-y-3"
             >
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex items-center gap-2">

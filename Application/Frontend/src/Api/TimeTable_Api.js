@@ -21,6 +21,23 @@ export const createOrUpdateTimetable = async (data) => {
   return json;
 };
 
+// ─── Get All Timetables (School Overview) ─────────────────────────
+export const getAllTimetables = async () => {
+  const response = await fetch(`${API_BASE}/api/timetable`, {
+    method: "GET",
+    headers: getHeaders(),
+  });
+
+  const json = await response.json();
+
+  if (!response.ok) {
+    console.error("❌ Get all timetables error:", json);
+    throw new Error(json.message || `Get failed: ${response.status}`);
+  }
+
+  return json;
+};
+
 // ─── Get Class Timetable ───────────────────────────────────────────
 export const getClassTimetable = async (classId, session) => {
   let url = `${API_BASE}/api/timetable/${classId}`;

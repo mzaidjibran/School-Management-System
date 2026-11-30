@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef } from "react";
 import {
   FaSearch, FaEye, FaMoneyBillWave, FaPrint, FaEdit,
-  FaFileCsv, FaFileExcel, FaFilePdf, FaTrash
+  FaFileCsv, FaFileExcel, FaFilePdf, FaTrash, FaWhatsapp
 } from "react-icons/fa";
 import * as XLSX from "xlsx";
 import { saveAs } from "file-saver";
@@ -12,6 +12,7 @@ import { confirmToast } from "../../utils/toastHelpers.jsx";
 import toast from "react-hot-toast";
 import { useAuth } from "../../pages/auth/useAuth.js";
 import { exportProfessionalPDF } from "../../utils/pdfHelper.js";
+import { sendFeeReceiptWhatsApp, sendFeeReminderWhatsApp } from "../../utils/whatsappHelper.js";
 
 const MONTHS = ["January","February","March","April","May","June","July","August","September","October","November","December"];
 
@@ -39,19 +40,24 @@ const StatusBadge = ({ status }) => {
 };
 
 // ---------- Stats Card ----------
-const StatsCard = ({ label, value, bgColor, iconColor, icon }) => (
-  <div className="bg-white rounded shadow-sm border border-slate-100">
-    <div className="p-4 flex justify-between items-center">
-      <div>
-        <p className="text-sm text-slate-500">{label}</p>
-        <p className="text-lg font-bold text-slate-800">{value}</p>
-      </div>
-      <div className={`w-10 h-10 rounded-full ${bgColor} flex items-center justify-center`}>
-        <svg className={`w-5 h-5 ${iconColor}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d={icon} />
+const StatsCard = ({ label, value, subtext, subtextColor = "text-emerald-600 font-semibold", icon }) => (
+  <div className="p-3.5 sm:p-4 hover:bg-slate-50/50 transition-colors">
+    <div className="flex items-center gap-1.5 text-slate-600 font-medium text-xs sm:text-[13px]">
+      {icon && (
+        <svg className="w-4 h-4 text-slate-500 stroke-[1.75]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d={icon} />
         </svg>
-      </div>
+      )}
+      <span>{label}</span>
     </div>
+    <div className="text-[24px] sm:text-[26px] font-bold text-slate-900 leading-tight tracking-tight my-2">
+      {value}
+    </div>
+    {subtext && (
+      <div className={'text-xs flex items-center gap-1 ' + subtextColor}>
+        {subtext}
+      </div>
+    )}
   </div>
 );
 
@@ -244,9 +250,9 @@ const FeeRecordModal = ({ record, mode, onClose, onSave }) => {
 };
 
 // ---------- Fee Slip Modal ----------
-const FeeSlipModal = ({ record, onClose }) => {
+const FeeSlipModal = ({ record, onClose, allStudents = [] }) => {
   const printRef = useRef();
-  const { schoolName, schoolLogo } = useAuth();
+  const { schoolName, schoolLogo, schoolAddress, schoolPhone, schoolStamp, schoolBrandColor } = useAuth();
   const API_BASE = import.meta.env.VITE_API_BASE || "http://localhost:5000";
 
   if (!record) return null;
@@ -282,8 +288,8 @@ const FeeSlipModal = ({ record, onClose }) => {
                 {(schoolName || "P")[0].toUpperCase()}
               </div>
             )}
-            <h2 className="text-lg font-bold text-slate-800">{schoolName || "Punjab Public High School"}</h2>
-            <p className="text-xs text-slate-400">123 Main Boulevard, Lahore | Ph: +92 42 1234567</p>
+            <h2 className="text-lg font-bold" style={{ color: schoolBrandColor || "#1a446c" }}>{schoolName || "Punjab Public High School"}</h2>
+            <p className="text-xs text-slate-400">{[schoolAddress, schoolPhone ? `Ph: ${schoolPhone}` : ""].filter(Boolean).join(" | ") || "Official Fee Receipt"}</p>
           </div>
           <div className="grid grid-cols-2 gap-2 mb-4 text-sm">
             {[
@@ -328,14 +334,41 @@ const FeeSlipModal = ({ record, onClose }) => {
             </table>
           </div>
           <div className="text-xs text-slate-400 text-center border-t border-slate-100 pt-3">Generated on: {new Date().toLocaleDateString()}</div>
-          <div className="flex justify-between mt-3 text-xs text-slate-500">
+          <div className="flex justify-between items-end mt-3 text-xs text-slate-500">
             <span>Authorized Signature: __________________</span>
-            <span>School Stamp</span>
+            <div className="text-center">
+              {schoolStamp && (
+                <img src={schoolStamp.startsWith("http") ? schoolStamp : `${API_BASE}${schoolStamp}`} alt="School Stamp" className="h-10 object-contain mx-auto mb-1" />
+              )}
+              <span>School Stamp</span>
+            </div>
           </div>
         </div>
-        <div className="px-6 py-4 border-t border-slate-100 flex justify-end gap-2.5">
-          <button onClick={onClose} className="px-4 py-2 text-xs border border-slate-200 rounded-md text-slate-500 hover:bg-slate-50 transition">Close</button>
-          <button onClick={handlePrint} className="px-5 py-2 text-xs bg-indigo-600 hover:bg-indigo-700 text-white rounded-md transition flex items-center gap-1.5">
+        <div className="px-6 py-4 border-t border-slate-100 flex justify-end items-center gap-2.5">
+          <button onClick={onClose} className="px-4 py-2 text-xs border border-slate-200 rounded-md text-slate-500 hover:bg-slate-50 transition cursor-pointer">Close</button>
+          <button
+            type="button"
+            onClick={() => {
+              const studentObj = (record.student?.phone || record.student?.guardian?.phone)
+                ? record.student
+                : allStudents.find((s) => String(s._id || s.id) === String(record.student?._id || record.student)) || record.student;
+              sendFeeReceiptWhatsApp({
+                student: studentObj,
+                fee: {
+                  paidAmount: record.paidAmount,
+                  balance: remaining,
+                  receiptNo: record.receiptNumber || record._id?.slice(-6),
+                  month: record.month ? MONTHS[record.month - 1] : "Current Month",
+                  paymentDate: record.paidDate,
+                },
+                schoolName,
+              });
+            }}
+            className="px-4 py-2 text-xs bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-md transition flex items-center gap-1.5 shadow-xs cursor-pointer"
+          >
+            <FaWhatsapp className="w-3.5 h-3.5" /> WhatsApp Receipt
+          </button>
+          <button onClick={handlePrint} className="px-5 py-2 text-xs bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-md transition flex items-center gap-1.5 cursor-pointer">
             <FaPrint className="w-3 h-3" /> Print
           </button>
         </div>
@@ -535,7 +568,7 @@ export default function FeeRecords() {
   const [filtered, setFiltered] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
-  const [search, setSearch] = useState("");
+  const [search, setSearch] = useState(() => new URLSearchParams(window.location.search).get("search") || "");
   const [rollSearch, setRollSearch] = useState("");
   const [monthFilter, setMonthFilter] = useState("");
   const [statusFilter, setStatusFilter] = useState("");
@@ -545,6 +578,15 @@ export default function FeeRecords() {
   const [showCollectModal, setShowCollectModal] = useState(false);
   const [allStudents, setAllStudents] = useState([]);
   const [allClasses, setAllClasses] = useState([]);
+
+  const resolveStudent = (feeStudent) => {
+    if (feeStudent && typeof feeStudent === "object" && (feeStudent.phone || feeStudent.guardian?.phone || feeStudent.emergencyPhone)) {
+      return feeStudent;
+    }
+    const sId = typeof feeStudent === "object" ? (feeStudent._id || feeStudent.id) : feeStudent;
+    const found = allStudents.find((s) => String(s._id || s.id) === String(sId));
+    return found || feeStudent;
+  };
 
   const fetchFees = async () => {
     setLoading(true);
@@ -802,13 +844,45 @@ export default function FeeRecords() {
         </button>
       </div>
 
-      {/* Stats */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
-        <StatsCard label="Total Students" value={totalStudents} bgColor="bg-indigo-100" iconColor="text-indigo-600" icon="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" />
-        <StatsCard label="Fee Generated" value={`PKR ${totalGenerated.toLocaleString()}`} bgColor="bg-blue-100" iconColor="text-blue-600" icon="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
-        <StatsCard label="Fee Collected" value={`PKR ${totalCollected.toLocaleString()}`} bgColor="bg-emerald-100" iconColor="text-emerald-600" icon="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-        <StatsCard label="Pending Fee" value={`PKR ${totalPending.toLocaleString()}`} bgColor="bg-amber-100" iconColor="text-amber-600" icon="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-        <StatsCard label="Overdue Fee" value={`PKR ${totalOverdue.toLocaleString()}`} bgColor="bg-red-100" iconColor="text-red-500" icon="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+      {/* Stats Strip */}
+      <div className="bg-white rounded-xl border border-slate-200/90 shadow-2xs overflow-hidden mb-3.5">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 divide-y sm:divide-y-0 sm:divide-x divide-slate-100">
+          <StatsCard
+            label="Total Students"
+            value={totalStudents.toLocaleString()}
+            subtext="Invoiced pupils"
+            subtextColor="text-slate-500 font-normal"
+            icon="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"
+          />
+          <StatsCard
+            label="Fee Generated"
+            value={'PKR ' + totalGenerated.toLocaleString()}
+            subtext="Total billing"
+            subtextColor="text-blue-600 font-semibold"
+            icon="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"
+          />
+          <StatsCard
+            label="Fee Collected"
+            value={'PKR ' + totalCollected.toLocaleString()}
+            subtext={totalGenerated > 0 ? Math.round((totalCollected / totalGenerated) * 100) + '% collected' : "Received to date"}
+            subtextColor="text-emerald-600 font-semibold"
+            icon="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"
+          />
+          <StatsCard
+            label="Pending Fee"
+            value={'PKR ' + totalPending.toLocaleString()}
+            subtext="Outstanding balance"
+            subtextColor="text-amber-600 font-semibold"
+            icon="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"
+          />
+          <StatsCard
+            label="Overdue Fee"
+            value={'PKR ' + totalOverdue.toLocaleString()}
+            subtext="Action required"
+            subtextColor="text-rose-600 font-semibold"
+            icon="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"
+          />
+        </div>
       </div>
 
       {/* Filters */}
@@ -887,6 +961,46 @@ export default function FeeRecords() {
                           <div className="flex items-center gap-1.5">
                             <button onClick={() => setViewRecord(r)} className="p-1.5 text-indigo-600 hover:bg-indigo-50 rounded-md transition" title="View"><FaEye className="w-3.5 h-3.5" /></button>
                             <button onClick={() => setSelectedRecord(r)} className="p-1.5 text-slate-600 hover:bg-slate-100 rounded-md transition" title="Print Slip"><FaPrint className="w-3.5 h-3.5" /></button>
+                            {/* WhatsApp Receipt or Due Reminder */}
+                            {r.paidAmount > 0 ? (
+                              <button
+                                onClick={() =>
+                                  sendFeeReceiptWhatsApp({
+                                    student: resolveStudent(r.student),
+                                    fee: {
+                                      paidAmount: r.paidAmount,
+                                      balance: remaining,
+                                      receiptNo: r.receiptNumber || r._id?.slice(-6),
+                                      month: r.month ? MONTHS[r.month - 1] : "Current Month",
+                                      paymentDate: r.paidDate,
+                                    },
+                                    schoolName,
+                                  })
+                                }
+                                className="p-1.5 text-emerald-600 hover:bg-emerald-50 rounded-md transition"
+                                title="Send WhatsApp Receipt"
+                              >
+                                <FaWhatsapp className="w-3.5 h-3.5" />
+                              </button>
+                            ) : remaining > 0 ? (
+                              <button
+                                onClick={() =>
+                                  sendFeeReminderWhatsApp({
+                                    student: resolveStudent(r.student),
+                                    fee: {
+                                      pendingAmount: remaining,
+                                      month: r.month ? MONTHS[r.month - 1] : "Current Month",
+                                      dueDate: r.dueDate,
+                                    },
+                                    schoolName,
+                                  })
+                                }
+                                className="p-1.5 text-emerald-600 hover:bg-emerald-50 rounded-md transition"
+                                title="Send WhatsApp Fee Reminder"
+                              >
+                                <FaWhatsapp className="w-3.5 h-3.5" />
+                              </button>
+                            ) : null}
                             <button onClick={() => setEditRecord(r)} className="p-1.5 text-amber-600 hover:bg-amber-50 rounded-md transition" title="Edit"><FaEdit className="w-3.5 h-3.5" /></button>
                             <button onClick={() => handleDelete(r._id)} className="p-1.5 text-rose-600 hover:bg-rose-50 rounded-md transition" title="Delete"><FaTrash className="w-3.5 h-3.5" /></button>
                           </div>
@@ -944,6 +1058,45 @@ export default function FeeRecords() {
                       <div className="flex items-center gap-1">
                         <button onClick={() => setViewRecord(r)} className="p-2 text-indigo-600 bg-indigo-50 hover:bg-indigo-100 rounded transition" title="View"><FaEye className="w-3.5 h-3.5" /></button>
                         <button onClick={() => setSelectedRecord(r)} className="p-2 text-slate-600 bg-slate-50 hover:bg-slate-100 rounded transition" title="Print Slip"><FaPrint className="w-3.5 h-3.5" /></button>
+                        {r.paidAmount > 0 ? (
+                          <button
+                            onClick={() =>
+                              sendFeeReceiptWhatsApp({
+                                student: resolveStudent(r.student),
+                                fee: {
+                                  paidAmount: r.paidAmount,
+                                  balance: remaining,
+                                  receiptNo: r.receiptNumber || r._id?.slice(-6),
+                                  month: r.month ? MONTHS[r.month - 1] : "Current Month",
+                                  paymentDate: r.paidDate,
+                                },
+                                schoolName,
+                              })
+                            }
+                            className="p-2 text-emerald-700 bg-emerald-50 hover:bg-emerald-100 rounded transition"
+                            title="Send WhatsApp Receipt"
+                          >
+                            <FaWhatsapp className="w-3.5 h-3.5" />
+                          </button>
+                        ) : remaining > 0 ? (
+                          <button
+                            onClick={() =>
+                              sendFeeReminderWhatsApp({
+                                student: resolveStudent(r.student),
+                                fee: {
+                                  pendingAmount: remaining,
+                                  month: r.month ? MONTHS[r.month - 1] : "Current Month",
+                                  dueDate: r.dueDate,
+                                },
+                                schoolName,
+                              })
+                            }
+                            className="p-2 text-emerald-700 bg-emerald-50 hover:bg-emerald-100 rounded transition"
+                            title="Send WhatsApp Fee Reminder"
+                          >
+                            <FaWhatsapp className="w-3.5 h-3.5" />
+                          </button>
+                        ) : null}
                         <button onClick={() => setEditRecord(r)} className="p-2 text-amber-600 bg-amber-50 hover:bg-amber-100 rounded transition" title="Edit"><FaEdit className="w-3.5 h-3.5" /></button>
                         <button onClick={() => handleDelete(r._id)} className="p-2 text-rose-600 bg-rose-50 hover:bg-rose-100 rounded transition" title="Delete"><FaTrash className="w-3.5 h-3.5" /></button>
                       </div>
@@ -961,7 +1114,7 @@ export default function FeeRecords() {
         )}
       </div>
 
-      <FeeSlipModal record={selectedRecord} onClose={() => setSelectedRecord(null)} />
+      <FeeSlipModal record={selectedRecord} onClose={() => setSelectedRecord(null)} allStudents={allStudents} />
       <FeeRecordModal record={viewRecord} mode="view" onClose={() => setViewRecord(null)} onSave={() => {}} />
       <FeeRecordModal record={editRecord} mode="edit" onClose={() => setEditRecord(null)} onSave={handleSaveRecord} />
 

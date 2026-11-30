@@ -17,6 +17,7 @@ export const normalizeRole = (r) => {
   if (lower === "admin" || lower === "administrator") return "admin";
   if (lower === "teacher") return "teacher";
   if (lower === "student") return "student";
+  if (lower === "parent") return "parent";
   if (lower === "employee") return "employee";
   return "employee";
 };
@@ -25,38 +26,56 @@ const notifyAuthChange = () => {
   window.dispatchEvent(new Event("auth-changed"));
 };
 
+const persistAuthSession = (authData) => {
+  localStorage.setItem("accessToken", authData.accessToken);
+  localStorage.setItem("refreshToken", authData.refreshToken);
+
+  if (authData.user?.role) {
+    localStorage.setItem("userRole", authData.user.role);
+  }
+
+  const decoded = decodeToken(authData.accessToken);
+  if (decoded) {
+    localStorage.setItem("userId", decoded.userId || decoded._id || decoded.id || "");
+  }
+
+  if (authData.user) {
+    localStorage.setItem("user", JSON.stringify(authData.user));
+    localStorage.setItem("userName", authData.user.Name || "");
+    localStorage.setItem("userEmail", authData.user.email || "");
+    localStorage.setItem("userImage", authData.user.image || "");
+  }
+
+  notifyAuthChange();
+  return authData.user;
+};
+
 // ── Sign In ───────────────────────────────────────────────────────────────────
 export const signIn = async (email, password) => {
   const response = await fetch(`${API_BASE}/api/auth/signin`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ email, password }),
+    body: JSON.stringify({ email: email.trim().toLowerCase(), password }),
   });
 
   const data = await response.json();
   if (!response.ok) throw new Error(data.message || "Login failed");
 
-  localStorage.setItem("accessToken",  data.data.accessToken);
-  localStorage.setItem("refreshToken", data.data.refreshToken);
+  return persistAuthSession(data.data);
+};
 
-  if (data.data.user?.role) {
-    localStorage.setItem("userRole", data.data.user.role);
-  }
+// ── Parent / Guardian Sign In (13-digit ID Card / CNIC + Password) ────────────
+export const parentSignIn = async (cnic, password) => {
+  const response = await fetch(`${API_BASE}/api/auth/parent-signin`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ identifier: String(cnic || "").trim(), password }),
+  });
 
-  const decoded = decodeToken(data.data.accessToken);
-  if (decoded) {
-    localStorage.setItem("userId", decoded.userId || decoded._id || decoded.id || "");
-  }
+  const data = await response.json();
+  if (!response.ok) throw new Error(data.message || "Parent login failed");
 
-  if (data.data.user) {
-    localStorage.setItem("user",      JSON.stringify(data.data.user));
-    localStorage.setItem("userName",  data.data.user.Name  || "");
-    localStorage.setItem("userEmail", data.data.user.email || "");
-    localStorage.setItem("userImage", data.data.user.image || "");
-  }
-
-  notifyAuthChange();
-  return data.data.user;
+  return persistAuthSession(data.data);
 };
 
 // ── Log Out ───────────────────────────────────────────────────────────────────
@@ -249,5 +268,20 @@ export const updateSchoolSettings = async (data) => {
   });
   const responseData = await response.json();
   if (!response.ok) throw new Error(responseData.message || "School settings update failed");
+  return responseData;
+};
+
+
+// ── Get Current User (with latest school branding from DB) ───────────────────
+export const getCurrentUser = async () => {
+  const response = await fetch(`${API_BASE}/api/auth/me`, {
+    method: "GET",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${localStorage.getItem("accessToken")}`,
+    },
+  });
+  const responseData = await response.json();
+  if (!response.ok) throw new Error(responseData.message || "Failed to fetch user");
   return responseData;
 };

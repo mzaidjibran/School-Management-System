@@ -5,6 +5,7 @@ import {
   FaFileExcel,
   FaFilePdf,
   FaTrash,
+  FaWhatsapp,
 } from "react-icons/fa";
 import * as XLSX from "xlsx";
 import { saveAs } from "file-saver";
@@ -19,6 +20,7 @@ import { confirmToast } from "../../utils/toastHelpers.jsx";
 import toast from "react-hot-toast";
 import { useAuth } from "../auth/useAuth.js";
 import { exportProfessionalPDF } from "../../utils/pdfHelper.js";
+import { sendAbsentAlertWhatsApp } from "../../utils/whatsappHelper.js";
 
 //  Skeleton
 const TableSkeleton = () => (
@@ -95,7 +97,7 @@ export default function AttendanceList() {
 
   const [selectedClass, setSelectedClass] = useState("");
   const [selectedDate, setSelectedDate] = useState(getLocalDateString());
-  const [search, setSearch] = useState("");
+  const [search, setSearch] = useState(() => new URLSearchParams(window.location.search).get("search") || "");
   const [statusFilter, setStatusFilter] = useState("");
   const [selectedSection, setSelectedSection] = useState(
     localStorage.getItem("activeSection") || "girls",
@@ -539,6 +541,7 @@ export default function AttendanceList() {
               >
                 <option value="girls">Girls</option>
                 <option value="boys">Boys</option>
+                <option value="all">All Sections / Combined</option>
               </select>
             </div>
             <div>
@@ -555,10 +558,10 @@ export default function AttendanceList() {
                   {loadingClasses ? "Loading..." : "-- Select Class --"}
                 </option>
                 {classes
-                  .filter((c) => c.schoolSection === selectedSection)
+                  .filter((c) => !c.schoolSection || c.schoolSection === "all" || selectedSection === "all" || c.schoolSection === selectedSection)
                   .map((c) => (
                     <option key={c._id} value={c._id}>
-                      {c.name} — Section {c.section}
+                      {c.name} {c.section ? `— Section ${c.section}` : ""} {c.schoolSection && c.schoolSection !== "all" ? `(${c.schoolSection})` : ""}
                     </option>
                   ))}
               </select>
@@ -578,52 +581,61 @@ export default function AttendanceList() {
         </div>
 
         {records.length > 0 && (
-          <div className="grid grid-cols-2 sm:grid-cols-5 gap-4">
-            {[
-              {
-                label: "Total",
-                value: records.length,
-                color: "text-slate-800",
-                bg: "bg-indigo-100",
-              },
-              {
-                label: "Present",
-                value: presentCount,
-                color: "text-emerald-600",
-                bg: "bg-emerald-100",
-              },
-              {
-                label: "Absent",
-                value: absentCount,
-                color: "text-rose-600",
-                bg: "bg-rose-100",
-              },
-              {
-                label: "Leave",
-                value: leaveCount,
-                color: "text-amber-600",
-                bg: "bg-amber-100",
-              },
-              {
-                label: "Attendance",
-                value: `${attendancePct}%`,
-                color: "text-blue-600",
-                bg: "bg-blue-100",
-              },
-            ].map((card) => (
-              <div
-                key={card.label}
-                className="bg-white rounded-md shadow-sm border border-slate-100 p-4 flex justify-between items-center"
-              >
-                <div>
-                  <p className="text-xs text-slate-500">{card.label}</p>
-                  <p className={`text-xl font-bold mt-0.5 ${card.color}`}>
+          <div className="bg-white rounded-xl border border-slate-200/90 shadow-2xs overflow-hidden mb-3.5">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 divide-y sm:divide-y-0 sm:divide-x divide-slate-100">
+              {[
+                {
+                  label: "Total Students",
+                  value: records.length,
+                  subtext: "Enrolled in section",
+                  subtextColor: "text-slate-500 font-normal",
+                  icon: "M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z",
+                },
+                {
+                  label: "Present",
+                  value: presentCount,
+                  subtext: "Marked in class",
+                  subtextColor: "text-emerald-600 font-semibold",
+                  icon: "M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z",
+                },
+                {
+                  label: "Absent",
+                  value: absentCount,
+                  subtext: absentCount > 0 ? "Unexcused absentees" : "Zero absents",
+                  subtextColor: absentCount > 0 ? "text-rose-600 font-semibold" : "text-emerald-600 font-semibold",
+                  icon: "M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z",
+                },
+                {
+                  label: "Leave",
+                  value: leaveCount,
+                  subtext: "Approved leave requests",
+                  subtextColor: "text-amber-600 font-semibold",
+                  icon: "M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z",
+                },
+                {
+                  label: "Attendance Rate",
+                  value: attendancePct + '%',
+                  subtext: "Class turn-out",
+                  subtextColor: "text-blue-600 font-semibold",
+                  icon: "M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z",
+                },
+              ].map((card) => (
+                <div key={card.label} className="p-3.5 sm:p-4 hover:bg-slate-50/50 transition-colors">
+                  <div className="flex items-center gap-1.5 text-slate-600 font-medium text-xs sm:text-[13px]">
+                    <svg className="w-4 h-4 text-slate-500 stroke-[1.75]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d={card.icon} />
+                    </svg>
+                    <span>{card.label}</span>
+                  </div>
+                  <div className="text-[26px] sm:text-[28px] font-bold text-slate-900 leading-tight tracking-tight my-2">
                     {card.value}
-                  </p>
+                  </div>
+                  <div className={'text-xs flex items-center gap-1 ' + card.subtextColor}>
+                    {card.subtext}
+                  </div>
                 </div>
-                <div className={`w-9 h-9 ${card.bg} rounded`} />
-              </div>
-            ))}
+              ))}
+            </div>
           </div>
         )}
 
@@ -709,13 +721,32 @@ export default function AttendanceList() {
                           {record.remarks || "—"}
                         </td>
                         <td className="py-2.5 px-4">
-                          <button
-                            onClick={() => handleDelete(record._id)}
-                            className="p-1.5 text-rose-600 hover:bg-rose-50 rounded-md transition duration-150"
-                            title="Delete Attendance"
-                          >
-                            <FaTrash className="text-xs" />
-                          </button>
+                          <div className="flex items-center gap-1.5">
+                            {record.status === "absent" && (
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  sendAbsentAlertWhatsApp({
+                                    student: record.student,
+                                    date: new Date(record.date).toLocaleDateString("en-US", { weekday: "short", day: "numeric", month: "short", year: "numeric" }),
+                                    className: classes.find((c) => c._id === selectedClass)?.name || "Assigned Class",
+                                    schoolName,
+                                  })
+                                }
+                                className="p-1.5 text-emerald-600 hover:text-emerald-700 hover:bg-emerald-50 rounded-md transition duration-150"
+                                title="Send WhatsApp Absent Notice to Parent"
+                              >
+                                <FaWhatsapp className="text-sm" />
+                              </button>
+                            )}
+                            <button
+                              onClick={() => handleDelete(record._id)}
+                              className="p-1.5 text-rose-600 hover:bg-rose-50 rounded-md transition duration-150"
+                              title="Delete Attendance"
+                            >
+                              <FaTrash className="text-xs" />
+                            </button>
+                          </div>
                         </td>
                       </tr>
                     ))}
@@ -751,8 +782,25 @@ export default function AttendanceList() {
                             </span>
                           </div>
                         </div>
-                        <div className="flex items-center gap-2">
+                        <div className="flex items-center gap-1.5">
                           <StatusBadge status={record.status} />
+                          {record.status === "absent" && (
+                            <button
+                              type="button"
+                              onClick={() =>
+                                sendAbsentAlertWhatsApp({
+                                  student: record.student,
+                                  date: new Date(record.date).toLocaleDateString("en-US", { weekday: "short", day: "numeric", month: "short", year: "numeric" }),
+                                  className: classes.find((c) => c._id === selectedClass)?.name || "Assigned Class",
+                                  schoolName,
+                                })
+                              }
+                              className="p-1.5 text-emerald-700 bg-emerald-50 hover:bg-emerald-100 rounded-md transition duration-150 border border-emerald-200"
+                              title="Send WhatsApp Absent Notice to Parent"
+                            >
+                              <FaWhatsapp className="text-xs" />
+                            </button>
+                          )}
                           <button
                             onClick={() => handleDelete(record._id)}
                             className="p-1.5 text-rose-600 hover:bg-rose-50 rounded-md transition duration-150 border border-transparent hover:border-rose-100"

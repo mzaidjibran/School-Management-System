@@ -56,8 +56,9 @@ export const updateStudent = async (id, data) => {
     headers: isFormData ? getFormHeaders() : getHeaders(),
     body: isFormData ? data : JSON.stringify(data),
   });
-  if (!response.ok) throw new Error(`Update failed: ${response.status}`);
-  return response.json();
+  const result = await response.json().catch(() => ({}));
+  if (!response.ok) throw new Error(result.message || `Update failed: ${response.status}`);
+  return result;
 };
 
 // ─── Delete Student ───────────────────────────────────────────────

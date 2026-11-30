@@ -1,9 +1,10 @@
 import { useState } from "react";
-import { FaSearch, FaMoneyBillWave, FaPrint, FaSave } from "react-icons/fa";
+import { FaSearch, FaMoneyBillWave, FaPrint, FaSave, FaWhatsapp } from "react-icons/fa";
 import { getStudentFees, payFee, createFee } from "../../Api/Fee_Api.js";
 import { getHeaders } from "../../Api/Api_Helper.js";
 import toast from "react-hot-toast";
 import { useAuth } from "../../pages/auth/useAuth.js";
+import { sendFeeReceiptWhatsApp } from "../../utils/whatsappHelper.js";
 
 const API_BASE = import.meta.env.VITE_API_BASE || "http://localhost:5000";
 
@@ -60,7 +61,7 @@ const Select = ({ label, name, options = [], value, onChange, required }) => (
 
 // ---------- Receipt Modal ----------
 const ReceiptModal = ({ receiptData, onClose }) => {
-  const { schoolName, schoolLogo } = useAuth();
+  const { schoolName, schoolLogo, schoolAddress, schoolPhone, schoolStamp, schoolBrandColor } = useAuth();
   if (!receiptData) return null;
   const handlePrint = () => {
     const printWindow = window.open("", "_blank");
@@ -90,8 +91,8 @@ const ReceiptModal = ({ receiptData, onClose }) => {
                 {(schoolName || "P")[0].toUpperCase()}
               </div>
             )}
-            <h2 className="text-lg font-bold text-slate-800">{schoolName || "Punjab Public High School"}</h2>
-            <p className="text-xs text-slate-400">123 Main Boulevard, Lahore | Ph: +92 42 1234567</p>
+            <h2 className="text-lg font-bold" style={{ color: schoolBrandColor || "#1a446c" }}>{schoolName || "Punjab Public High School"}</h2>
+            <p className="text-xs text-slate-400">{[schoolAddress, schoolPhone ? `Ph: ${schoolPhone}` : ""].filter(Boolean).join(" | ") || "Official Fee Receipt"}</p>
           </div>
           <div className="grid grid-cols-2 gap-2 mb-5 text-sm">
             {[
@@ -124,11 +125,43 @@ const ReceiptModal = ({ receiptData, onClose }) => {
               </tbody>
             </table>
           </div>
+          {schoolStamp && (
+            <div className="flex justify-end mb-2">
+              <div className="text-center">
+                <img src={schoolStamp.startsWith("http") ? schoolStamp : `${API_BASE}${schoolStamp}`} alt="Stamp" className="h-10 object-contain mx-auto" />
+                <span className="text-[10px] text-slate-400 uppercase font-semibold">Authorized Stamp</span>
+              </div>
+            </div>
+          )}
           <p className="text-center text-xs text-slate-400 border-t border-slate-100 pt-3">Thank you for your payment!</p>
         </div>
-        <div className="px-6 py-4 border-t border-slate-100 flex justify-end gap-2.5">
-          <button onClick={onClose} className="px-4 py-2 text-xs border border-slate-200 rounded-md text-slate-500 hover:bg-slate-50 transition">Close</button>
-          <button onClick={handlePrint} className="px-5 py-2 text-xs bg-indigo-600 hover:bg-indigo-700 text-white rounded-md transition flex items-center gap-1.5">
+        <div className="px-6 py-4 border-t border-slate-100 flex justify-end items-center gap-2.5">
+          <button onClick={onClose} className="px-4 py-2 text-xs border border-slate-200 rounded-md text-slate-500 hover:bg-slate-50 transition cursor-pointer">Close</button>
+          <button
+            type="button"
+            onClick={() =>
+              sendFeeReceiptWhatsApp({
+                student: {
+                  name: receiptData.studentName,
+                  rollNumber: receiptData.rollNo,
+                  className: receiptData.className,
+                  phone: receiptData.phone || receiptData.guardianPhone,
+                },
+                fee: {
+                  paidAmount: receiptData.amountReceived,
+                  balance: receiptData.remainingBalance,
+                  receiptNo: receiptData.receiptNo,
+                  paymentMethod: receiptData.paymentMethod,
+                  date: receiptData.date,
+                },
+                schoolName: schoolName || "Punjab Public High School",
+              })
+            }
+            className="px-4 py-2 text-xs bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-md transition flex items-center gap-1.5 shadow-xs cursor-pointer"
+          >
+            <FaWhatsapp className="w-3.5 h-3.5" /> WhatsApp Receipt
+          </button>
+          <button onClick={handlePrint} className="px-5 py-2 text-xs bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-md transition flex items-center gap-1.5 cursor-pointer">
             <FaPrint className="w-3 h-3" /> Print
           </button>
         </div>
@@ -272,6 +305,8 @@ export default function CollectFee() {
         date: form.paymentDate,
         studentName: `${selectedStudent.firstName} ${selectedStudent.lastName}`,
         rollNo: selectedStudent.rollNumber,
+        className: selectedStudent.class?.name || selectedStudent.className || "Class",
+        phone: selectedStudent.guardian?.phone || selectedStudent.guardianPhone || selectedStudent.phone || selectedStudent.contactNumber || selectedStudent.emergencyPhone,
         feeType: FEE_TYPES.find((f) => f.value === form.feeType)?.label || form.feeType,
         paymentMethod: PAYMENT_METHODS.find((m) => m.value === form.paymentMethod)?.label || form.paymentMethod,
         totalPayable,

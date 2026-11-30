@@ -907,70 +907,55 @@ export default function ClassList() {
           </div>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          {[
-            {
-              label: "Total Classes",
-              value: totalClasses,
-              bg: "bg-indigo-100",
-              ic: "text-indigo-600",
-              path: "M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253",
-            },
-            {
-              label: "Active Classes",
-              value: activeClasses,
-              bg: "bg-emerald-100",
-              ic: "text-emerald-600",
-              path: "M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z",
-            },
-            {
-              label: "Total Capacity",
-              value: totalCapacity,
-              bg: "bg-blue-100",
-              ic: "text-blue-600",
-              path: "M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z",
-            },
-            {
-              label: "Class Teachers",
-              value: totalTeachers,
-              bg: "bg-purple-100",
-              ic: "text-purple-600",
-              path: "M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z",
-            },
-          ].map((s) => (
-            <div
-              key={s.label}
-              className="bg-white rounded-md shadow-sm border border-slate-100 p-5 hover:shadow-md transition"
-            >
-              <div className="flex justify-between items-start">
-                <div>
-                  <p className="text-sm text-slate-500 font-medium">
-                    {s.label}
-                  </p>
-                  <p className="text-2xl font-bold text-slate-800 mt-1">
-                    {s.value}
-                  </p>
-                </div>
-                <div
-                  className={`w-10 h-10 ${s.bg} rounded-md flex items-center justify-center`}
-                >
-                  <svg
-                    className={`w-5 h-5 ${s.ic}`}
-                    fill="none"
-                    stroke="currentColor"
-                    viewBox="0 0 24 24"
-                  >
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      strokeWidth={2}
-                      d={s.path}
-                    />
+        {/* Stats Strip */}
+        <div className="bg-white rounded-xl border border-slate-200/90 shadow-2xs overflow-hidden mb-3.5">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-slate-100">
+            {[
+              {
+                label: "Total Classes",
+                value: totalClasses,
+                subtext: "Academic grades",
+                subtextColor: "text-slate-500 font-normal",
+                path: "M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253",
+              },
+              {
+                label: "Active Classes",
+                value: activeClasses,
+                subtext: "Currently running",
+                subtextColor: "text-emerald-600 font-semibold",
+                path: "M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z",
+              },
+              {
+                label: "Total Capacity",
+                value: totalCapacity.toLocaleString(),
+                subtext: "Max pupil seats",
+                subtextColor: "text-blue-600 font-semibold",
+                path: "M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z",
+              },
+              {
+                label: "Class Teachers",
+                value: totalTeachers,
+                subtext: "Assigned educators",
+                subtextColor: "text-slate-500 font-normal",
+                path: "M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z",
+              },
+            ].map((s) => (
+              <div key={s.label} className="p-3.5 sm:p-4 hover:bg-slate-50/50 transition-colors">
+                <div className="flex items-center gap-1.5 text-slate-600 font-medium text-xs sm:text-[13px]">
+                  <svg className="w-4 h-4 text-slate-500 stroke-[1.75]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d={s.path} />
                   </svg>
+                  <span>{s.label}</span>
+                </div>
+                <div className="text-[26px] sm:text-[28px] font-bold text-slate-900 leading-tight tracking-tight my-2">
+                  {s.value}
+                </div>
+                <div className={'text-xs flex items-center gap-1 ' + s.subtextColor}>
+                  {s.subtext}
                 </div>
               </div>
-            </div>
-          ))}
+            ))}
+          </div>
         </div>
 
         <div className="bg-white rounded-md shadow-sm border border-slate-100 p-4">

@@ -228,35 +228,35 @@ export default function AttendanceReport() {
       label: "Overall",
       value: `${overallPct}%`,
       color: "text-slate-800",
-      icon: <TrendingUp className="w-5 h-5 text-indigo-600" />,
+      icon: <TrendingUp className="w-4 h-4 text-slate-500 stroke-[1.75]" />,
       bg: "bg-indigo-50",
     },
     {
       label: "Present",
       value: totalPresent,
       color: "text-emerald-600",
-      icon: <CheckCircle className="w-5 h-5 text-emerald-600" />,
+      icon: <CheckCircle className="w-4 h-4 text-slate-500 stroke-[1.75]" />,
       bg: "bg-emerald-50",
     },
     {
       label: "Absent",
       value: totalAbsent,
       color: "text-rose-600",
-      icon: <XCircle className="w-5 h-5 text-rose-600" />,
+      icon: <XCircle className="w-4 h-4 text-slate-500 stroke-[1.75]" />,
       bg: "bg-rose-50",
     },
     {
       label: "Leave",
       value: totalLeave,
       color: "text-amber-600",
-      icon: <Briefcase className="w-5 h-5 text-amber-600" />,
+      icon: <Briefcase className="w-4 h-4 text-slate-500 stroke-[1.75]" />,
       bg: "bg-amber-50",
     },
     {
       label: "Late",
       value: totalLate,
       color: "text-blue-600",
-      icon: <Clock className="w-5 h-5 text-blue-600" />,
+      icon: <Clock className="w-4 h-4 text-slate-500 stroke-[1.75]" />,
       bg: "bg-blue-50",
     },
   ];
@@ -329,27 +329,23 @@ export default function AttendanceReport() {
           </div>
         </div>
 
-        <div className="grid grid-cols-2 md:grid-cols-5 gap-4 mb-6">
-          {statCards.map(({ label, value, color, icon, bg }) => (
-            <div
-              key={label}
-              className="bg-white rounded-md p-4 border border-slate-100/80 shadow-sm flex justify-between items-center h-22"
-            >
-              <div>
-                <span className="text-xs font-bold text-slate-400 uppercase tracking-wider">
-                  {label}
-                </span>
-                <span className={`text-2xl font-black ${color} mt-1 block`}>
+        <div className="bg-white rounded-xl border border-slate-200/90 shadow-2xs overflow-hidden mb-6">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 divide-y sm:divide-y-0 sm:divide-x divide-slate-100">
+            {statCards.map(({ label, value, icon }) => (
+              <div key={label} className="p-3.5 sm:p-4 hover:bg-slate-50/50 transition-colors">
+                <div className="flex items-center gap-1.5 text-slate-600 font-medium text-xs sm:text-[13px]">
+                  {icon}
+                  <span>{label}</span>
+                </div>
+                <div className="text-[26px] sm:text-[28px] font-bold text-slate-900 leading-tight tracking-tight my-2">
                   {value}
-                </span>
+                </div>
+                <div className={'text-xs ' + (label === "Overall" || label === "Present" ? "font-semibold text-emerald-600" : label === "Absent" ? "font-semibold text-rose-600" : label === "Leave" ? "font-semibold text-amber-600" : "font-normal text-slate-500")}>
+                  {label === "Overall" ? "Cumulative presence" : label === "Present" ? "Attended days" : label === "Absent" ? "Missed sessions" : label === "Leave" ? "Sanctioned leave" : "Late arrivals"}
+                </div>
               </div>
-              <div
-                className={`w-10 h-10 rounded ${bg} flex items-center justify-center shrink-0`}
-              >
-                {icon}
-              </div>
-            </div>
-          ))}
+            ))}
+          </div>
         </div>
 
         <div className="bg-white rounded-md shadow-sm border border-slate-100 p-5 mb-6">
@@ -371,6 +367,7 @@ export default function AttendanceReport() {
             >
               <option value="girls">Girls</option>
               <option value="boys">Boys</option>
+              <option value="all">All Sections / Combined</option>
             </select>
             <select
               value={classFilter}
@@ -379,10 +376,10 @@ export default function AttendanceReport() {
             >
               <option value="">All Classes</option>
               {classes
-                .filter((c) => c.schoolSection === sectionFilter)
+                .filter((c) => !c.schoolSection || c.schoolSection === "all" || sectionFilter === "all" || c.schoolSection === sectionFilter)
                 .map((c) => (
                   <option key={c._id} value={c._id}>
-                    {c.name} — Section {c.section}
+                    {c.name} — Section {c.section} {c.schoolSection && c.schoolSection !== "all" ? `(${c.schoolSection})` : ""}
                   </option>
                 ))}
             </select>

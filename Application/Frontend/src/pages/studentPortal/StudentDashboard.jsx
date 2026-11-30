@@ -82,19 +82,19 @@ export default function StudentDashboard() {
 
   return (
     <div className="space-y-6">
-      {/* ── Bio-Data One-Time Submission Pending Notice ── */}
+      {/* ── Student Profile Form Pending Notice ── */}
       {!student.isProfileCompleted && (
-        <div className="p-4 sm:p-5 rounded-2xl bg-gradient-to-r from-amber-50 via-orange-50 to-amber-50 border border-amber-200 text-amber-900 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-xs">
+        <div className="p-4 sm:p-5 rounded-2xl bg-white border border-amber-200 text-amber-950 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-xs">
           <div className="flex items-start gap-3">
             <div className="w-8 h-8 rounded-xl bg-amber-500 text-white flex items-center justify-center shrink-0 mt-0.5 shadow-xs">
               <ClipboardCheck size={17} />
             </div>
             <div>
-              <div className="font-extrabold text-sm text-amber-950">
-                Action Required: Complete Your Official Bio-Data
+              <div className="font-extrabold text-sm text-slate-900">
+                Action Required: Complete Your Student Profile Form
               </div>
-              <p className="text-xs text-amber-800 mt-0.5">
-                Your student profile information is pending. You can only submit this form once to register all your official details in the database.
+              <p className="text-xs text-slate-600 mt-0.5">
+                Your student profile details are incomplete. Please fill out the form to register your official information in school records.
               </p>
             </div>
           </div>
@@ -102,20 +102,20 @@ export default function StudentDashboard() {
             to="/student-portal/biodata"
             className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold bg-amber-600 hover:bg-amber-700 text-white shadow-xs transition shrink-0 whitespace-nowrap cursor-pointer"
           >
-            Fill Bio-Data Form <ArrowRight size={13} />
+            Complete Profile <ArrowRight size={13} />
           </Link>
         </div>
       )}
 
       {/* ── Student Identity Card Banner ── */}
-      <div className="relative overflow-hidden bg-gradient-to-r from-[#326080] via-[#2a526d] to-[#1e3b4f] rounded-2xl text-white p-5 sm:p-7 shadow-md">
-        <div className="relative z-10 flex flex-col sm:flex-row items-center sm:items-start gap-4 sm:gap-6 text-center sm:text-left">
-          {/* Student Photo */}
-          <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl bg-white/10 border-2 border-white/30 overflow-hidden shadow-inner shrink-0 flex items-center justify-center">
+      <div className="bg-white rounded-2xl text-slate-900 p-5 sm:p-7 shadow-2xs border border-slate-200/90">
+        <div className="flex flex-col sm:flex-row items-center sm:items-start gap-4 sm:gap-6 text-center sm:text-left">
+          {/* Student Photo - Strictly Circular */}
+          <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-full bg-slate-50 border-2 border-slate-200 overflow-hidden shadow-xs shrink-0 flex items-center justify-center">
             {photoUrl ? (
-              <img src={photoUrl} alt={student.name} className="w-full h-full object-cover" />
+              <img src={photoUrl} alt={student.name} className="w-full h-full object-cover rounded-full" />
             ) : (
-              <div className="w-full h-full flex items-center justify-center bg-white/20 text-white font-bold text-2xl">
+              <div className="w-full h-full flex items-center justify-center bg-slate-100 text-slate-700 font-bold text-2xl rounded-full">
                 {student.firstName?.charAt(0)}
               </div>
             )}
@@ -124,31 +124,31 @@ export default function StudentDashboard() {
           {/* Student Details */}
           <div className="flex-1 min-w-0">
             <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2 mb-1.5">
-              <span className="px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-white/20 backdrop-blur-xs text-white border border-white/20">
+              <span className="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-slate-100 text-slate-700 border border-slate-200">
                 Roll No: #{student.rollNumber}
               </span>
               {student.isProfileCompleted ? (
-                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/30 text-emerald-100 border border-emerald-400/30">
-                  <CheckCircle2 size={11} /> Bio-Data Verified
+                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                  <CheckCircle2 size={11} /> Profile Complete
                 </span>
               ) : (
                 <Link
                   to="/student-portal/biodata"
-                  className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-400/25 text-amber-200 border border-amber-300/40 hover:bg-amber-400/40 transition"
+                  className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-50 text-amber-700 border border-amber-200 hover:bg-amber-100 transition"
                 >
-                  <AlertCircle size={11} /> Bio-Data Pending
+                  <AlertCircle size={11} /> Profile Pending
                 </Link>
               )}
             </div>
-            <h2 className="text-xl sm:text-2xl font-extrabold text-white truncate">
+            <h2 className="text-xl sm:text-2xl font-extrabold text-slate-900 truncate">
               {student.name}
             </h2>
-            <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2 sm:gap-4 text-xs text-white/80 mt-1.5 font-medium">
-              <span>Class: <strong className="text-white">{student.className} - {student.section}</strong></span>
+            <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2 sm:gap-4 text-xs text-slate-500 mt-1.5 font-medium">
+              <span>Class: <strong className="text-slate-800">{student.className} - {student.section}</strong></span>
               <span>•</span>
-              <span>Adm No: <strong className="text-white">{student.admissionNumber}</strong></span>
+              <span>Adm No: <strong className="text-slate-800">{student.admissionNumber}</strong></span>
               <span>•</span>
-              <span>Guardian: <strong className="text-white">{student.guardianName}</strong></span>
+              <span>Guardian: <strong className="text-slate-800">{student.guardianName}</strong></span>
             </div>
           </div>
 
@@ -156,116 +156,85 @@ export default function StudentDashboard() {
           <div className="shrink-0 pt-1">
             <Link
               to="/student-portal/profile"
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-white/15 hover:bg-white/25 text-white transition border border-white/25"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-900 hover:bg-slate-800 text-white transition shadow-xs"
             >
               <User size={13} /> View Profile
             </Link>
           </div>
         </div>
-
-        {/* Decorative Circles */}
-        <div className="absolute -top-12 -right-12 w-48 h-48 bg-white/5 rounded-full pointer-events-none"></div>
-        <div className="absolute -bottom-12 -left-12 w-40 h-40 bg-white/5 rounded-full pointer-events-none"></div>
       </div>
 
-      {/* ── Key Performance Cards (4 KPI Cards) ── */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-        {/* Attendance Rate */}
-        <Link
-          to="/student-portal/attendance"
-          className="bg-white p-4 rounded-xl border border-slate-200/90 shadow-xs hover:border-[#326080]/50 hover:shadow-sm transition group"
-        >
-          <div className="flex items-center justify-between text-slate-500 mb-2">
-            <span className="text-[11px] font-bold uppercase tracking-wider">Attendance</span>
-            <div className="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center group-hover:scale-105 transition-transform">
-              <CalendarCheck size={16} />
+      {/* ── Key Performance Cards (Unified Stats Bar) ── */}
+      <div className="bg-white rounded-xl border border-slate-200/90 shadow-2xs overflow-hidden">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-slate-100">
+          {/* Attendance Rate */}
+          <Link
+            to="/student-portal/attendance"
+            className="p-3.5 sm:p-4 hover:bg-slate-50/50 transition-colors block group"
+          >
+            <div className="flex items-center gap-1.5 text-slate-600 font-medium text-xs sm:text-[13px]">
+              <CalendarCheck size={15} className="text-slate-500 stroke-[1.75]" />
+              <span>Attendance</span>
             </div>
-          </div>
-          <div className="flex items-baseline gap-2">
-            <span className="text-2xl font-black text-slate-800">{stats.attendance.percentage}%</span>
-            <span className="text-[11px] text-emerald-600 font-semibold flex items-center">
-              <TrendingUp size={11} className="mr-0.5" /> Present
-            </span>
-          </div>
-          <p className="text-[11px] text-slate-400 mt-1">
-            {stats.attendance.presentDays} of {stats.attendance.totalDays} days recorded
-          </p>
-        </Link>
+            <div className="text-[26px] sm:text-[28px] font-bold text-slate-900 leading-tight tracking-tight my-2">
+              {stats.attendance.percentage}%
+            </div>
+            <div className="text-xs font-semibold text-emerald-600 flex items-center gap-1">
+              <TrendingUp size={12} /> {stats.attendance.presentDays} of {stats.attendance.totalDays} days attended
+            </div>
+          </Link>
 
-        {/* Exam Average */}
-        <Link
-          to="/student-portal/results"
-          className="bg-white p-4 rounded-xl border border-slate-200/90 shadow-xs hover:border-[#326080]/50 hover:shadow-sm transition group"
-        >
-          <div className="flex items-center justify-between text-slate-500 mb-2">
-            <span className="text-[11px] font-bold uppercase tracking-wider">Exams</span>
-            <div className="w-8 h-8 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center group-hover:scale-105 transition-transform">
-              <FileSpreadsheet size={16} />
+          {/* Exam Average */}
+          <Link
+            to="/student-portal/results"
+            className="p-3.5 sm:p-4 hover:bg-slate-50/50 transition-colors block group"
+          >
+            <div className="flex items-center gap-1.5 text-slate-600 font-medium text-xs sm:text-[13px]">
+              <FileSpreadsheet size={15} className="text-slate-500 stroke-[1.75]" />
+              <span>Exams</span>
             </div>
-          </div>
-          <div className="flex items-baseline gap-2">
-            <span className="text-2xl font-black text-slate-800">
-              {stats.exams.averageScore > 0 ? `${stats.exams.averageScore}%` : "—"}
-            </span>
-            <span className="text-[11px] text-blue-600 font-semibold flex items-center">
-              <Award size={12} className="mr-0.5" /> Avg Score
-            </span>
-          </div>
-          <p className="text-[11px] text-slate-400 mt-1">
-            {stats.exams.passedExams} passed of {stats.exams.totalExams} exams
-          </p>
-        </Link>
+            <div className="text-[26px] sm:text-[28px] font-bold text-slate-900 leading-tight tracking-tight my-2">
+              {stats.exams.averageScore > 0 ? stats.exams.averageScore + '%' : "—"}
+            </div>
+            <div className="text-xs font-semibold text-blue-600 flex items-center gap-1">
+              <Award size={12} /> {stats.exams.passedExams} passed of {stats.exams.totalExams} exams
+            </div>
+          </Link>
 
-        {/* Fee Status */}
-        <Link
-          to="/student-portal/fees"
-          className="bg-white p-4 rounded-xl border border-slate-200/90 shadow-xs hover:border-[#326080]/50 hover:shadow-sm transition group"
-        >
-          <div className="flex items-center justify-between text-slate-500 mb-2">
-            <span className="text-[11px] font-bold uppercase tracking-wider">Fee Status</span>
-            <div
-              className={`w-8 h-8 rounded-lg flex items-center justify-center group-hover:scale-105 transition-transform ${
-                stats.fees.pendingBalance === 0
-                  ? "bg-emerald-50 text-emerald-600"
-                  : "bg-amber-50 text-amber-600"
-              }`}
-            >
-              <DollarSign size={16} />
+          {/* Fee Status */}
+          <Link
+            to="/student-portal/fees"
+            className="p-3.5 sm:p-4 hover:bg-slate-50/50 transition-colors block group"
+          >
+            <div className="flex items-center gap-1.5 text-slate-600 font-medium text-xs sm:text-[13px]">
+              <DollarSign size={15} className="text-slate-500 stroke-[1.75]" />
+              <span>Fee Status</span>
             </div>
-          </div>
-          <div className="flex items-baseline gap-2">
-            <span className="text-xl sm:text-2xl font-black text-slate-800">
-              {stats.fees.pendingBalance === 0 ? "All Clear" : `Rs. ${stats.fees.pendingBalance}`}
-            </span>
-          </div>
-          <p className="text-[11px] text-slate-400 mt-1">
-            {stats.fees.pendingBalance === 0
-              ? "No pending balance"
-              : `${stats.fees.pendingCount} unpaid invoice(s)`}
-          </p>
-        </Link>
+            <div className="text-[26px] sm:text-[28px] font-bold text-slate-900 leading-tight tracking-tight my-2">
+              {stats.fees.pendingBalance === 0 ? "All Clear" : 'Rs. ' + stats.fees.pendingBalance}
+            </div>
+            <div className={'text-xs font-semibold ' + (stats.fees.pendingBalance === 0 ? "text-emerald-600" : "text-amber-600")}>
+              {stats.fees.pendingBalance === 0 ? "No pending dues" : stats.fees.pendingCount + " unpaid invoice(s)"}
+            </div>
+          </Link>
 
-        {/* Today Schedule */}
-        <Link
-          to="/student-portal/timetable"
-          className="bg-white p-4 rounded-xl border border-slate-200/90 shadow-xs hover:border-[#326080]/50 hover:shadow-sm transition group"
-        >
-          <div className="flex items-center justify-between text-slate-500 mb-2">
-            <span className="text-[11px] font-bold uppercase tracking-wider">Today Schedule</span>
-            <div className="w-8 h-8 rounded-lg bg-indigo-50 text-indigo-600 flex items-center justify-center group-hover:scale-105 transition-transform">
-              <Clock size={16} />
+          {/* Today Schedule */}
+          <Link
+            to="/student-portal/timetable"
+            className="p-3.5 sm:p-4 hover:bg-slate-50/50 transition-colors block group"
+          >
+            <div className="flex items-center gap-1.5 text-slate-600 font-medium text-xs sm:text-[13px]">
+              <Clock size={15} className="text-slate-500 stroke-[1.75]" />
+              <span>Today's Schedule</span>
             </div>
-          </div>
-          <div className="flex items-baseline gap-2">
-            <span className="text-2xl font-black text-slate-800">
-              {todaySchedule.length}
-            </span>
-            <span className="text-[11px] text-indigo-600 font-semibold">Periods Today</span>
-          </div>
-          <p className="text-[11px] text-slate-400 mt-1">
-            {todaySchedule.length > 0 ? "Click to view periods" : "No classes scheduled"}
-          </p>
-        </Link>
+            <div className="text-[26px] sm:text-[28px] font-bold text-slate-900 leading-tight tracking-tight my-2">
+              {todaySchedule.length} Period{todaySchedule.length !== 1 ? "s" : ""}
+            </div>
+            <div className="text-xs font-normal text-slate-500">
+              {todaySchedule.length > 0 ? "Classes scheduled today" : "No classes scheduled"}
+            </div>
+          </Link>
+        </div>
       </div>
 
       {/* ── Main Two Columns Section ── */}
@@ -276,12 +245,12 @@ export default function StudentDashboard() {
           <div className="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-xs">
             <div className="flex items-center justify-between mb-4 pb-3 border-b border-slate-100">
               <div className="flex items-center gap-2">
-                <Clock className="w-4 h-4 text-[#326080]" />
+                <Clock className="w-4 h-4 text-indigo-600" />
                 <h3 className="font-bold text-slate-800 text-sm">Today&apos;s Class Routine</h3>
               </div>
               <Link
                 to="/student-portal/timetable"
-                className="text-xs font-semibold text-[#326080] hover:underline flex items-center gap-1"
+                className="text-xs font-semibold text-indigo-600 hover:underline flex items-center gap-1"
               >
                 Full Week <ArrowRight size={13} />
               </Link>
@@ -309,7 +278,7 @@ export default function StudentDashboard() {
                     <div className="font-bold text-slate-800 text-sm">{period.subject}</div>
                     <div className="flex items-center justify-between text-[11px] text-slate-500 mt-1.5">
                       <span>Room: {period.room || "Classroom"}</span>
-                      <span className="capitalize text-[#326080] font-medium">{period.type}</span>
+                      <span className="capitalize text-indigo-600 font-medium">{period.type}</span>
                     </div>
                   </div>
                 ))}
@@ -321,12 +290,12 @@ export default function StudentDashboard() {
           <div className="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-xs">
             <div className="flex items-center justify-between mb-4 pb-3 border-b border-slate-100">
               <div className="flex items-center gap-2">
-                <CalendarCheck className="w-4 h-4 text-[#326080]" />
+                <CalendarCheck className="w-4 h-4 text-indigo-600" />
                 <h3 className="font-bold text-slate-800 text-sm">Recent Attendance Records</h3>
               </div>
               <Link
                 to="/student-portal/attendance"
-                className="text-xs font-semibold text-[#326080] hover:underline flex items-center gap-1"
+                className="text-xs font-semibold text-indigo-600 hover:underline flex items-center gap-1"
               >
                 View History <ArrowRight size={13} />
               </Link>
@@ -392,10 +361,10 @@ export default function StudentDashboard() {
             <div className="space-y-2">
               <Link
                 to="/student-portal/biodata"
-                className="w-full flex items-center justify-between p-3 rounded-xl border border-slate-200 hover:border-[#326080] hover:bg-[#326080]/5 transition text-xs font-semibold text-slate-700"
+                className="w-full flex items-center justify-between p-3 rounded-xl border border-slate-200 hover:border-slate-300 hover:bg-slate-50 transition text-xs font-semibold text-slate-700"
               >
                 <div className="flex items-center gap-2.5">
-                  <ClipboardCheck size={16} className="text-[#326080]" />
+                  <ClipboardCheck size={16} className="text-indigo-600" />
                   <span>
                     {student.isProfileCompleted
                       ? "View / Print Bio-Data"
@@ -407,10 +376,10 @@ export default function StudentDashboard() {
 
               <Link
                 to="/student-portal/results"
-                className="w-full flex items-center justify-between p-3 rounded-xl border border-slate-200 hover:border-[#326080] hover:bg-[#326080]/5 transition text-xs font-semibold text-slate-700"
+                className="w-full flex items-center justify-between p-3 rounded-xl border border-slate-200 hover:border-slate-300 hover:bg-slate-50 transition text-xs font-semibold text-slate-700"
               >
                 <div className="flex items-center gap-2.5">
-                  <FileSpreadsheet size={16} className="text-[#326080]" />
+                  <FileSpreadsheet size={16} className="text-indigo-600" />
                   <span>Download Report Card</span>
                 </div>
                 <ArrowRight size={14} className="text-slate-400" />
@@ -418,7 +387,7 @@ export default function StudentDashboard() {
 
               <Link
                 to="/student-portal/fees"
-                className="w-full flex items-center justify-between p-3 rounded-xl border border-slate-200 hover:border-[#326080] hover:bg-[#326080]/5 transition text-xs font-semibold text-slate-700"
+                className="w-full flex items-center justify-between p-3 rounded-xl border border-slate-200 hover:border-slate-300 hover:bg-slate-50 transition text-xs font-semibold text-slate-700"
               >
                 <div className="flex items-center gap-2.5">
                   <DollarSign size={16} className="text-emerald-600" />
@@ -429,7 +398,7 @@ export default function StudentDashboard() {
 
               <Link
                 to="/student-portal/timetable"
-                className="w-full flex items-center justify-between p-3 rounded-xl border border-slate-200 hover:border-[#326080] hover:bg-[#326080]/5 transition text-xs font-semibold text-slate-700"
+                className="w-full flex items-center justify-between p-3 rounded-xl border border-slate-200 hover:border-slate-300 hover:bg-slate-50 transition text-xs font-semibold text-slate-700"
               >
                 <div className="flex items-center gap-2.5">
                   <Clock size={16} className="text-blue-600" />
@@ -444,12 +413,12 @@ export default function StudentDashboard() {
           <div className="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-xs">
             <div className="flex items-center justify-between mb-4 pb-2 border-b border-slate-100">
               <div className="flex items-center gap-2">
-                <Megaphone className="w-4 h-4 text-[#326080]" />
+                <Megaphone className="w-4 h-4 text-indigo-600" />
                 <h3 className="font-bold text-slate-800 text-sm">School Notices</h3>
               </div>
               <Link
                 to="/student-portal/notices"
-                className="text-xs font-semibold text-[#326080] hover:underline"
+                className="text-xs font-semibold text-indigo-600 hover:underline"
               >
                 All
               </Link>

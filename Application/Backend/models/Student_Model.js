@@ -152,7 +152,19 @@ const studentSchema = new mongoose.Schema(
     },
     biometricId: {
       type: String,
+    },
+    familyCode: {
+      type: String,
+      trim: true,
+      uppercase: true,
       default: null,
+      index: true,
+    },
+    siblingDiscountPercent: {
+      type: Number,
+      default: 0,
+      min: 0,
+      max: 100,
     },
   },
   {
@@ -162,6 +174,9 @@ const studentSchema = new mongoose.Schema(
 
 studentSchema.index({ rollNumber: 1, createdBy: 1 }, { unique: true, sparse: true });
 studentSchema.index({ admissionNumber: 1, createdBy: 1 }, { unique: true, sparse: true });
-studentSchema.index({ biometricId: 1, createdBy: 1 }, { unique: true, sparse: true });
+studentSchema.index(
+  { biometricId: 1, createdBy: 1 },
+  { unique: true, partialFilterExpression: { biometricId: { $type: "string" } } }
+);
 
 export const Student = mongoose.model("Student", studentSchema);

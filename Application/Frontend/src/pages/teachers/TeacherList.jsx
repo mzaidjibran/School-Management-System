@@ -92,19 +92,24 @@ const ActionButtons = ({ row, onView, onEdit, onDelete }) => (
   </div>
 );
 
-const StatsCard = ({ label, value, bgColor, iconColor, icon }) => (
-  <div className="bg-white rounded-md shadow-sm border border-slate-100">
-    <div className="p-4 flex justify-between items-center">
-      <div>
-        <p className="text-sm text-slate-500">{label}</p>
-        <p className="text-2xl font-bold text-slate-800">{value}</p>
-      </div>
-      <div className={`w-10 h-10 rounded-full ${bgColor} flex items-center justify-center`}>
-        <svg className={`w-5 h-5 ${iconColor}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d={icon} />
+const StatsCard = ({ label, value, subtext, subtextColor = "text-emerald-600 font-semibold", icon }) => (
+  <div className="p-3.5 sm:p-4 hover:bg-slate-50/50 transition-colors">
+    <div className="flex items-center gap-1.5 text-slate-600 font-medium text-xs sm:text-[13px]">
+      {icon && (
+        <svg className="w-4 h-4 text-slate-500 stroke-[1.75]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d={icon} />
         </svg>
-      </div>
+      )}
+      <span>{label}</span>
     </div>
+    <div className="text-[26px] sm:text-[28px] font-bold text-slate-900 leading-tight tracking-tight my-2">
+      {value}
+    </div>
+    {subtext && (
+      <div className={'text-xs flex items-center gap-1 ' + subtextColor}>
+        {subtext}
+      </div>
+    )}
   </div>
 );
 
@@ -584,7 +589,7 @@ export default function TeacherDataTable() {
   const [filteredTeachers, setFilteredTeachers] = useState([]);
   const [loading, setLoading] = useState(true);
   const [fetchError, setFetchError] = useState("");
-  const [searchTerm, setSearchTerm] = useState("");
+  const [searchTerm, setSearchTerm] = useState(() => new URLSearchParams(window.location.search).get("search") || "");
   const [subjectFilter, setSubjectFilter] = useState("");
   const [statusFilter, setStatusFilter] = useState("");
   const [selectedRows, setSelectedRows] = useState([]);
@@ -948,16 +953,38 @@ export default function TeacherDataTable() {
 
   return (
     <div className="space-y-3">
-      {/* Stats */}
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-        <StatsCard label="Total Teachers" value={totalTeachers} bgColor="bg-indigo-100" iconColor="text-indigo-600"
-          icon="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" />
-        <StatsCard label="Active Teachers" value={activeTeachers} bgColor="bg-emerald-100" iconColor="text-emerald-600"
-          icon="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-        <StatsCard label="New This Month" value={newThisMonth} bgColor="bg-blue-100" iconColor="text-blue-600"
-          icon="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-        <StatsCard label="Selected Rows" value={selectedRows.length} bgColor="bg-purple-100" iconColor="text-purple-600"
-          icon="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+      {/* Stats Strip */}
+      <div className="bg-white rounded-xl border border-slate-200/90 shadow-2xs overflow-hidden mb-3.5">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-slate-100">
+          <StatsCard
+            label="Total Teachers"
+            value={totalTeachers}
+            subtext="Certified faculty"
+            subtextColor="text-emerald-600 font-semibold"
+            icon="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"
+          />
+          <StatsCard
+            label="Active Teachers"
+            value={activeTeachers}
+            subtext="On active duty"
+            subtextColor="text-emerald-600 font-semibold"
+            icon="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"
+          />
+          <StatsCard
+            label="New This Month"
+            value={'+' + newThisMonth}
+            subtext="Recent staff additions"
+            subtextColor="text-blue-600 font-semibold"
+            icon="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"
+          />
+          <StatsCard
+            label="Selected Rows"
+            value={selectedRows.length}
+            subtext={selectedRows.length > 0 ? "Ready for export/actions" : "No rows selected"}
+            subtextColor={selectedRows.length > 0 ? "text-indigo-600 font-semibold" : "text-slate-400 font-normal"}
+            icon="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"
+          />
+        </div>
       </div>
 
       {/* Error banner */}

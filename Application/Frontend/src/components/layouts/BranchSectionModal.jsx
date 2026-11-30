@@ -22,7 +22,7 @@ export default function BranchSectionModal({ isOpen, onClose }) {
   const [submitting, setSubmitting] = useState(false);
 
   const [selectedBranch, setSelectedBranch] = useState("");
-  const [selectedSection, setSelectedSection] = useState("girls");
+  const [selectedSection, setSelectedSection] = useState("all");
 
   // Add Branch States
   const [showAddForm, setShowAddForm] = useState(false);
@@ -321,20 +321,24 @@ export default function BranchSectionModal({ isOpen, onClose }) {
               <label className="block text-xs font-semibold text-slate-500 uppercase tracking-wider">
                 Gender Division Section
               </label>
-              <div className="grid grid-cols-2 gap-3">
-                {["girls", "boys"].map((sec) => (
+              <div className="grid grid-cols-3 gap-2">
+                {[
+                  { id: "all", label: "All" },
+                  { id: "boys", label: "Boys" },
+                  { id: "girls", label: "Girls" },
+                ].map(({ id, label }) => (
                   <button
-                    key={sec}
+                    key={id}
                     type="button"
-                    onClick={() => setSelectedSection(sec)}
-                    className={`py-2.5 sm:py-3 px-3 sm:px-4 rounded-md border text-xs sm:text-sm font-semibold capitalize transition flex items-center justify-center gap-1.5 sm:gap-2 ${
-                      selectedSection === sec
+                    onClick={() => setSelectedSection(id)}
+                    className={`py-2 sm:py-2.5 px-2 rounded-md border text-xs sm:text-sm font-semibold capitalize transition flex items-center justify-center gap-1.5 ${
+                      selectedSection === id
                         ? "border-indigo-600 bg-indigo-50/70 text-indigo-700 shadow-sm shadow-indigo-100"
                         : "border-slate-200 hover:bg-slate-50 text-slate-600 bg-white"
                     }`}
                   >
-                    <Layers className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
-                    {sec === "girls" ? "Girls" : "Boys"}
+                    <Layers className="w-3.5 h-3.5" />
+                    {label}
                   </button>
                 ))}
               </div>
@@ -364,3 +368,5 @@ export default function BranchSectionModal({ isOpen, onClose }) {
     </div>
   );
 }
+
+

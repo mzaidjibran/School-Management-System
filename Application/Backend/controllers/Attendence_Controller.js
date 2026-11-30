@@ -15,21 +15,29 @@ export const markAttendance = async (request, response) => {
       return response.status(400).json({
         success: false,
         error: true,
-        message: "Records array is mandatory",
+        message: "Records array is mandatory!",
       });
     }
+
+    const ownerId =
+      request.user && request.user.role === "teacher"
+        ? request.user.createdBy
+        : request.userId;
 
     // Ek ek karke save karo (upsert design to avoid duplicates)
     const inserted = [];
     for (const rec of records) {
       try {
         // Validate student ownership
-        const ownerId = request.user && request.user.role === "teacher" ? request.user.createdBy : request.userId;
-        const studentExists = await Student.findOne({ _id: rec.student, createdBy: ownerId });
+        const studentExists = await Student.findOne({
+          _id: rec.student,
+          createdBy: ownerId,
+        });
         if (!studentExists) continue;
 
         const branchId = request.headers["x-branch-id"] || rec.branch || null;
-        const sectionId = request.headers["x-section"] || rec.schoolSection || null;
+        const sectionId =
+          request.headers["x-section"] || rec.schoolSection || null;
 
         const markedDate = new Date(rec.date);
         markedDate.setUTCHours(12, 0, 0, 0); // standard midday UTC timestamp
@@ -41,9 +49,9 @@ export const markAttendance = async (request, response) => {
             remarks: rec.remarks || null,
             branch: branchId,
             schoolSection: sectionId,
-            lateMinutes: rec.lateMinutes || 0
+            lateMinutes: rec.lateMinutes || 0,
           },
-          { new: true, upsert: true, runValidators: true }
+          { new: true, upsert: true, runValidators: true },
         );
         inserted.push(doc);
       } catch (e) {
@@ -54,12 +62,14 @@ export const markAttendance = async (request, response) => {
     if (inserted.length > 0) {
       try {
         const cls = await Class.findById(records[0].class);
-        const className = cls ? `${cls.name} (Section ${cls.section || "N/A"})` : "Class";
+        const className = cls
+          ? `${cls.name} (Section ${cls.section || "N/A"})`
+          : "Class";
         await createNotificationHelper(
           "Attendance Marked",
           `Attendance marked for ${inserted.length} students of Class ${className}.`,
           "attendance",
-          ownerId
+          ownerId,
         );
       } catch (err) {
         console.error("Attendance Notification error:", err);
@@ -95,8 +105,14 @@ export const getAttendanceByClassAndDate = async (request, response) => {
       });
     }
 
-    const ownerId = request.user && request.user.role === "teacher" ? request.user.createdBy : request.userId;
-    const classExists = await Class.findOne({ _id: classId, createdBy: ownerId });
+    const ownerId =
+      request.user && request.user.role === "teacher"
+        ? request.user.createdBy
+        : request.userId;
+    const classExists = await Class.findOne({
+      _id: classId,
+      createdBy: ownerId,
+    });
     if (!classExists) {
       return response.status(403).json({
         success: false,
@@ -116,19 +132,42 @@ export const getAttendanceByClassAndDate = async (request, response) => {
       date: { $gte: start, $lte: end },
     };
     if (request.user && request.user.role === "teacher") {
-      query.schoolSection = request.user.gender === "female" ? "girls" : "boys";
+      const teacherSec = request.user.gender === "female" ? "girls" : "boys";
+      query.$or = [
+        { schoolSection: teacherSec },
+        { schoolSection: null },
+        { schoolSection: { $exists: false } },
+        { schoolSection: "all" },
+        { schoolSection: "" },
+      ];
     } else {
-      if (section) {
-        query.schoolSection = section;
-      } else if (request.headers["x-section"]) {
-        query.schoolSection = request.headers["x-section"];
+      const targetSec =
+        section && section !== "all"
+          ? section
+          : !section &&
+              request.headers["x-section"] &&
+              request.headers["x-section"] !== "all"
+            ? request.headers["x-section"]
+            : null;
+
+      if (targetSec) {
+        query.$or = [
+          { schoolSection: targetSec },
+          { schoolSection: null },
+          { schoolSection: { $exists: false } },
+          { schoolSection: "all" },
+          { schoolSection: "" },
+        ];
       }
     }
     if (request.headers["x-branch-id"]) {
       query.branch = request.headers["x-branch-id"];
     }
 
-    const records = await Attendance.find(query).populate("student", "firstName lastName rollNumber profileImage");
+    const records = await Attendance.find(query).populate(
+      "student",
+      "firstName lastName rollNumber profileImage",
+    );
 
     response.status(200).json({
       success: true,
@@ -152,8 +191,14 @@ export const getAttendanceByStudent = async (request, response) => {
     const { studentId } = request.params;
     const { month, year } = request.query;
 
-    const ownerId = request.user && request.user.role === "teacher" ? request.user.createdBy : request.userId;
-    const studentExists = await Student.findOne({ _id: studentId, createdBy: ownerId });
+    const ownerId =
+      request.user && request.user.role === "teacher"
+        ? request.user.createdBy
+        : request.userId;
+    const studentExists = await Student.findOne({
+      _id: studentId,
+      createdBy: ownerId,
+    });
     if (!studentExists) {
       return response.status(403).json({
         success: false,
@@ -163,8 +208,10 @@ export const getAttendanceByStudent = async (request, response) => {
     }
 
     const filter = { student: studentId };
-    if (request.headers["x-branch-id"]) filter.branch = request.headers["x-branch-id"];
-    if (request.headers["x-section"]) filter.schoolSection = request.headers["x-section"];
+    if (request.headers["x-branch-id"])
+      filter.branch = request.headers["x-branch-id"];
+    if (request.headers["x-section"])
+      filter.schoolSection = request.headers["x-section"];
 
     // Agar month aur year diya ho to filter karo
     if (month && year) {
@@ -215,8 +262,14 @@ export const updateAttendance = async (request, response) => {
       });
     }
 
-    const ownerId = request.user && request.user.role === "teacher" ? request.user.createdBy : request.userId;
-    const studentExists = await Student.findOne({ _id: record.student, createdBy: ownerId });
+    const ownerId =
+      request.user && request.user.role === "teacher"
+        ? request.user.createdBy
+        : request.userId;
+    const studentExists = await Student.findOne({
+      _id: record.student,
+      createdBy: ownerId,
+    });
     if (!studentExists) {
       return response.status(403).json({
         success: false,
@@ -228,7 +281,7 @@ export const updateAttendance = async (request, response) => {
     const updated = await Attendance.findByIdAndUpdate(
       request.params.id,
       request.body,
-      { new: true, runValidators: true }
+      { new: true, runValidators: true },
     );
 
     response.status(200).json({
@@ -258,26 +311,33 @@ export const getTodayAttendanceSummary = async (request, response) => {
     const start = new Date(Date.UTC(year, month, dayVal, 0, 0, 0, 0));
     const end = new Date(Date.UTC(year, month, dayVal, 23, 59, 59, 999));
 
-    const ownerId = request.user && request.user.role === "teacher" ? request.user.createdBy : request.userId;
+    const ownerId =
+      request.user && request.user.role === "teacher"
+        ? request.user.createdBy
+        : request.userId;
     const studentQuery = { createdBy: ownerId };
-    if (request.headers["x-branch-id"]) studentQuery.branch = request.headers["x-branch-id"];
-    
+    if (request.headers["x-branch-id"])
+      studentQuery.branch = request.headers["x-branch-id"];
+
     if (request.user && request.user.role === "teacher") {
-      studentQuery.schoolSection = request.user.gender === "female" ? "girls" : "boys";
+      studentQuery.schoolSection =
+        request.user.gender === "female" ? "girls" : "boys";
     } else if (request.headers["x-section"]) {
       studentQuery.schoolSection = request.headers["x-section"];
     }
 
     const studentIds = await Student.find(studentQuery).distinct("_id");
-    
+
     const attendanceQuery = {
       student: { $in: studentIds },
       date: { $gte: start, $lte: end },
     };
-    if (request.headers["x-branch-id"]) attendanceQuery.branch = request.headers["x-branch-id"];
-    
+    if (request.headers["x-branch-id"])
+      attendanceQuery.branch = request.headers["x-branch-id"];
+
     if (request.user && request.user.role === "teacher") {
-      attendanceQuery.schoolSection = request.user.gender === "female" ? "girls" : "boys";
+      attendanceQuery.schoolSection =
+        request.user.gender === "female" ? "girls" : "boys";
     } else if (request.headers["x-section"]) {
       attendanceQuery.schoolSection = request.headers["x-section"];
     }
@@ -286,12 +346,12 @@ export const getTodayAttendanceSummary = async (request, response) => {
     let summaryDate = today;
 
     const summary = {
-      total:   records.length,
+      total: records.length,
       present: records.filter((r) => r.status === "present").length,
-      absent:  records.filter((r) => r.status === "absent").length,
-      late:    records.filter((r) => r.status === "late").length,
-      leave:   records.filter((r) => r.status === "leave").length,
-      date:    summaryDate
+      absent: records.filter((r) => r.status === "absent").length,
+      late: records.filter((r) => r.status === "late").length,
+      leave: records.filter((r) => r.status === "leave").length,
+      date: summaryDate,
     };
 
     response.status(200).json({
@@ -300,7 +360,9 @@ export const getTodayAttendanceSummary = async (request, response) => {
       data: summary,
     });
   } catch (error) {
-    response.status(500).json({ success: false, error: true, message: error.message });
+    response
+      .status(500)
+      .json({ success: false, error: true, message: error.message });
   }
 };
 
@@ -316,9 +378,13 @@ export const getTodayTeacherAttendanceSummary = async (request, response) => {
     const start = new Date(Date.UTC(year, month, dayVal, 0, 0, 0, 0));
     const end = new Date(Date.UTC(year, month, dayVal, 23, 59, 59, 999));
 
-    const ownerId = request.user && request.user.role === "teacher" ? request.user.createdBy : request.userId;
+    const ownerId =
+      request.user && request.user.role === "teacher"
+        ? request.user.createdBy
+        : request.userId;
     const teacherQuery = { userId: ownerId };
-    if (request.headers["x-branch-id"]) teacherQuery.branch = request.headers["x-branch-id"];
+    if (request.headers["x-branch-id"])
+      teacherQuery.branch = request.headers["x-branch-id"];
 
     const teachersList = await Teacher.find(teacherQuery);
     const teacherIds = teachersList.map((t) => t._id);
@@ -327,18 +393,19 @@ export const getTodayTeacherAttendanceSummary = async (request, response) => {
       teacher: { $in: teacherIds },
       date: { $gte: start, $lte: end },
     };
-    if (request.headers["x-branch-id"]) attendanceQuery.branch = request.headers["x-branch-id"];
+    if (request.headers["x-branch-id"])
+      attendanceQuery.branch = request.headers["x-branch-id"];
 
     let records = await StaffAttendance.find(attendanceQuery);
     let summaryDate = today;
 
     const summary = {
-      total:   records.length,
+      total: records.length,
       present: records.filter((r) => r.status === "present").length,
-      absent:  records.filter((r) => r.status === "absent").length,
-      late:    records.filter((r) => r.status === "late").length,
-      leave:   records.filter((r) => r.status === "leave").length,
-      date:    summaryDate
+      absent: records.filter((r) => r.status === "absent").length,
+      late: records.filter((r) => r.status === "late").length,
+      leave: records.filter((r) => r.status === "leave").length,
+      date: summaryDate,
     };
 
     response.status(200).json({
@@ -347,10 +414,11 @@ export const getTodayTeacherAttendanceSummary = async (request, response) => {
       data: summary,
     });
   } catch (error) {
-    response.status(500).json({ success: false, error: true, message: error.message });
+    response
+      .status(500)
+      .json({ success: false, error: true, message: error.message });
   }
 };
-
 
 // ─── Mark Staff (Teacher) Attendance ──────────────────────────────
 export const markStaffAttendance = async (request, response) => {
@@ -369,14 +437,20 @@ export const markStaffAttendance = async (request, response) => {
     markedDate.setHours(12, 0, 0, 0); // standard timestamp
 
     const inserted = [];
-    const ownerId = request.user && request.user.role === "teacher" ? request.user.createdBy : request.userId;
+    const ownerId =
+      request.user && request.user.role === "teacher"
+        ? request.user.createdBy
+        : request.userId;
 
     for (const rec of records) {
       try {
         const { teacherId, status, remarks } = rec;
 
         // Verify teacher belongs to admin
-        const teacherExists = await Teacher.findOne({ _id: teacherId, userId: ownerId });
+        const teacherExists = await Teacher.findOne({
+          _id: teacherId,
+          userId: ownerId,
+        });
         if (!teacherExists) continue;
 
         let branchId = null;
@@ -389,9 +463,9 @@ export const markStaffAttendance = async (request, response) => {
           {
             status,
             remarks: remarks || null,
-            branch: branchId
+            branch: branchId,
           },
-          { new: true, upsert: true, runValidators: true }
+          { new: true, upsert: true, runValidators: true },
         );
         inserted.push(doc);
       } catch (e) {
@@ -430,7 +504,10 @@ export const getStaffAttendance = async (request, response) => {
     const targetDate = new Date(date);
     targetDate.setHours(12, 0, 0, 0);
 
-    const ownerId = request.user && request.user.role === "teacher" ? request.user.createdBy : request.userId;
+    const ownerId =
+      request.user && request.user.role === "teacher"
+        ? request.user.createdBy
+        : request.userId;
 
     // Get all teachers for this admin
     const teacherQuery = { userId: ownerId };
@@ -442,13 +519,16 @@ export const getStaffAttendance = async (request, response) => {
 
     const attendanceQuery = {
       teacher: { $in: teacherIds },
-      date: targetDate
+      date: targetDate,
     };
     if (request.headers["x-branch-id"]) {
       attendanceQuery.branch = request.headers["x-branch-id"];
     }
 
-    const records = await StaffAttendance.find(attendanceQuery).populate("teacher", "name employeeId email profileImage subject status");
+    const records = await StaffAttendance.find(attendanceQuery).populate(
+      "teacher",
+      "name employeeId email profileImage subject status",
+    );
 
     response.status(200).json({
       success: true,
@@ -477,8 +557,14 @@ export const updateStaffAttendanceRecord = async (request, response) => {
       });
     }
 
-    const ownerId = request.user && request.user.role === "teacher" ? request.user.createdBy : request.userId;
-    const teacherExists = await Teacher.findOne({ _id: record.teacher, userId: ownerId });
+    const ownerId =
+      request.user && request.user.role === "teacher"
+        ? request.user.createdBy
+        : request.userId;
+    const teacherExists = await Teacher.findOne({
+      _id: record.teacher,
+      userId: ownerId,
+    });
     if (!teacherExists) {
       return response.status(403).json({
         success: false,
@@ -490,7 +576,7 @@ export const updateStaffAttendanceRecord = async (request, response) => {
     const updated = await StaffAttendance.findByIdAndUpdate(
       request.params.id,
       request.body,
-      { new: true, runValidators: true }
+      { new: true, runValidators: true },
     );
 
     response.status(200).json({
@@ -521,11 +607,14 @@ export const parseBiometricLogs = async (request, response) => {
       });
     }
 
-    const ownerId = request.user && request.user.role === "teacher" ? request.user.createdBy : request.userId;
-    
+    const ownerId =
+      request.user && request.user.role === "teacher"
+        ? request.user.createdBy
+        : request.userId;
+
     // Fetch all active teachers to map the biometric ID
     const teachersList = await Teacher.find({ userId: ownerId });
-    
+
     const mappedRecords = [];
 
     for (const log of logs) {
@@ -533,7 +622,9 @@ export const parseBiometricLogs = async (request, response) => {
       if (!biometricId || !timestamp) continue;
 
       // Find teacher with this biometricId
-      const teacher = teachersList.find(t => t.biometricId === String(biometricId).trim());
+      const teacher = teachersList.find(
+        (t) => t.biometricId === String(biometricId).trim(),
+      );
       if (!teacher) continue;
 
       // Parse timestamp (e.g. "2026-07-11 07:55:00")
@@ -543,7 +634,10 @@ export const parseBiometricLogs = async (request, response) => {
       // Extract time parts to resolve status
       const hours = logDateObj.getHours();
       const minutes = logDateObj.getMinutes();
-      const timeStr = logDateObj.toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit" });
+      const timeStr = logDateObj.toLocaleTimeString("en-US", {
+        hour: "2-digit",
+        minute: "2-digit",
+      });
 
       // Threshold: 08:15 AM (late if hours > 8 or (hours === 8 and minutes > 15))
       let resolvedStatus = "present";
@@ -553,8 +647,8 @@ export const parseBiometricLogs = async (request, response) => {
 
       // Date string formatted for batch mark (e.g. "2026-07-11") in local time representation
       const year = logDateObj.getFullYear();
-      const month = String(logDateObj.getMonth() + 1).padStart(2, '0');
-      const day = String(logDateObj.getDate()).padStart(2, '0');
+      const month = String(logDateObj.getMonth() + 1).padStart(2, "0");
+      const day = String(logDateObj.getDate()).padStart(2, "0");
       const dateStr = `${year}-${month}-${day}`;
 
       mappedRecords.push({
@@ -566,7 +660,7 @@ export const parseBiometricLogs = async (request, response) => {
         time: timeStr,
         status: resolvedStatus,
         date: dateStr,
-        remarks: `Biometric Log: Check-in at ${timeStr}`
+        remarks: `Biometric Log: Check-in at ${timeStr}`,
       });
     }
 
@@ -598,15 +692,18 @@ export const parseStudentBiometricLogs = async (request, response) => {
       });
     }
 
-    const ownerId = request.user && request.user.role === "teacher" ? request.user.createdBy : request.userId;
-    
+    const ownerId =
+      request.user && request.user.role === "teacher"
+        ? request.user.createdBy
+        : request.userId;
+
     // Fetch all active students to map the biometric ID
     const query = { createdBy: ownerId, status: "active" };
     if (request.headers["x-branch-id"]) {
       query.branch = request.headers["x-branch-id"];
     }
     const studentsList = await Student.find(query).populate("currentClass");
-    
+
     const mappedRecords = [];
 
     for (const log of logs) {
@@ -614,7 +711,9 @@ export const parseStudentBiometricLogs = async (request, response) => {
       if (!biometricId || !timestamp) continue;
 
       // Find student with this biometricId
-      const student = studentsList.find(s => s.biometricId === String(biometricId).trim());
+      const student = studentsList.find(
+        (s) => s.biometricId === String(biometricId).trim(),
+      );
       if (!student) continue;
 
       // Parse timestamp (e.g. "2026-07-12 07:55:00")
@@ -624,7 +723,10 @@ export const parseStudentBiometricLogs = async (request, response) => {
       // Extract time parts to resolve status
       const hours = logDateObj.getHours();
       const minutes = logDateObj.getMinutes();
-      const timeStr = logDateObj.toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit" });
+      const timeStr = logDateObj.toLocaleTimeString("en-US", {
+        hour: "2-digit",
+        minute: "2-digit",
+      });
 
       // Threshold: 08:15 AM (late if hours > 8 or (hours === 8 and minutes > 15))
       let resolvedStatus = "present";
@@ -634,8 +736,8 @@ export const parseStudentBiometricLogs = async (request, response) => {
 
       // Date string formatted for batch mark (e.g. "2026-07-12") in local time representation
       const year = logDateObj.getFullYear();
-      const month = String(logDateObj.getMonth() + 1).padStart(2, '0');
-      const day = String(logDateObj.getDate()).padStart(2, '0');
+      const month = String(logDateObj.getMonth() + 1).padStart(2, "0");
+      const day = String(logDateObj.getDate()).padStart(2, "0");
       const dateStr = `${year}-${month}-${day}`;
 
       mappedRecords.push({
@@ -649,7 +751,7 @@ export const parseStudentBiometricLogs = async (request, response) => {
         status: resolvedStatus,
         date: dateStr,
         schoolSection: student.schoolSection,
-        remarks: `Biometric Log: Check-in at ${timeStr}`
+        remarks: `Biometric Log: Check-in at ${timeStr}`,
       });
     }
 
@@ -685,14 +787,20 @@ export const markStudentBiometricAttendance = async (request, response) => {
     markedDate.setUTCHours(12, 0, 0, 0); // standard timestamp
 
     const inserted = [];
-    const ownerId = request.user && request.user.role === "teacher" ? request.user.createdBy : request.userId;
+    const ownerId =
+      request.user && request.user.role === "teacher"
+        ? request.user.createdBy
+        : request.userId;
 
     for (const rec of records) {
       try {
         const { studentId, status, remarks, classId, schoolSection } = rec;
 
         // Verify student belongs to admin
-        const studentExists = await Student.findOne({ _id: studentId, createdBy: ownerId });
+        const studentExists = await Student.findOne({
+          _id: studentId,
+          createdBy: ownerId,
+        });
         if (!studentExists) continue;
 
         let branchId = null;
@@ -709,9 +817,9 @@ export const markStudentBiometricAttendance = async (request, response) => {
             status,
             remarks: remarks || null,
             branch: branchId,
-            schoolSection: schoolSection || studentExists.schoolSection || null
+            schoolSection: schoolSection || studentExists.schoolSection || null,
           },
-          { new: true, upsert: true, runValidators: true }
+          { new: true, upsert: true, runValidators: true },
         );
         inserted.push(doc);
       } catch (e) {
@@ -747,8 +855,14 @@ export const deleteAttendance = async (request, response) => {
     }
 
     // Owner check: Verify student exists and belongs to this user/admin
-    const ownerId = request.user && request.user.role === "teacher" ? request.user.createdBy : request.userId;
-    const studentExists = await Student.findOne({ _id: record.student, createdBy: ownerId });
+    const ownerId =
+      request.user && request.user.role === "teacher"
+        ? request.user.createdBy
+        : request.userId;
+    const studentExists = await Student.findOne({
+      _id: record.student,
+      createdBy: ownerId,
+    });
     if (!studentExists) {
       return response.status(403).json({
         success: false,

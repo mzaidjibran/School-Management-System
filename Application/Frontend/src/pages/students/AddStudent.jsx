@@ -142,6 +142,7 @@ export default function AddStudent() {
     fatherName: "",
     motherName: "",
     parentPhone: "",
+    parentCnic: "",
     class: "",
     rollNumber: "",
     section: "",
@@ -227,6 +228,12 @@ export default function AddStudent() {
       if (!formData.email.trim()) newErrors.email = "Email is required";
       else if (!/\S+@\S+\.\S+/.test(formData.email)) newErrors.email = "Invalid email";
       if (!formData.phone.trim()) newErrors.phone = "Phone number is required";
+      const gCnicDigits = String(formData.parentCnic || "").replace(/\D/g, "");
+      if (!formData.parentCnic.trim()) {
+        newErrors.parentCnic = "Parent / Guardian ID Card (CNIC) is required";
+      } else if (gCnicDigits.length !== 13) {
+        newErrors.parentCnic = "Enter a valid 13-digit CNIC";
+      }
       if (!formData.gender) newErrors.gender = "Gender is required";
       if (!formData.dateOfBirth) newErrors.dateOfBirth = "Date of birth is required";
     } else if (currentStep === 2) {
@@ -272,6 +279,7 @@ export default function AddStudent() {
       // Guardian
       fd.append("guardian[name]", formData.fatherName || formData.motherName || "");
       fd.append("guardian[phone]", formData.parentPhone || "");
+      fd.append("guardian[cnic]", formData.parentCnic.trim());
       fd.append(
         "guardian[relationship]",
         formData.fatherName ? "father" : "mother"
@@ -484,6 +492,7 @@ export default function AddStudent() {
                       <Input label="Father's Name" name="fatherName" value={formData.fatherName} onChange={handleInputChange} />
                       <Input label="Mother's Name" name="motherName" value={formData.motherName} onChange={handleInputChange} />
                       <Input label="Parent/Guardian Phone" type="tel" name="parentPhone" value={formData.parentPhone} onChange={handleInputChange} />
+                      <Input label="Parent / Guardian ID Card (CNIC)" name="parentCnic" value={formData.parentCnic} onChange={handleInputChange} required error={errors.parentCnic} />
                     </div>
                   </div>
                 </>

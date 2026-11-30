@@ -679,17 +679,69 @@ export default function Subjects() {
         </div>
       </div>
 
-      {/* ── Stats ── */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        {statCards.map((c) => (
-          <div key={c.label} className="bg-white rounded-md p-4 shadow-sm border border-slate-100 flex justify-between items-center">
-            <div>
-              <p className="text-xs text-slate-500">{c.label}</p>
-              <p className={`text-xl font-bold mt-0.5 ${c.text}`}>{c.value}</p>
+      {/* ── Stats Strip ── */}
+      <div className="bg-white rounded-xl border border-slate-200/90 shadow-2xs overflow-hidden mb-3.5">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-slate-100">
+          <div className="p-3.5 sm:p-4 hover:bg-slate-50/50 transition-colors">
+            <div className="flex items-center gap-1.5 text-slate-600 font-medium text-xs sm:text-[13px]">
+              <svg className="w-4 h-4 text-slate-500 stroke-[1.75]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
+              </svg>
+              <span>Total Subjects</span>
             </div>
-            <div className={`w-10 h-10 ${c.bg} rounded-md flex items-center justify-center text-lg ${c.icon_c}`}>{c.icon}</div>
+            <div className="text-[26px] sm:text-[28px] font-bold text-slate-900 leading-tight tracking-tight my-2">
+              {totalSubjects}
+            </div>
+            <div className="text-xs font-normal text-slate-500">
+              Curriculum courses
+            </div>
           </div>
-        ))}
+
+          <div className="p-3.5 sm:p-4 hover:bg-slate-50/50 transition-colors">
+            <div className="flex items-center gap-1.5 text-slate-600 font-medium text-xs sm:text-[13px]">
+              <svg className="w-4 h-4 text-slate-500 stroke-[1.75]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+              </svg>
+              <span>Active Subjects</span>
+            </div>
+            <div className="text-[26px] sm:text-[28px] font-bold text-slate-900 leading-tight tracking-tight my-2">
+              {activeSubjects}
+            </div>
+            <div className="text-xs font-semibold text-emerald-600">
+              Currently taught
+            </div>
+          </div>
+
+          <div className="p-3.5 sm:p-4 hover:bg-slate-50/50 transition-colors">
+            <div className="flex items-center gap-1.5 text-slate-600 font-medium text-xs sm:text-[13px]">
+              <svg className="w-4 h-4 text-slate-500 stroke-[1.75]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z" />
+              </svg>
+              <span>Practical Labs</span>
+            </div>
+            <div className="text-[26px] sm:text-[28px] font-bold text-slate-900 leading-tight tracking-tight my-2">
+              {practicalSubjects}
+            </div>
+            <div className="text-xs font-normal text-slate-500">
+              Lab & hands-on courses
+            </div>
+          </div>
+
+          <div className="p-3.5 sm:p-4 hover:bg-slate-50/50 transition-colors">
+            <div className="flex items-center gap-1.5 text-slate-600 font-medium text-xs sm:text-[13px]">
+              <svg className="w-4 h-4 text-slate-500 stroke-[1.75]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+              </svg>
+              <span>Theory Subjects</span>
+            </div>
+            <div className="text-[26px] sm:text-[28px] font-bold text-slate-900 leading-tight tracking-tight my-2">
+              {theorySubjects}
+            </div>
+            <div className="text-xs font-semibold text-blue-600">
+              Classroom lectures
+            </div>
+          </div>
+        </div>
       </div>
 
       {/* ── Filters ── */}

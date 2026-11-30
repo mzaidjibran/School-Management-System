@@ -207,16 +207,16 @@ export default function StudentBioData() {
           <style>
             @page { size: A4 portrait; margin: 15mm; }
             body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; color: #0f172a; margin: 0; padding: 0; }
-            .sheet { border: 2px solid #326080; border-radius: 8px; padding: 24px; }
+            .sheet { border: 2px solid #0f172a; border-radius: 8px; padding: 24px; }
             .header { display: flex; align-items: center; justify-content: space-between; border-bottom: 2px solid #e2e8f0; padding-bottom: 16px; margin-bottom: 20px; }
             .school-brand { display: flex; align-items: center; gap: 14px; }
             .logo { width: 56px; height: 56px; object-fit: contain; }
-            .school-title { font-size: 20px; font-weight: 800; color: #326080; margin: 0; }
+            .school-title { font-size: 20px; font-weight: 800; color: #0f172a; margin: 0; }
             .doc-subtitle { font-size: 11px; color: #64748b; margin: 2px 0 0; text-transform: uppercase; letter-spacing: 0.5px; }
             .student-hero { display: flex; justify-content: space-between; align-items: center; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 6px; padding: 14px 18px; margin-bottom: 20px; }
             .hero-details { font-size: 12px; line-height: 1.7; }
             .hero-photo { width: 80px; height: 95px; object-fit: cover; border: 1px solid #cbd5e1; border-radius: 4px; }
-            .sec-title { font-size: 12px; font-weight: 700; color: #326080; text-transform: uppercase; letter-spacing: 0.5px; border-bottom: 1.5px solid #cbd5e1; padding-bottom: 4px; margin: 18px 0 10px; }
+            .sec-title { font-size: 12px; font-weight: 700; color: #0f172a; text-transform: uppercase; letter-spacing: 0.5px; border-bottom: 1.5px solid #cbd5e1; padding-bottom: 4px; margin: 18px 0 10px; }
             .grid-table { width: 100%; border-collapse: collapse; font-size: 11.5px; margin-bottom: 12px; }
             .grid-table td { padding: 6px 10px; border: 1px solid #e2e8f0; }
             .label-cell { font-weight: 600; background: #f1f5f9; width: 25%; color: #475569; }
@@ -388,7 +388,7 @@ export default function StudentBioData() {
           <button
             type="button"
             onClick={handlePrintRecord}
-            className="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl text-xs font-bold bg-[#326080] hover:bg-[#254961] text-white shadow-xs transition cursor-pointer"
+            className="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl text-xs font-bold bg-slate-900 hover:bg-slate-800 text-white shadow-xs transition cursor-pointer"
           >
             <Printer size={15} /> Print Bio-Data Record
           </button>
@@ -397,34 +397,33 @@ export default function StudentBioData() {
 
       {/* ── Lock Status Notice Banner ── */}
       {isLocked ? (
-        <div className="p-4 sm:p-5 rounded-2xl bg-gradient-to-r from-emerald-50 via-teal-50 to-emerald-50 border border-emerald-200 text-emerald-900 flex items-start gap-3 shadow-xs">
-          <div className="w-9 h-9 rounded-xl bg-emerald-500 text-white flex items-center justify-center shrink-0 mt-0.5 shadow-xs">
+        <div className="p-4 sm:p-5 rounded-2xl bg-white border border-emerald-200 text-slate-800 flex items-start gap-3 shadow-2xs">
+          <div className="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-200 flex items-center justify-center shrink-0 mt-0.5">
             <Lock size={18} />
           </div>
           <div className="text-xs space-y-1">
-            <div className="font-extrabold text-sm text-emerald-950 flex items-center gap-1.5">
-              <span>Bio-Data Form Successfully Submitted &amp; Locked</span>
+            <div className="font-extrabold text-sm text-slate-900 flex items-center gap-1.5">
+              <span>Student Profile Form Submitted &amp; Verified</span>
             </div>
-            <p className="text-emerald-800">
-              Your official institutional bio-data was securely submitted on{" "}
+            <p className="text-slate-600">
+              Your official profile details were submitted on{" "}
               <strong>{submittedDate ? new Date(submittedDate).toLocaleDateString() : "Record"}</strong>{" "}
-              and recorded into the database. As per institutional security policy, students may only submit this form once.
-              If you require any official corrections (e.g., address change or legal name update), please contact your school administration office.
+              and recorded into school database. If you require any official corrections (e.g., address change or legal name update), please contact your school administration office.
             </p>
           </div>
         </div>
       ) : (
-        <div className="p-4 sm:p-5 rounded-2xl bg-gradient-to-r from-amber-50 via-orange-50 to-amber-50 border border-amber-200 text-amber-900 flex items-start gap-3 shadow-xs">
-          <div className="w-9 h-9 rounded-xl bg-amber-500 text-white flex items-center justify-center shrink-0 mt-0.5 shadow-xs">
+        <div className="p-4 sm:p-5 rounded-2xl bg-white border border-amber-200 text-slate-800 flex items-start gap-3 shadow-2xs">
+          <div className="w-9 h-9 rounded-xl bg-amber-50 text-amber-700 border border-amber-200 flex items-center justify-center shrink-0 mt-0.5">
             <AlertCircle size={18} />
           </div>
           <div className="text-xs space-y-1">
-            <div className="font-extrabold text-sm text-amber-950 flex items-center gap-1.5">
-              <span>One-Time Submission Required</span>
+            <div className="font-extrabold text-sm text-slate-900 flex items-center gap-1.5">
+              <span>Complete Your Profile Details</span>
             </div>
-            <p className="text-amber-800">
-              Please enter your full bio-data carefully. Ensure accurate spelling, B-Form / CNIC, and phone numbers.
-              <strong className="text-amber-950"> You can only submit this form ONCE.</strong> Once submitted, the record will lock and can only be altered by school administration.
+            <p className="text-slate-600">
+              Please enter your full information carefully. Ensure accurate spelling, B-Form / CNIC, and phone numbers.
+              <strong className="text-slate-900"> You can only submit this form once.</strong>
             </p>
           </div>
         </div>
@@ -436,7 +435,7 @@ export default function StudentBioData() {
         <div className="bg-white rounded-2xl border border-slate-200/90 p-5 sm:p-6 shadow-xs space-y-5">
           <div className="flex items-center justify-between pb-3 border-b border-slate-100">
             <div className="flex items-center gap-2">
-              <div className="w-7 h-7 rounded-lg bg-[#326080]/10 text-[#326080] flex items-center justify-center">
+              <div className="w-7 h-7 rounded-lg bg-slate-100 text-slate-900 flex items-center justify-center">
                 <User size={15} />
               </div>
               <h3 className="font-bold text-slate-800 text-sm">1. Personal Information</h3>
@@ -448,18 +447,18 @@ export default function StudentBioData() {
             )}
           </div>
 
-          {/* Photo Upload Circle */}
-          <div className="flex flex-col sm:flex-row items-center gap-5 p-4 rounded-xl bg-slate-50 border border-slate-100">
-            <div className="relative w-24 h-24 rounded-2xl bg-white border-2 border-slate-200 overflow-hidden flex items-center justify-center shadow-inner shrink-0">
+          {/* Photo Upload Circle - Strictly Circular */}
+          <div className="flex flex-col sm:flex-row items-center gap-5 p-4 rounded-xl bg-white border border-slate-200">
+            <div className="relative w-24 h-24 rounded-full bg-white border-2 border-slate-200 overflow-hidden flex items-center justify-center shadow-xs shrink-0">
               {imagePreview ? (
-                <img src={imagePreview} alt="Student Preview" className="w-full h-full object-cover" />
+                <img src={imagePreview} alt="Student Preview" className="w-full h-full object-cover rounded-full" />
               ) : (
                 <User size={40} className="text-slate-300" />
               )}
               {!isLocked && (
                 <label
                   htmlFor="bio-photo-input"
-                  className="absolute bottom-1 right-1 w-7 h-7 rounded-lg bg-[#326080] hover:bg-[#254961] text-white flex items-center justify-center shadow-xs cursor-pointer transition"
+                  className="absolute bottom-0 right-0 w-7 h-7 rounded-full bg-slate-900 hover:bg-slate-800 text-white flex items-center justify-center shadow-xs cursor-pointer transition border border-white"
                   title="Upload Passport Size Photo"
                 >
                   <Camera size={14} />
@@ -509,7 +508,7 @@ export default function StudentBioData() {
                 value={form.firstName}
                 onChange={handleInputChange}
                 placeholder="e.g. Zain"
-                className="w-full px-3 py-2 border border-slate-200 rounded-lg focus:outline-none focus:ring-1 focus:ring-[#326080] disabled:bg-slate-50 disabled:text-slate-600"
+                className="w-full px-3 py-2 border border-slate-200 rounded-lg focus:outline-none focus:ring-1 focus:ring-slate-900 disabled:bg-slate-50 disabled:text-slate-600"
               />
             </div>
 
@@ -522,7 +521,7 @@ export default function StudentBioData() {
                 value={form.lastName}
                 onChange={handleInputChange}
                 placeholder="e.g. Sajjad"
-                className="w-full px-3 py-2 border border-slate-200 rounded-lg focus:outline-none focus:ring-1 focus:ring-[#326080] disabled:bg-slate-50 disabled:text-slate-600"
+                className="w-full px-3 py-2 border border-slate-200 rounded-lg focus:outline-none focus:ring-1 focus:ring-slate-900 disabled:bg-slate-50 disabled:text-slate-600"
               />
             </div>
 
@@ -537,7 +536,7 @@ export default function StudentBioData() {
                 disabled={isLocked}
                 value={form.dateOfBirth}
                 onChange={handleInputChange}
-                className="w-full px-3 py-2 border border-slate-200 rounded-lg focus:outline-none focus:ring-1 focus:ring-[#326080] disabled:bg-slate-50 disabled:text-slate-600"
+                className="w-full px-3 py-2 border border-slate-200 rounded-lg focus:outline-none focus:ring-1 focus:ring-slate-900 disabled:bg-slate-50 disabled:text-slate-600"
               />
             </div>
 
@@ -550,7 +549,7 @@ export default function StudentBioData() {
                 disabled={isLocked}
                 value={form.gender}
                 onChange={handleInputChange}
-                className="w-full px-3 py-2 border border-slate-200 rounded-lg focus:outline-none focus:ring-1 focus:ring-[#326080] disabled:bg-slate-50 disabled:text-slate-600 bg-white"
+                className="w-full px-3 py-2 border border-slate-200 rounded-lg focus:outline-none focus:ring-1 focus:ring-slate-900 disabled:bg-slate-50 disabled:text-slate-600 bg-white"
               >
                 <option value="male">Male</option>
                 <option value="female">Female</option>
@@ -565,7 +564,7 @@ export default function StudentBioData() {
                 disabled={isLocked}
                 value={form.bloodGroup}
                 onChange={handleInputChange}
-                className="w-full px-3 py-2 border border-slate-200 rounded-lg focus:outline-none focus:ring-1 focus:ring-[#326080] disabled:bg-slate-50 disabled:text-slate-600 bg-white"
+                className="w-full px-3 py-2 border border-slate-200 rounded-lg focus:outline-none focus:ring-1 focus:ring-slate-900 disabled:bg-slate-50 disabled:text-slate-600 bg-white"
               >
                 <option value="">Select Blood Group</option>
                 <option value="A+">A+</option>
@@ -590,7 +589,7 @@ export default function StudentBioData() {
                 value={form.cnic}
                 onChange={handleInputChange}
                 placeholder="e.g. 35201-1234567-1"
-                className="w-full px-3 py-2 border border-slate-200 rounded-lg focus:outline-none focus:ring-1 focus:ring-[#326080] disabled:bg-slate-50 disabled:text-slate-600"
+                className="w-full px-3 py-2 border border-slate-200 rounded-lg focus:outline-none focus:ring-1 focus:ring-slate-900 disabled:bg-slate-50 disabled:text-slate-600"
               />
             </div>
 
@@ -603,7 +602,7 @@ export default function StudentBioData() {
                 value={form.religion}
                 onChange={handleInputChange}
                 placeholder="e.g. Islam"
-                className="w-full px-3 py-2 border border-slate-200 rounded-lg focus:outline-none focus:ring-1 focus:ring-[#326080] disabled:bg-slate-50 disabled:text-slate-600"
+                className="w-full px-3 py-2 border border-slate-200 rounded-lg focus:outline-none focus:ring-1 focus:ring-slate-900 disabled:bg-slate-50 disabled:text-slate-600"
               />
             </div>
 
@@ -616,7 +615,7 @@ export default function StudentBioData() {
                 value={form.nationality}
                 onChange={handleInputChange}
                 placeholder="e.g. Pakistani"
-                className="w-full px-3 py-2 border border-slate-200 rounded-lg focus:outline-none focus:ring-1 focus:ring-[#326080] disabled:bg-slate-50 disabled:text-slate-600"
+                className="w-full px-3 py-2 border border-slate-200 rounded-lg focus:outline-none focus:ring-1 focus:ring-slate-900 disabled:bg-slate-50 disabled:text-slate-600"
               />
             </div>
           </div>
@@ -648,7 +647,7 @@ export default function StudentBioData() {
                 value={form.phone}
                 onChange={handleInputChange}
                 placeholder="0300-1234567"
-                className="w-full px-3 py-2 border border-slate-200 rounded-lg focus:outline-none focus:ring-1 focus:ring-[#326080] disabled:bg-slate-50 disabled:text-slate-600"
+                className="w-full px-3 py-2 border border-slate-200 rounded-lg focus:outline-none focus:ring-1 focus:ring-slate-900 disabled:bg-slate-50 disabled:text-slate-600"
               />
             </div>
 
@@ -661,7 +660,7 @@ export default function StudentBioData() {
                 value={form.email}
                 onChange={handleInputChange}
                 placeholder="student@example.com"
-                className="w-full px-3 py-2 border border-slate-200 rounded-lg focus:outline-none focus:ring-1 focus:ring-[#326080] disabled:bg-slate-50 disabled:text-slate-600"
+                className="w-full px-3 py-2 border border-slate-200 rounded-lg focus:outline-none focus:ring-1 focus:ring-slate-900 disabled:bg-slate-50 disabled:text-slate-600"
               />
             </div>
 
@@ -674,7 +673,7 @@ export default function StudentBioData() {
                 value={form.address}
                 onChange={handleInputChange}
                 placeholder="House / Street, Sector / Area"
-                className="w-full px-3 py-2 border border-slate-200 rounded-lg focus:outline-none focus:ring-1 focus:ring-[#326080] disabled:bg-slate-50 disabled:text-slate-600"
+                className="w-full px-3 py-2 border border-slate-200 rounded-lg focus:outline-none focus:ring-1 focus:ring-slate-900 disabled:bg-slate-50 disabled:text-slate-600"
               />
             </div>
 
@@ -687,7 +686,7 @@ export default function StudentBioData() {
                 value={form.city}
                 onChange={handleInputChange}
                 placeholder="e.g. Lahore"
-                className="w-full px-3 py-2 border border-slate-200 rounded-lg focus:outline-none focus:ring-1 focus:ring-[#326080] disabled:bg-slate-50 disabled:text-slate-600"
+                className="w-full px-3 py-2 border border-slate-200 rounded-lg focus:outline-none focus:ring-1 focus:ring-slate-900 disabled:bg-slate-50 disabled:text-slate-600"
               />
             </div>
           </div>
@@ -722,7 +721,7 @@ export default function StudentBioData() {
                 value={form.guardianName}
                 onChange={handleInputChange}
                 placeholder="Father or Guardian Name"
-                className="w-full px-3 py-2 border border-slate-200 rounded-lg focus:outline-none focus:ring-1 focus:ring-[#326080] disabled:bg-slate-50 disabled:text-slate-600"
+                className="w-full px-3 py-2 border border-slate-200 rounded-lg focus:outline-none focus:ring-1 focus:ring-slate-900 disabled:bg-slate-50 disabled:text-slate-600"
               />
             </div>
 
@@ -733,7 +732,7 @@ export default function StudentBioData() {
                 disabled={isLocked}
                 value={form.guardianRelationship}
                 onChange={handleInputChange}
-                className="w-full px-3 py-2 border border-slate-200 rounded-lg focus:outline-none focus:ring-1 focus:ring-[#326080] disabled:bg-slate-50 disabled:text-slate-600 bg-white"
+                className="w-full px-3 py-2 border border-slate-200 rounded-lg focus:outline-none focus:ring-1 focus:ring-slate-900 disabled:bg-slate-50 disabled:text-slate-600 bg-white"
               >
                 <option value="father">Father</option>
                 <option value="mother">Mother</option>
@@ -750,7 +749,7 @@ export default function StudentBioData() {
                 value={form.motherName}
                 onChange={handleInputChange}
                 placeholder="Mother's Name"
-                className="w-full px-3 py-2 border border-slate-200 rounded-lg focus:outline-none focus:ring-1 focus:ring-[#326080] disabled:bg-slate-50 disabled:text-slate-600"
+                className="w-full px-3 py-2 border border-slate-200 rounded-lg focus:outline-none focus:ring-1 focus:ring-slate-900 disabled:bg-slate-50 disabled:text-slate-600"
               />
             </div>
 
@@ -766,7 +765,7 @@ export default function StudentBioData() {
                 value={form.guardianPhone}
                 onChange={handleInputChange}
                 placeholder="0300-9876543"
-                className="w-full px-3 py-2 border border-slate-200 rounded-lg focus:outline-none focus:ring-1 focus:ring-[#326080] disabled:bg-slate-50 disabled:text-slate-600"
+                className="w-full px-3 py-2 border border-slate-200 rounded-lg focus:outline-none focus:ring-1 focus:ring-slate-900 disabled:bg-slate-50 disabled:text-slate-600"
               />
             </div>
 
@@ -779,7 +778,7 @@ export default function StudentBioData() {
                 value={form.guardianCnic}
                 onChange={handleInputChange}
                 placeholder="e.g. 35201-7654321-1"
-                className="w-full px-3 py-2 border border-slate-200 rounded-lg focus:outline-none focus:ring-1 focus:ring-[#326080] disabled:bg-slate-50 disabled:text-slate-600"
+                className="w-full px-3 py-2 border border-slate-200 rounded-lg focus:outline-none focus:ring-1 focus:ring-slate-900 disabled:bg-slate-50 disabled:text-slate-600"
               />
             </div>
 
@@ -792,7 +791,7 @@ export default function StudentBioData() {
                 value={form.guardianEmail}
                 onChange={handleInputChange}
                 placeholder="guardian@example.com"
-                className="w-full px-3 py-2 border border-slate-200 rounded-lg focus:outline-none focus:ring-1 focus:ring-[#326080] disabled:bg-slate-50 disabled:text-slate-600"
+                className="w-full px-3 py-2 border border-slate-200 rounded-lg focus:outline-none focus:ring-1 focus:ring-slate-900 disabled:bg-slate-50 disabled:text-slate-600"
               />
             </div>
           </div>
@@ -824,7 +823,7 @@ export default function StudentBioData() {
                 value={form.previousSchool}
                 onChange={handleInputChange}
                 placeholder="Name of previous institution"
-                className="w-full px-3 py-2 border border-slate-200 rounded-lg focus:outline-none focus:ring-1 focus:ring-[#326080] disabled:bg-slate-50 disabled:text-slate-600"
+                className="w-full px-3 py-2 border border-slate-200 rounded-lg focus:outline-none focus:ring-1 focus:ring-slate-900 disabled:bg-slate-50 disabled:text-slate-600"
               />
             </div>
 
@@ -837,7 +836,7 @@ export default function StudentBioData() {
                 value={form.emergencyName}
                 onChange={handleInputChange}
                 placeholder="Name of emergency contact"
-                className="w-full px-3 py-2 border border-slate-200 rounded-lg focus:outline-none focus:ring-1 focus:ring-[#326080] disabled:bg-slate-50 disabled:text-slate-600"
+                className="w-full px-3 py-2 border border-slate-200 rounded-lg focus:outline-none focus:ring-1 focus:ring-slate-900 disabled:bg-slate-50 disabled:text-slate-600"
               />
             </div>
 
@@ -850,7 +849,7 @@ export default function StudentBioData() {
                 value={form.emergencyPhone}
                 onChange={handleInputChange}
                 placeholder="Emergency contact number"
-                className="w-full px-3 py-2 border border-slate-200 rounded-lg focus:outline-none focus:ring-1 focus:ring-[#326080] disabled:bg-slate-50 disabled:text-slate-600"
+                className="w-full px-3 py-2 border border-slate-200 rounded-lg focus:outline-none focus:ring-1 focus:ring-slate-900 disabled:bg-slate-50 disabled:text-slate-600"
               />
             </div>
 
@@ -863,7 +862,7 @@ export default function StudentBioData() {
                 value={form.medicalInfo}
                 onChange={handleInputChange}
                 placeholder="Any chronic illness, allergies, or medicines"
-                className="w-full px-3 py-2 border border-slate-200 rounded-lg focus:outline-none focus:ring-1 focus:ring-[#326080] disabled:bg-slate-50 disabled:text-slate-600"
+                className="w-full px-3 py-2 border border-slate-200 rounded-lg focus:outline-none focus:ring-1 focus:ring-slate-900 disabled:bg-slate-50 disabled:text-slate-600"
               />
             </div>
           </div>
@@ -879,7 +878,7 @@ export default function StudentBioData() {
             <button
               type="submit"
               disabled={submitting}
-              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl text-xs font-bold bg-[#326080] hover:bg-[#254961] disabled:opacity-60 text-white shadow-xs transition cursor-pointer"
+              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl text-xs font-bold bg-slate-900 hover:bg-slate-800 disabled:opacity-60 text-white shadow-xs transition cursor-pointer"
             >
               <FileCheck size={16} /> Submit &amp; Lock Bio-Data
             </button>
@@ -924,7 +923,7 @@ export default function StudentBioData() {
                 type="button"
                 disabled={submitting}
                 onClick={handleFinalSubmit}
-                className="flex-1 py-2.5 rounded-xl bg-[#326080] hover:bg-[#254961] disabled:opacity-60 text-white font-bold text-xs shadow-xs transition flex items-center justify-center gap-1.5 cursor-pointer"
+                className="flex-1 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 disabled:opacity-60 text-white font-bold text-xs shadow-xs transition flex items-center justify-center gap-1.5 cursor-pointer"
               >
                 {submitting ? (
                   <>

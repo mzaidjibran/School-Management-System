@@ -40,7 +40,7 @@ export const createFee = async (request, response) => {
       return response.status(409).json({
         success: false,
         error: true,
-        message: "Is mahine ki yeh fee already create ho chuki hai",
+        message: "Fee record for this month already exists.",
       });
     }
     response.status(500).json({
@@ -68,7 +68,13 @@ export const getStudentFees = async (request, response) => {
       filter.schoolSection = request.headers["x-section"];
     }
 
-    const fees = await Fee.find(filter).sort({ year: -1, month: -1 });
+    const fees = await Fee.find(filter)
+      .populate({
+        path: "student",
+        select: "firstName lastName rollNumber currentClass section guardian phone emergencyPhone",
+        populate: { path: "currentClass", select: "name" },
+      })
+      .sort({ year: -1, month: -1 });
 
     const totalAmount = fees.reduce((sum, f) => sum + f.amount, 0);
     const totalPaid = fees.reduce((sum, f) => sum + f.paidAmount, 0);
@@ -106,7 +112,11 @@ export const getPendingFees = async (request, response) => {
     }
 
     const fees = await Fee.find(filter)
-      .populate("student", "firstName lastName rollNumber")
+      .populate({
+        path: "student",
+        select: "firstName lastName rollNumber currentClass section guardian phone emergencyPhone",
+        populate: { path: "currentClass", select: "name" }
+      })
       .sort({ dueDate: 1 });
 
     response.status(200).json({
@@ -145,7 +155,7 @@ export const getAllFees = async (request, response) => {
     const fees = await Fee.find(filter)
       .populate({
         path: "student",
-        select: "firstName lastName rollNumber currentClass section",
+        select: "firstName lastName rollNumber currentClass section guardian phone emergencyPhone",
         populate: {
           path: "currentClass",
           select: "name",
@@ -197,11 +207,12 @@ export const payFee = async (request, response) => {
       return response.status(400).json({
         success: false,
         error: true,
-        message: "Yeh fee already pay ho chuki hai",
+        message: "This fee is already paid.",
       });
     }
 
-    fee.paidAmount += Number(payingAmount);
+    const amountToPay = Number(request.body.payingAmount ?? request.body.paidAmount ?? 0);
+    fee.paidAmount += amountToPay;
     fee.paymentMethod = paymentMethod;
     fee.paidDate = request.body.paidDate ? new Date(request.body.paidDate) : new Date();
 
@@ -214,6 +225,11 @@ export const payFee = async (request, response) => {
     }
 
     await fee.save();
+    await fee.populate({
+      path: "student",
+      select: "firstName lastName rollNumber currentClass section guardian phone emergencyPhone",
+      populate: { path: "currentClass", select: "name" },
+    });
     await createNotificationHelper(
       "Fee Payment Received",
       `Payment of Rs. ${payingAmount} received for Student Fee (Status: ${fee.status.toUpperCase()}).`,

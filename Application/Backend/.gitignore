@@ -13,5 +13,6 @@ yarn-error.log*
 *.swo
 dist/
 build/
+backup/
 public/image/*
 !public/image/.gitkeep

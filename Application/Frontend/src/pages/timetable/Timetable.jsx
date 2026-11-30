@@ -33,6 +33,8 @@ const DAYS = [
   "Saturday",
 ];
 
+const API_BASE = import.meta.env.VITE_API_BASE || "http://localhost:5000";
+
 const printClassTimetable = (tt, schoolName, schoolLogo) => {
   if (!tt) return;
   const grid = backendToGrid(tt.timetableData || []);
@@ -43,7 +45,7 @@ const printClassTimetable = (tt, schoolName, schoolLogo) => {
   const logoUrl = schoolLogo
     ? schoolLogo.startsWith("http")
       ? schoolLogo
-      : `https://api.nullstacksloution.online${schoolLogo.startsWith("/") ? "" : "/"}${schoolLogo}`
+      : `${API_BASE}${schoolLogo.startsWith("/") ? "" : "/"}${schoolLogo}`
     : null;
 
   const html = `
@@ -384,7 +386,7 @@ export default function TimetableList() {
       setTimetables(results);
       setFiltered(results);
     } catch (err) {
-      toast.error("Data load karne mein error: " + err.message);
+      toast.error("Failed to load timetable data: " + err.message);
     } finally {
       setLoading(false);
     }
@@ -412,20 +414,19 @@ export default function TimetableList() {
       return;
     }
     try {
-      await Promise.all(
-        tt.timetableData.map((entry) =>
-          createOrUpdateTimetable({
-            class: tt._id,
-            day: entry.day,
-            session: entry.session,
-            periods: entry.periods,
-          }),
-        ),
-      );
+      for (const entry of tt.timetableData) {
+        await createOrUpdateTimetable({
+          class: tt._id,
+          day: entry.day,
+          session: entry.session,
+          periods: entry.periods,
+        });
+      }
       toast.success("Timetable duplicated!");
       fetchAll();
     } catch (err) {
-      toast.error("Duplicate error: " + err.message);
+      const msg = err.response?.data?.message || err.message || "Duplicate error";
+      toast.error(msg, { duration: 7000 });
     }
   };
 
@@ -511,23 +512,54 @@ export default function TimetableList() {
         </button>
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        {statCards.map((c) => (
-          <div
-            key={c.label}
-            className="bg-white rounded-md shadow-sm border border-slate-100 p-4 flex justify-between items-center"
-          >
-            <div>
-              <p className="text-xs text-slate-500">{c.label}</p>
-              <p className={`text-xl font-bold mt-0.5 ${c.text}`}>{c.value}</p>
+      {/* ── Stats Strip ── */}
+      <div className="bg-white rounded-xl border border-slate-200/90 shadow-2xs overflow-hidden mb-3.5">
+        <div className="grid grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-slate-100">
+          <div className="p-3.5 sm:p-4 hover:bg-slate-50/50 transition-colors">
+            <div className="flex items-center gap-1.5 text-slate-600 font-medium text-xs sm:text-[13px]">
+              <svg className="w-4 h-4 text-slate-500 stroke-[1.75]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M3 10h18M3 14h18m-9-4v8m-7 0h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" />
+              </svg>
+              <span>Active Timetables</span>
             </div>
-            <div
-              className={`w-10 h-10 ${c.bg} rounded-md flex items-center justify-center text-lg ${c.ic}`}
-            >
-              {c.icon}
+            <div className="text-[26px] sm:text-[28px] font-bold text-slate-900 leading-tight tracking-tight my-2">
+              {activeTimetables}
+            </div>
+            <div className="text-xs font-semibold text-emerald-600">
+              Published schedules
             </div>
           </div>
-        ))}
+
+          <div className="p-3.5 sm:p-4 hover:bg-slate-50/50 transition-colors">
+            <div className="flex items-center gap-1.5 text-slate-600 font-medium text-xs sm:text-[13px]">
+              <svg className="w-4 h-4 text-slate-500 stroke-[1.75]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M19 21H5a2 2 0 01-2-2V5a2 2 0 012-2h11l5 5v11a2 2 0 01-2 2z" />
+              </svg>
+              <span>Total Classes</span>
+            </div>
+            <div className="text-[26px] sm:text-[28px] font-bold text-slate-900 leading-tight tracking-tight my-2">
+              {totalClasses}
+            </div>
+            <div className="text-xs font-normal text-slate-500">
+              Scheduled class sections
+            </div>
+          </div>
+
+          <div className="p-3.5 sm:p-4 hover:bg-slate-50/50 transition-colors">
+            <div className="flex items-center gap-1.5 text-slate-600 font-medium text-xs sm:text-[13px]">
+              <svg className="w-4 h-4 text-slate-500 stroke-[1.75]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+              </svg>
+              <span>Academic Year</span>
+            </div>
+            <div className="text-[26px] sm:text-[28px] font-bold text-slate-900 leading-tight tracking-tight my-2">
+              {timetables.find((t) => t.academicYear !== "—")?.academicYear || (new Date().getFullYear() + '-' + (new Date().getFullYear() + 1))}
+            </div>
+            <div className="text-xs font-semibold text-blue-600">
+              Current academic term
+            </div>
+          </div>
+        </div>
       </div>
 
       {/* ── Filters ── */}

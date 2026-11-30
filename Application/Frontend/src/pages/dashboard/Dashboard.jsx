@@ -26,6 +26,8 @@ import {
   DollarSign,
   Clock,
   Megaphone,
+  Wallet,
+  Award,
 } from "lucide-react";
 
 // ── API base ──────────────────────────────────────────────────────
@@ -38,7 +40,7 @@ const authHeaders = () => {
   const activeBranch = localStorage.getItem("activeBranch");
   const activeSection = localStorage.getItem("activeSection");
   if (activeBranch) headers["x-branch-id"] = activeBranch;
-  if (activeSection) headers["x-section"] = activeSection;
+  if (activeSection && activeSection !== "all") headers["x-section"] = activeSection;
   return headers;
 };
 
@@ -51,9 +53,19 @@ export default function Dashboard() {
 
   // ── Real data states ──────────────────────────────────────────
   const [stats, setStats] = useState(null);
+  const [studentMetrics, setStudentMetrics] = useState({ total: 0, newThisYear: 0 });
+  const [teacherMetrics, setTeacherMetrics] = useState({ total: 0, activeCount: 0 });
   const [attendance, setAttendance] = useState(null);
   const [teacherAttendance, setTeacherAttendance] = useState(null);
   const [recentFees, setRecentFees] = useState([]);
+  const [feeTotals, setFeeTotals] = useState({ totalPaid: 0, totalDue: 0, rate: 0 });
+  const [examMetrics, setExamMetrics] = useState({
+    avgPct: null,
+    passRate: null,
+    totalGraded: 0,
+    trendDelta: null,
+    totalExams: 0,
+  });
   const [exams, setExams] = useState([]);
   const [notices, setNotices] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -84,6 +96,7 @@ export default function Dashboard() {
           classRes,
           subRes,
           examRes,
+          resultRes,
           noticeRes,
           feeRes,
           attRes,
@@ -94,6 +107,7 @@ export default function Dashboard() {
           fetch(`${API}/api/classes`, { headers: authHeaders() }),
           fetch(`${API}/api/subjects`, { headers: authHeaders() }),
           fetch(`${API}/api/exams`, { headers: authHeaders() }),
+          fetch(`${API}/api/exams/results/report`, { headers: authHeaders() }),
           fetch(`${API}/api/notices`, { headers: authHeaders() }),
           fetch(`${API}/api/fee`, { headers: authHeaders() }),
           fetch(`${API}/api/attendance/today-summary`, {
@@ -116,6 +130,7 @@ export default function Dashboard() {
           classData,
           subData,
           examData,
+          resultData,
           noticeData,
           feeData,
           attData,
@@ -126,15 +141,33 @@ export default function Dashboard() {
           toJson(classRes),
           toJson(subRes),
           toJson(examRes),
+          toJson(resultRes),
           toJson(noticeRes),
           toJson(feeRes),
-          toJson(attRes), // ✅ attRes fix
+          toJson(attRes),
           toJson(teachAttRes),
         ]);
 
+        const studentList = studData?.data || [];
+        const teacherList = teachData?.data || [];
+        const totalStudents = studData?.total ?? studentList.length;
+        const totalTeachers = teachData?.total ?? teacherList.length;
+
+        const currentYear = new Date().getFullYear();
+        const newThisYear = studentList.filter((s) => {
+          const d = new Date(s.admissionDate || s.createdAt);
+          return !Number.isNaN(d.getTime()) && d.getFullYear() === currentYear;
+        }).length;
+        setStudentMetrics({ total: totalStudents, newThisYear });
+
+        const activeTeachers = teacherList.filter(
+          (t) => !t.status || String(t.status).toLowerCase() === "active",
+        ).length;
+        setTeacherMetrics({ total: totalTeachers, activeCount: activeTeachers });
+
         setStats({
-          students: studData?.total ?? studData?.data?.length ?? 0,
-          teachers: teachData?.total ?? teachData?.data?.length ?? 0,
+          students: totalStudents,
+          teachers: totalTeachers,
           classes: classData?.total ?? classData?.data?.length ?? 0,
           subjects: subData?.total ?? subData?.data?.length ?? 0,
         });
@@ -148,11 +181,82 @@ export default function Dashboard() {
             .slice(0, 2),
         );
 
+        // Compute real exam average, pass rate, and latest-vs-previous exam trend
+        const rawResults = resultData?.data || [];
+        const validResults = rawResults.filter(
+          (r) =>
+            r?.exam &&
+            Number(r.exam.totalMarks) > 0 &&
+            r.obtainedMarks !== null &&
+            r.obtainedMarks !== undefined &&
+            !Number.isNaN(Number(r.obtainedMarks)),
+        );
+        if (validResults.length > 0) {
+          const avgPct = Number(
+            (
+              validResults.reduce(
+                (acc, r) => acc + (Number(r.obtainedMarks) / Number(r.exam.totalMarks)) * 100,
+                0,
+              ) / validResults.length
+            ).toFixed(1),
+          );
+          const passedCount = validResults.filter((r) => {
+            if (r.status) return String(r.status).toLowerCase() === "pass";
+            const passing = Number(r.exam.passingMarks) || Number(r.exam.totalMarks) * 0.4;
+            return Number(r.obtainedMarks) >= passing;
+          }).length;
+          const passRate = Math.round((passedCount / validResults.length) * 100);
+
+          // Group by exam to compute trend delta between the two most recent exams
+          const byExam = {};
+          validResults.forEach((r) => {
+            const eid = r.exam._id || r.exam.name;
+            if (!byExam[eid]) {
+              byExam[eid] = {
+                date: new Date(r.exam.examDate || r.createdAt || 0).getTime(),
+                sum: 0,
+                count: 0,
+              };
+            }
+            byExam[eid].sum += (Number(r.obtainedMarks) / Number(r.exam.totalMarks)) * 100;
+            byExam[eid].count += 1;
+          });
+          const examSeries = Object.values(byExam).sort((a, b) => a.date - b.date);
+          let trendDelta = null;
+          if (examSeries.length >= 2) {
+            const latest = examSeries[examSeries.length - 1];
+            const prev = examSeries[examSeries.length - 2];
+            trendDelta = Math.round(latest.sum / latest.count - prev.sum / prev.count);
+          }
+
+          setExamMetrics({
+            avgPct,
+            passRate,
+            totalGraded: validResults.length,
+            trendDelta,
+            totalExams: allExams.length,
+          });
+        } else {
+          setExamMetrics({
+            avgPct: null,
+            passRate: null,
+            totalGraded: 0,
+            trendDelta: null,
+            totalExams: allExams.length,
+          });
+        }
+
         const fetchedNotices = noticeData?.notices || noticeData?.data || [];
         setNotices(fetchedNotices.slice(0, 3));
-        
+
         const fetchedFees = (feeData?.data || []).filter((f) => f.student);
         setRecentFees(fetchedFees.slice(0, 4));
+
+        const rawFeeList = feeData?.data || [];
+        const totalPaid = rawFeeList.reduce((acc, f) => acc + (Number(f.paidAmount) || 0), 0);
+        const totalDue = rawFeeList.reduce((acc, f) => acc + (Number(f.amount) || Number(f.paidAmount) || 0), 0);
+        const feeRate = totalDue > 0 ? Math.min(100, Math.round((totalPaid / totalDue) * 100)) : 0;
+        setFeeTotals({ totalPaid, totalDue, rate: feeRate });
 
         // Group & sum real fees by month for charts
         if (fetchedFees.length) {
@@ -269,6 +373,10 @@ export default function Dashboard() {
   const teacherAttPct = teacherAttTotal
     ? ((teacherAttendance.present / teacherAttTotal) * 100).toFixed(1)
     : "—";
+
+  const displayFeeAmount = feeTotals.totalPaid >= 1000000
+    ? `Rs ${(feeTotals.totalPaid / 1000000).toFixed(2).replace(/\.?0+$/, "")}M`
+    : `Rs ${Math.round(feeTotals.totalPaid).toLocaleString()}`;
 
   const feeStatusColor = (s) =>
     s === "Paid"
@@ -425,10 +533,35 @@ export default function Dashboard() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-slate-50 flex items-center justify-center">
-        <div className="text-center">
-          <div className="w-10 h-10 border-4 border-indigo-500 border-t-transparent rounded-full animate-spin mx-auto mb-3" />
-          <p className="text-slate-500 text-sm">Loading dashboard...</p>
+      <div className="min-h-screen bg-slate-50/50 py-2.5 px-0 animate-pulse space-y-3.5">
+        {/* Header Skeleton */}
+        <div className="bg-white rounded-md border border-slate-100 p-4 space-y-2.5">
+          <div className="h-4 w-36 bg-slate-200 rounded-full" />
+          <div className="h-6 w-56 bg-slate-200 rounded" />
+          <div className="h-3.5 w-64 bg-slate-100 rounded" />
+        </div>
+        {/* 4-Column Stats Strip Skeleton */}
+        <div className="bg-white rounded-xl border border-slate-200/90 overflow-hidden">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-slate-100">
+            {[1, 2, 3, 4].map((i) => (
+              <div key={i} className="p-4 sm:p-5 space-y-3">
+                <div className="h-3.5 w-24 bg-slate-100 rounded" />
+                <div className="h-8 w-28 bg-slate-200 rounded" />
+                <div className="h-3 w-32 bg-slate-100 rounded" />
+              </div>
+            ))}
+          </div>
+        </div>
+        {/* Main Grid Skeleton */}
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-3">
+          <div className="lg:col-span-2 space-y-3">
+            <div className="bg-white rounded-md border border-slate-100 h-64" />
+            <div className="bg-white rounded-md border border-slate-100 h-56" />
+          </div>
+          <div className="space-y-3">
+            <div className="bg-white rounded-md border border-slate-100 h-60" />
+            <div className="bg-white rounded-md border border-slate-100 h-60" />
+          </div>
         </div>
       </div>
     );
@@ -456,31 +589,138 @@ export default function Dashboard() {
         </div>
       </div>
 
+      {/* ── Modern 4-Column Stats Strip (100% Live Data) ── */}
+      <div className="bg-white rounded-xl border border-slate-200/90 shadow-2xs overflow-hidden mb-3.5">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-slate-100">
+          {/* Card 1: Students */}
+          <div
+            onClick={() => navigate("/students")}
+            className="p-4 sm:p-5 flex flex-col justify-between hover:bg-slate-50/60 transition cursor-pointer group"
+          >
+            <div className="flex items-center gap-2 text-slate-600 font-medium text-xs sm:text-[13px]">
+              <Users className="w-4 h-4 text-slate-500 shrink-0 group-hover:text-indigo-600 transition-colors" />
+              <span>Students</span>
+            </div>
+            <div className="text-[26px] sm:text-[28px] font-bold text-slate-900 leading-tight tracking-tight my-2">
+              {(stats?.students ?? 0).toLocaleString()}
+            </div>
+            <div
+              className={`text-xs flex items-center gap-1 ${
+                studentMetrics.newThisYear > 0
+                  ? "font-semibold text-emerald-600"
+                  : "font-normal text-slate-500"
+              }`}
+            >
+              <span>
+                {studentMetrics.newThisYear > 0
+                  ? `+${studentMetrics.newThisYear} this year`
+                  : stats?.classes
+                    ? `Across ${stats.classes} classes`
+                    : "Active enrolled"}
+              </span>
+            </div>
+          </div>
+
+          {/* Card 2: Teachers */}
+          <div
+            onClick={() => navigate("/teachers")}
+            className="p-4 sm:p-5 flex flex-col justify-between hover:bg-slate-50/60 transition cursor-pointer group"
+          >
+            <div className="flex items-center gap-2 text-slate-600 font-medium text-xs sm:text-[13px]">
+              <GraduationCap className="w-4 h-4 text-slate-500 shrink-0 group-hover:text-indigo-600 transition-colors" />
+              <span>Teachers</span>
+            </div>
+            <div className="text-[26px] sm:text-[28px] font-bold text-slate-900 leading-tight tracking-tight my-2">
+              {(stats?.teachers ?? 0).toLocaleString()}
+            </div>
+            <div
+              className={`text-xs ${
+                teacherAttendance?.leave > 0
+                  ? "font-semibold text-amber-600"
+                  : teacherAttendance?.present > 0
+                    ? "font-semibold text-emerald-600"
+                    : "font-normal text-slate-500"
+              }`}
+            >
+              {teacherAttendance
+                ? teacherAttendance.leave > 0
+                  ? `${teacherAttendance.leave} on leave today`
+                  : teacherAttendance.present > 0
+                    ? `${teacherAttendance.present} present today`
+                    : "0 on leave today"
+                : `${teacherMetrics.activeCount} active faculty`}
+            </div>
+          </div>
+
+          {/* Card 3: Fees collected */}
+          <div
+            onClick={() => navigate("/fees")}
+            className="p-4 sm:p-5 flex flex-col justify-between hover:bg-slate-50/60 transition cursor-pointer group"
+            title={`${feeTotals.rate}% of Rs ${Math.round(feeTotals.totalDue).toLocaleString()} collected`}
+          >
+            <div className="flex items-center gap-2 text-slate-600 font-medium text-xs sm:text-[13px]">
+              <Wallet className="w-4 h-4 text-slate-500 shrink-0 group-hover:text-indigo-600 transition-colors" />
+              <span>Fees collected</span>
+            </div>
+            <div className="text-[26px] sm:text-[28px] font-bold text-slate-900 leading-tight tracking-tight my-2">
+              {displayFeeAmount}
+            </div>
+            <div className="space-y-1 mt-1">
+              <div className="w-full bg-slate-100 h-1.5 rounded-full overflow-hidden">
+                <div
+                  className="h-full bg-[#1a446c] rounded-full transition-all duration-500"
+                  style={{ width: `${feeTotals.rate}%` }}
+                />
+              </div>
+              <div className="text-[11px] font-medium text-slate-500">
+                {feeTotals.totalDue > 0
+                  ? `${feeTotals.rate}% of Rs ${Math.round(feeTotals.totalDue).toLocaleString()}`
+                  : "No fee invoices yet"}
+              </div>
+            </div>
+          </div>
+
+          {/* Card 4: Avg result */}
+          <div
+            onClick={() => navigate("/exams/results")}
+            className="p-4 sm:p-5 flex flex-col justify-between hover:bg-slate-50/60 transition cursor-pointer group"
+          >
+            <div className="flex items-center gap-2 text-slate-600 font-medium text-xs sm:text-[13px]">
+              <Award className="w-4 h-4 text-slate-500 shrink-0 group-hover:text-indigo-600 transition-colors" />
+              <span>Avg result</span>
+            </div>
+            <div className="text-[26px] sm:text-[28px] font-bold text-slate-900 leading-tight tracking-tight my-2">
+              {examMetrics.avgPct !== null ? `${examMetrics.avgPct}%` : "—"}
+            </div>
+            <div
+              className={`text-xs ${
+                examMetrics.trendDelta !== null
+                  ? examMetrics.trendDelta >= 0
+                    ? "font-semibold text-emerald-600"
+                    : "font-semibold text-rose-600"
+                  : examMetrics.passRate !== null
+                    ? examMetrics.passRate >= 60
+                      ? "font-semibold text-emerald-600"
+                      : "font-semibold text-amber-600"
+                    : "font-normal text-slate-500"
+              }`}
+            >
+              {examMetrics.trendDelta !== null
+                ? `${examMetrics.trendDelta >= 0 ? `+${examMetrics.trendDelta}%` : `${examMetrics.trendDelta}%`} vs last exam`
+                : examMetrics.passRate !== null
+                  ? `${examMetrics.passRate}% pass rate · ${examMetrics.totalGraded} graded`
+                  : examMetrics.totalExams > 0
+                    ? `${examMetrics.totalExams} exams scheduled`
+                    : "No marks entered yet"}
+            </div>
+          </div>
+        </div>
+      </div>
+
       {/* Main Grid */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-3">
         {/* Left Side: Main Content (2/3 width) */}
         <div className="lg:col-span-2 space-y-3">
-          {/* Overview Stats */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
-            {visibleOverviewStats.map((stat, idx) => (
-              <div
-                key={idx}
-                className="bg-white rounded-md border border-slate-100/80 shadow-sm p-2.5 flex items-center gap-2.5 hover:shadow-md transition duration-200"
-              >
-                <div className="w-9 h-9 bg-indigo-50 rounded-md flex items-center justify-center shadow-sm shrink-0">
-                  {stat.icon}
-                </div>
-                <div className="min-w-0">
-                  <p className="text-[10px] text-slate-500 font-bold truncate">
-                    {stat.label}
-                  </p>
-                  <p className="text-base font-bold text-slate-800 leading-tight mt-0.5">
-                    {stat.value}
-                  </p>
-                </div>
-              </div>
-            ))}
-          </div>
 
           {/* Analytics Graphs Grid */}
           {((isAdmin || assignedPages.includes("fees")) || (isAdmin || assignedPages.includes("students"))) && (

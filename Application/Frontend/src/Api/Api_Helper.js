@@ -1,5 +1,6 @@
 // ─── Token Helper ─────────────────────────────────────────────────
-const getToken = () => localStorage.getItem("accessToken") || localStorage.getItem("token");
+const getToken = () =>
+  localStorage.getItem("accessToken") || localStorage.getItem("token");
 
 // ─── JSON Headers (normal requests) ──────────────────────────────
 export const getHeaders = () => {
@@ -10,7 +11,8 @@ export const getHeaders = () => {
   const activeBranch = localStorage.getItem("activeBranch");
   const activeSection = localStorage.getItem("activeSection");
   if (activeBranch) headers["x-branch-id"] = activeBranch;
-  if (activeSection) headers["x-section"] = activeSection;
+  if (activeSection && activeSection !== "all")
+    headers["x-section"] = activeSection;
   return headers;
 };
 
@@ -23,7 +25,8 @@ export const getFormHeaders = () => {
   const activeBranch = localStorage.getItem("activeBranch");
   const activeSection = localStorage.getItem("activeSection");
   if (activeBranch) headers["x-branch-id"] = activeBranch;
-  if (activeSection) headers["x-section"] = activeSection;
+  if (activeSection && activeSection !== "all")
+    headers["x-section"] = activeSection;
   return headers;
 };
 
@@ -35,7 +38,9 @@ export const safeFetch = async (url, options = {}) => {
     return response;
   } catch (err) {
     if (err.name === "TypeError" && err.message === "Failed to fetch") {
-      throw new Error("Could not connect to server. Please check if backend is running and internet is connected.");
+      throw new Error(
+        "Could not connect to server. Please check if backend is running and internet is connected!",
+      );
     }
     throw err;
   }

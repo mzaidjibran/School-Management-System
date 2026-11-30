@@ -1,4 +1,22 @@
+import mongoose from "mongoose";
 import { Student } from "../models/Student_Model.js";
+import Teacher from "../models/Teacher_Model.js";
+import { Class } from "../models/Class_Model.js";
+import Subject from "../models/Subject_Model.js";
+import { Fee } from "../models/Fee_Model.js";
+import { Exam, Result } from "../models/Exam_Model.js";
+import { Attendance } from "../models/Attendence_Model.js";
+import { StaffAttendance } from "../models/Staff_Attendence_Model.js";
+import { Payroll } from "../models/Payroll_Model.js";
+import Notice from "../models/Notice_Model.js";
+import TimeTable from "../models/TimeTable_model.js";
+import Homework from "../models/Homework_Model.js";
+import TeacherDiary from "../models/Teacher_Diary_Model.js";
+import Leave from "../models/Leave_Model.js";
+import Certificate from "../models/Certificate_Model.js";
+import { Expense } from "../models/Expense_Model.js";
+import { Notification } from "../models/Notification_Model.js";
+import { Branch } from "../models/Branch_Model.js";
 import User_Model from "../models/User_Model.js";
 import RefreshToken from "../models/refreshToken.js";
 import otpModel from "../models/otpModel.js";
@@ -82,32 +100,39 @@ export const SignUp = async (request, response) => {
   }
 };
 
+const normalizeAssetUrl = (val) => {
+  if (!val) return "";
+  if (val.startsWith("http://") || val.startsWith("https://")) return val;
+  if (val.startsWith("/image/")) return val;
+  return `/image/${val.split(/[\\/]/).pop()}`;
+};
+
+const attachSchoolBranding = (target, source) => {
+  if (!source) return;
+  target.schoolName = source.schoolName || "";
+  target.schoolLogo = normalizeAssetUrl(source.schoolLogo);
+  target.schoolAddress = source.schoolAddress || "";
+  target.schoolPhone = source.schoolPhone || "";
+  target.schoolEmail = source.schoolEmail || "";
+  target.schoolStamp = normalizeAssetUrl(source.schoolStamp);
+  target.schoolBrandColor = source.schoolBrandColor || "#1a446c";
+  target.siblingDiscountPercent =
+    typeof source.siblingDiscountPercent === "number"
+      ? source.siblingDiscountPercent
+      : 10;
+};
+
 const getSafeUserWithSchool = async (user) => {
   if (!user) return null;
   const safeUser = toSafeUser(user);
-  if ((user.role === "teacher" || user.role === "student") && user.createdBy) {
+  if (
+    (user.role === "teacher" || user.role === "student" || user.role === "parent") &&
+    user.createdBy
+  ) {
     const admin = await User_Model.findById(user.createdBy);
-    if (admin) {
-      safeUser.schoolName = admin.schoolName || "";
-      safeUser.schoolLogo = admin.schoolLogo
-        ? admin.schoolLogo.startsWith("http://") ||
-          admin.schoolLogo.startsWith("https://")
-          ? admin.schoolLogo
-          : admin.schoolLogo.startsWith("/image/")
-            ? admin.schoolLogo
-            : `/image/${admin.schoolLogo.split(/[\\/]/).pop()}`
-        : "";
-    }
+    attachSchoolBranding(safeUser, admin);
   } else if (user.role === "admin") {
-    safeUser.schoolName = user.schoolName || "";
-    safeUser.schoolLogo = user.schoolLogo
-      ? user.schoolLogo.startsWith("http://") ||
-        user.schoolLogo.startsWith("https://")
-        ? user.schoolLogo
-        : user.schoolLogo.startsWith("/image/")
-          ? user.schoolLogo
-          : `/image/${user.schoolLogo.split(/[\\/]/).pop()}`
-      : "";
+    attachSchoolBranding(safeUser, user);
   }
 
   if (user.role === "student" && user.studentRef) {
@@ -132,9 +157,222 @@ const getSafeUserWithSchool = async (user) => {
   return safeUser;
 };
 
+// ── Parent / Guardian Helpers & Sign In ─────────────────────────────────────
+const normalizeGuardianPhone = (phone = "") => {
+  const digits = String(phone || "").replace(/\D/g, "");
+  return digits.length >= 10 ? digits.slice(-10) : "";
+};
+
+const normalizeGuardianCnic = (cnic = "") => {
+  const digits = String(cnic || "").replace(/\D/g, "");
+  return digits.length === 13 ? digits : "";
+};
+
+const buildSeparatorRegex = (digitsStr, anchoredStart = false) => {
+  const escaped = digitsStr.split("").join("[\\s\\-()]*");
+  return new RegExp((anchoredStart ? "^\\s*" : "") + escaped + "\\s*$");
+};
+
+export const ParentSignIn = async (request, response) => {
+  try {
+    const { identifier, cnic, email, password } = request.body;
+    const rawInput = String(identifier || cnic || email || "").trim();
+
+    if (!rawInput || !password) {
+      return response.status(400).json({
+        success: false,
+        error: true,
+        message: "Guardian ID Card (CNIC) and password are required!",
+      });
+    }
+
+    const cnicKey = normalizeGuardianCnic(rawInput);
+    if (!cnicKey) {
+      return response.status(400).json({
+        success: false,
+        error: true,
+        message: "Please enter a valid 13-digit Guardian ID Card (CNIC).",
+      });
+    }
+
+    const candidates = await Student.find({
+      status: { $nin: ["transferred", "expelled"] },
+      "guardian.cnic": buildSeparatorRegex(cnicKey, true),
+    })
+      .populate("createdBy", "schoolName schoolLogo schoolBrandColor Name")
+      .lean();
+
+    // Strict normalized 13-digit CNIC match
+    const verifiedMatches = candidates.filter(
+      (s) => normalizeGuardianCnic(s.guardian?.cnic) === cnicKey
+    );
+
+    if (verifiedMatches.length === 0) {
+      return response.status(401).json({
+        success: false,
+        error: true,
+        message:
+          "No active student record found with this Guardian ID Card (CNIC). Please ensure Guardian CNIC is registered with the school.",
+      });
+    }
+
+    // Group strictly by school owner (multi-tenant isolation)
+    const schoolGroups = {};
+    verifiedMatches.forEach((s) => {
+      const sid = String(s.createdBy?._id || s.createdBy || "");
+      if (!sid) return;
+      if (!schoolGroups[sid]) {
+        schoolGroups[sid] = {
+          schoolId: sid,
+          schoolName:
+            s.createdBy?.schoolName || s.createdBy?.Name || "School Institution",
+          schoolLogo: normalizeAssetUrl(s.createdBy?.schoolLogo || ""),
+          students: [],
+        };
+      }
+      schoolGroups[sid].students.push(s);
+    });
+
+    const distinctSchools = Object.values(schoolGroups);
+    if (distinctSchools.length === 0) {
+      return response.status(401).json({
+        success: false,
+        error: true,
+        message: "Student institution configuration is missing.",
+      });
+    }
+
+    // Direct match without school selection popup
+    let chosenGroup = distinctSchools[0];
+    if (distinctSchools.length > 1) {
+      for (const grp of distinctSchools) {
+        const existingUser = await User_Model.findOne({
+          role: "parent",
+          createdBy: grp.schoolId,
+          parentCnic: cnicKey,
+        });
+        if (existingUser && (await bcrypt.compare(password, existingUser.password))) {
+          chosenGroup = grp;
+          break;
+        }
+      }
+    }
+
+    const targetSchoolId = chosenGroup.schoolId;
+
+    // Expand siblings sharing familyCode within the SAME school only
+    const familyCodes = [
+      ...new Set(
+        chosenGroup.students
+          .map((s) => (s.familyCode ? String(s.familyCode).trim().toUpperCase() : ""))
+          .filter(Boolean)
+      ),
+    ];
+
+    let allSchoolChildren = [...chosenGroup.students];
+    if (familyCodes.length > 0) {
+      const siblingDocs = await Student.find({
+        createdBy: targetSchoolId,
+        familyCode: { $in: familyCodes },
+        status: { $nin: ["transferred", "expelled"] },
+      }).lean();
+      const seenIds = new Set(allSchoolChildren.map((s) => String(s._id)));
+      siblingDocs.forEach((sib) => {
+        if (!seenIds.has(String(sib._id))) {
+          allSchoolChildren.push(sib);
+          seenIds.add(String(sib._id));
+        }
+      });
+    }
+
+    const primaryPhone =
+      allSchoolChildren
+        .map((s) => normalizeGuardianPhone(s.guardian?.phone))
+        .find(Boolean) || null;
+    const guardianName =
+      chosenGroup.students.find((s) => s.guardian?.name?.trim())?.guardian?.name?.trim() ||
+      "Parent / Guardian";
+
+    let parentUser = await User_Model.findOne({
+      role: "parent",
+      createdBy: targetSchoolId,
+      parentCnic: cnicKey,
+    });
+
+    if (!parentUser) {
+      const syntheticEmail = `parent.${targetSchoolId}.${cnicKey}@parent.easysms.internal`;
+      const existingByEmail = await User_Model.findOne({ email: syntheticEmail });
+
+      if (existingByEmail && existingByEmail.role === "parent") {
+        parentUser = existingByEmail;
+      } else {
+        const finalEmail = existingByEmail
+          ? `parent.${targetSchoolId}.${cnicKey}.${Date.now()}@parent.easysms.internal`
+          : syntheticEmail;
+        const defaultHashed = await bcrypt.hash("123456", 10);
+        parentUser = await User_Model.create({
+          Name: guardianName,
+          email: finalEmail,
+          password: defaultHashed,
+          role: "parent",
+          parentPhone: primaryPhone,
+          parentCnic: cnicKey,
+          createdBy: targetSchoolId,
+          schoolName: chosenGroup.schoolName || "",
+          schoolLogo: chosenGroup.schoolLogo || "",
+        });
+      }
+    }
+
+    const passwordMatches = await bcrypt.compare(password, parentUser.password);
+    if (!passwordMatches) {
+      return response.status(401).json({
+        success: false,
+        error: true,
+        message: "Invalid Guardian ID Card (CNIC) or password.",
+      });
+    }
+
+    let dirty = false;
+    if (!parentUser.parentCnic) {
+      parentUser.parentCnic = cnicKey;
+      dirty = true;
+    }
+    if (!parentUser.parentPhone && primaryPhone) {
+      parentUser.parentPhone = primaryPhone;
+      dirty = true;
+    }
+    if ((!parentUser.Name || parentUser.Name === "Parent / Guardian") && guardianName) {
+      parentUser.Name = guardianName;
+      dirty = true;
+    }
+    if (dirty) await parentUser.save();
+
+    const accessToken = generateAccessToken(parentUser._id, parentUser.role, parentUser.email);
+    const refreshToken = generateRefreshToken(parentUser._id);
+    await saveRefreshToken(parentUser._id, refreshToken);
+
+    const safeUser = await getSafeUserWithSchool(parentUser);
+
+    return response.status(200).json({
+      success: true,
+      error: false,
+      message: `Welcome ${parentUser.Name}!`,
+      data: { user: safeUser, accessToken, refreshToken },
+    });
+  } catch (error) {
+    return response
+      .status(500)
+      .json({ success: false, error: true, message: error.message });
+  }
+};
+
 // ── Sign In
 export const SignIn = async (request, response) => {
   try {
+    if (request.body?.loginType === "parent") {
+      return ParentSignIn(request, response);
+    }
     const { email, password } = request.body;
 
     if (!email || !password)
@@ -143,22 +381,18 @@ export const SignIn = async (request, response) => {
         .json({
           success: false,
           error: true,
-          message: "Email or Roll Number and password are required!",
+          message: "Registered email address and password are required!",
         });
 
-    const identifier = String(email).trim();
-    let user = await User_Model.findOne({
-      email: identifier.toLowerCase(),
-    });
+    const normalizedEmail = String(email).trim().toLowerCase();
 
-    // If not found in User_Model, check if it is a student identifier (roll number, admission number, or email)
+    // 1. Direct User_Model lookup (Admin, Teacher, or existing Student account)
+    let user = await User_Model.findOne({ email: normalizedEmail });
+
+    // 2. If not found in User_Model, check if it matches a registered student by email
     if (!user) {
       const student = await Student.findOne({
-        $or: [
-          { rollNumber: identifier },
-          { admissionNumber: identifier },
-          { email: identifier.toLowerCase() },
-        ],
+        email: normalizedEmail,
         status: { $ne: "transferred" },
       }).populate("createdBy");
 
@@ -166,13 +400,9 @@ export const SignIn = async (request, response) => {
         user = await User_Model.findOne({ studentRef: student._id });
         if (!user) {
           const hashedPassword = await bcrypt.hash("123456", 10);
-          const studentEmail = student.email
-            ? student.email.toLowerCase().trim()
-            : `${String(student.rollNumber || student.admissionNumber).replace(/[^a-zA-Z0-9]/g, "")}@student.portal`;
-
           user = await User_Model.create({
             Name: `${student.firstName} ${student.lastName || ""}`.trim(),
-            email: studentEmail,
+            email: student.email.toLowerCase().trim(),
             password: hashedPassword,
             role: "student",
             studentRef: student._id,
@@ -192,7 +422,7 @@ export const SignIn = async (request, response) => {
         .json({
           success: false,
           error: true,
-          message: "Invalid email, roll number, or password!",
+          message: "Invalid email or password. Please use your registered email address.",
         });
 
     const accessToken = generateAccessToken(user._id, user.role, user.email);
@@ -372,18 +602,45 @@ export const UpdateSchoolSettings = async (request, response) => {
       });
     }
 
-    const { schoolName } = request.body;
+    const {
+      schoolName,
+      schoolAddress,
+      schoolPhone,
+      schoolEmail,
+      schoolBrandColor,
+      siblingDiscountPercent,
+      removeLogo,
+      removeStamp,
+    } = request.body;
+
     const updateData = {};
-    if (schoolName !== undefined) {
-      updateData.schoolName = schoolName.trim();
+    if (schoolName !== undefined) updateData.schoolName = String(schoolName).trim();
+    if (schoolAddress !== undefined) updateData.schoolAddress = String(schoolAddress).trim();
+    if (schoolPhone !== undefined) updateData.schoolPhone = String(schoolPhone).trim();
+    if (schoolEmail !== undefined) updateData.schoolEmail = String(schoolEmail).trim();
+    if (schoolBrandColor !== undefined && /^#[0-9A-Fa-f]{3,8}$/.test(String(schoolBrandColor).trim())) {
+      updateData.schoolBrandColor = String(schoolBrandColor).trim();
+    }
+    if (siblingDiscountPercent !== undefined && !Number.isNaN(Number(siblingDiscountPercent))) {
+      updateData.siblingDiscountPercent = Math.max(0, Math.min(100, Number(siblingDiscountPercent)));
     }
 
-    if (request.file) {
-      updateData.schoolLogo =
-        request.file.path ||
-        request.file.secure_url ||
-        request.file.url ||
-        `/image/${request.file.filename}`;
+    const extractFileUrl = (fileObj) =>
+      fileObj.path || fileObj.secure_url || fileObj.url || `/image/${fileObj.filename}`;
+
+    const logoFile = request.files?.schoolLogo?.[0] || request.file;
+    const stampFile = request.files?.schoolStamp?.[0];
+
+    if (logoFile) {
+      updateData.schoolLogo = extractFileUrl(logoFile);
+    } else if (removeLogo === "true" || removeLogo === true) {
+      updateData.schoolLogo = "";
+    }
+
+    if (stampFile) {
+      updateData.schoolStamp = extractFileUrl(stampFile);
+    } else if (removeStamp === "true" || removeStamp === true) {
+      updateData.schoolStamp = "";
     }
 
     const updated = await User_Model.findByIdAndUpdate(
@@ -649,28 +906,156 @@ export const UpdatePrincipal = async (request, response) => {
 export const DeletePrincipal = async (request, response) => {
   try {
     const { id } = request.params;
-    const user = await User_Model.findOne({ _id: id, role: "admin" });
-    if (!user) {
-      return response
-        .status(404)
-        .json({
-          success: false,
-          error: true,
-          message: "Principal account not found!",
-        });
+    if (!id || !mongoose.Types.ObjectId.isValid(id)) {
+      return response.status(400).json({
+        success: false,
+        error: true,
+        message: "Invalid Principal ID provided!",
+      });
     }
 
-    await User_Model.findByIdAndDelete(id);
-    await RefreshToken.deleteMany({ userId: id });
+    const principal = await User_Model.findOne({ _id: id, role: "admin" });
+    if (!principal) {
+      return response.status(404).json({
+        success: false,
+        error: true,
+        message: "Principal account not found!",
+      });
+    }
+
+    const principalId = principal._id;
+
+    // 1. Strictly find all students created by this specific principal
+    const studentDocs = await Student.find({ createdBy: principalId }).select("_id").lean();
+    const studentIds = studentDocs.map((s) => s._id);
+
+    // 2. Strictly find all classes created by this specific principal
+    const classDocs = await Class.find({ createdBy: principalId }).select("_id").lean();
+    const classIds = classDocs.map((c) => c._id);
+
+    // 3. Strictly find all teachers created by this specific principal
+    const teacherDocs = await Teacher.find({ userId: principalId }).select("_id email").lean();
+    const teacherIds = teacherDocs.map((t) => t._id);
+    const teacherEmails = teacherDocs
+      .map((t) => t.email?.toLowerCase().trim())
+      .filter(Boolean);
+
+    // 4. Strictly find all exams created by this specific principal
+    const examDocs = await Exam.find({ createdBy: principalId }).select("_id").lean();
+    const examIds = examDocs.map((e) => e._id);
+
+    // 5. Cascade Delete: ONLY entities belonging strictly to this principal
+    await Promise.all([
+      // Results (only for exams or students of this principal)
+      Result.deleteMany({
+        $or: [
+          { exam: { $in: examIds } },
+          { student: { $in: studentIds } },
+        ],
+      }),
+      // Student Attendance
+      Attendance.deleteMany({ student: { $in: studentIds } }),
+      // Staff Attendance
+      StaffAttendance.deleteMany({ teacher: { $in: teacherIds } }),
+      // Fees
+      Fee.deleteMany({
+        $or: [
+          { createdBy: principalId },
+          { student: { $in: studentIds } },
+        ],
+      }),
+      // Payroll
+      Payroll.deleteMany({
+        $or: [
+          { createdBy: principalId },
+          { teacher: { $in: teacherIds } },
+        ],
+      }),
+      // Homework
+      Homework.deleteMany({
+        $or: [
+          { createdBy: principalId },
+          { class: { $in: classIds } },
+          { teacher: { $in: teacherIds } },
+        ],
+      }),
+      // Teacher Diary
+      TeacherDiary.deleteMany({
+        $or: [
+          { createdBy: principalId },
+          { class: { $in: classIds } },
+          { teacher: { $in: teacherIds } },
+        ],
+      }),
+      // Leaves
+      Leave.deleteMany({
+        $or: [
+          { createdBy: principalId },
+          { applicant: { $in: [...studentIds, ...teacherIds] } },
+        ],
+      }),
+      // Certificates
+      Certificate.deleteMany({
+        $or: [
+          { createdBy: principalId },
+          { student: { $in: studentIds } },
+        ],
+      }),
+      // Notices
+      Notice.deleteMany({ createdBy: principalId }),
+      // Timetable
+      TimeTable.deleteMany({
+        $or: [
+          { createdBy: principalId },
+          { class: { $in: classIds } },
+        ],
+      }),
+      // Expenses
+      Expense.deleteMany({ createdBy: principalId }),
+      // Notifications
+      Notification.deleteMany({
+        $or: [
+          { createdBy: principalId },
+          { user: principalId },
+        ],
+      }),
+      // Exams
+      Exam.deleteMany({ createdBy: principalId }),
+      // Subjects
+      Subject.deleteMany({ createdBy: principalId }),
+      // Classes
+      Class.deleteMany({ createdBy: principalId }),
+      // Branches
+      Branch.deleteMany({ createdBy: principalId }),
+      // Students
+      Student.deleteMany({ createdBy: principalId }),
+      // Teachers
+      Teacher.deleteMany({ userId: principalId }),
+      // Student, Teacher & Parent login accounts in User_Model
+      User_Model.deleteMany({
+        $or: [
+          { createdBy: principalId, role: { $in: ["student", "teacher", "parent"] } },
+          { studentRef: { $in: studentIds } },
+          { email: { $in: teacherEmails }, role: "teacher" },
+        ],
+      }),
+      // Refresh Tokens of this principal
+      RefreshToken.deleteMany({ userId: principalId }),
+    ]);
+
+    // Finally delete the Principal User document itself
+    await User_Model.findByIdAndDelete(principalId);
 
     return response.status(200).json({
       success: true,
       error: false,
-      message: "Principal deleted successfully!",
+      message: `Principal "${principal.Name}" (${principal.email}) and all associated school records were safely and completely deleted.`,
     });
   } catch (error) {
-    return response
-      .status(500)
-      .json({ success: false, error: true, message: error.message });
+    return response.status(500).json({
+      success: false,
+      error: true,
+      message: error.message,
+    });
   }
 };

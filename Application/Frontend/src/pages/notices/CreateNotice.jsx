@@ -7,9 +7,13 @@ import toast from "react-hot-toast";
 // ── Backend enum values (lowercase) ──────────────────────────────
 const CATEGORIES  = ["general", "examination", "fee", "holiday", "events", "admission", "staff"];
 const PRIORITIES  = ["normal", "important", "urgent"];
-const AUDIENCES   = ["all", "students", "teachers", "parents", "staff"];
-const STATUSES    = ["draft", "published"];
-
+const AUDIENCES   = [
+  { value: "all", label: "All Portals (Students, Parents & Teachers)" },
+  { value: "students", label: "Students Portal Only" },
+  { value: "parents", label: "Parents Portal Only" },
+  { value: "teachers", label: "Teachers Portal Only" },
+  { value: "staff", label: "Staff & Teachers Portal" },
+];
 const EMPTY_FORM = {
   title:         "",
   targetAudience: "all",
@@ -17,7 +21,8 @@ const EMPTY_FORM = {
   publishDate:   new Date().toISOString().split("T")[0],
   expiryDate:    "",
   content:       "",
-  status:        "draft",
+  status:        "published",
+  scopeAll:      true,
 };
 
 // ── Reusable field components (defined OUTSIDE to avoid focus bug) ─
@@ -59,11 +64,18 @@ const SelectField = ({ label, name, options, required, error, value, onChange })
         onChange={onChange}
         className={inputBase(!!error) + " appearance-none pr-8"}
       >
-        {options.map((opt) => (
-          <option key={opt} value={opt}>
-            {opt.charAt(0).toUpperCase() + opt.slice(1)}
-          </option>
-        ))}
+        {options.map((opt) => {
+          const val = typeof opt === "object" ? opt.value : opt;
+          const lbl =
+            typeof opt === "object"
+              ? opt.label
+              : opt.charAt(0).toUpperCase() + opt.slice(1);
+          return (
+            <option key={val} value={val}>
+              {lbl}
+            </option>
+          );
+        })}
       </select>
       <svg
         className="absolute right-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-slate-400 pointer-events-none"
@@ -102,7 +114,8 @@ export default function CreateNotice() {
           publishDate:    n.publishDate ? n.publishDate.split("T")[0] : "",
           expiryDate:     n.expiryDate  ? n.expiryDate.split("T")[0]  : "",
           content:        n.content || "",
-          status:         n.status || "draft",
+          status:         n.status || "published",
+          scopeAll:       !n.branch && !n.schoolSection,
         });
       } catch (err) {
         toast.error("Notice load error: " + err.message);
@@ -141,7 +154,7 @@ export default function CreateNotice() {
   // ── Submit ────────────────────────────────────────────────────
   const handleSubmit = async (e, saveAsDraft = false) => {
     if (e) e.preventDefault();
-    const isDraft = Boolean(saveAsDraft || form.status === "draft");
+    const isDraft = Boolean(saveAsDraft);
     if (!validate(isDraft)) return;
     setLoading(true);
 
@@ -153,6 +166,7 @@ export default function CreateNotice() {
       expiryDate:     form.expiryDate || undefined,
       content:        form.content.trim() || "Draft notice content",
       status:         isDraft ? "draft" : "published",
+      scopeAll:       Boolean(form.scopeAll),
     };
 
     try {
@@ -253,6 +267,21 @@ export default function CreateNotice() {
                   ))}
                 </div>
               </div>
+
+              <label className="md:col-span-2 flex items-start gap-2.5 px-3 py-2.5 rounded-md bg-indigo-50/70 border border-indigo-100 text-xs text-slate-700 cursor-pointer select-none">
+                <input
+                  type="checkbox"
+                  checked={!!form.scopeAll}
+                  onChange={(e) => setForm((prev) => ({ ...prev, scopeAll: e.target.checked }))}
+                  className="mt-0.5 w-4 h-4 rounded text-indigo-600 focus:ring-indigo-500"
+                />
+                <span>
+                  <strong className="text-slate-800">Send across all Branches &amp; Boys/Girls Wings</strong>
+                  <span className="block text-[11px] text-slate-500 mt-0.5">
+                    Keep checked for whole-school, parent, student, or teacher circulars so everyone receives them regardless of your topbar filter.
+                  </span>
+                </span>
+              </label>
             </div>
 
             {/* Schedule */}
@@ -289,53 +318,28 @@ export default function CreateNotice() {
               )}
             </div>
 
-            {/* Status Toggle */}
-            <div className="flex items-center gap-3 mb-5">
-              <span className="text-xs font-medium text-slate-500">Save as:</span>
-              {STATUSES.map((s) => (
-                <button
-                  key={s}
-                  type="button"
-                  onClick={() => setForm((prev) => ({ ...prev, status: s }))}
-                  className={`px-3 py-1.5 text-xs font-medium rounded-md border transition ${
-                    form.status === s
-                      ? "bg-indigo-600 text-white border-indigo-600"
-                      : "border-slate-200 text-slate-500 hover:bg-slate-50"
-                  }`}
-                >
-                  {s.charAt(0).toUpperCase() + s.slice(1)}
-                </button>
-              ))}
-            </div>
-
             {/* Actions */}
-            <div className="flex flex-wrap gap-2 pt-4 border-t border-slate-100">
+            <div className="flex flex-wrap items-center gap-2 pt-4 border-t border-slate-100">
               <button
                 type="submit"
                 disabled={loading}
-                className="flex items-center gap-1.5 px-4 py-2 bg-indigo-600 text-white text-sm rounded-md hover:bg-indigo-700 disabled:opacity-50 transition"
+                className="flex items-center gap-1.5 px-4 py-2 bg-indigo-600 text-white text-sm font-medium rounded-md hover:bg-indigo-700 disabled:opacity-50 transition"
               >
                 <FaSave className="w-3 h-3" />
                 {loading
                   ? "Saving..."
-                  : form.status === "draft"
-                  ? isEdit
-                    ? "Update Draft"
-                    : "Save as Draft"
                   : isEdit
-                  ? "Update Notice"
+                  ? "Update & Publish"
                   : "Publish Notice"}
               </button>
-              {form.status !== "draft" && (
-                <button
-                  type="button"
-                  onClick={(e) => handleSubmit(e, true)}
-                  disabled={loading}
-                  className="flex items-center gap-1.5 px-4 py-2 border border-indigo-300 text-indigo-600 text-sm rounded-md hover:bg-indigo-50 transition"
-                >
-                  <FaPlus className="w-3 h-3" /> Save as Draft
-                </button>
-              )}
+              <button
+                type="button"
+                onClick={(e) => handleSubmit(e, true)}
+                disabled={loading}
+                className="flex items-center gap-1.5 px-4 py-2 border border-slate-300 text-slate-700 text-sm rounded-md hover:bg-slate-50 transition"
+              >
+                <FaPlus className="w-3 h-3" /> Save as Draft
+              </button>
               <button
                 type="button"
                 onClick={resetForm}

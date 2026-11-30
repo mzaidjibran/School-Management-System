@@ -16,7 +16,7 @@ import {
   FaCalendarAlt,
   FaUser,
 } from "react-icons/fa";
-import { getAllNotices, deleteNotice } from "../../Api/Notice_Api.js";
+import { getAllNotices, deleteNotice, updateNotice } from "../../Api/Notice_Api.js";
 import toast from "react-hot-toast";
 import { confirmToast } from "../../utils/toastHelpers.jsx";
 import { useAuth } from "../auth/useAuth.js";
@@ -31,6 +31,13 @@ const formatDate = (d) =>
 // Backend uses lowercase enums — map to display labels
 const PRIORITY_MAP = { urgent: "Urgent", important: "Important", normal: "Normal" };
 const STATUS_MAP   = { draft: "Draft", published: "Active", expired: "Expired", archived: "Archived" };
+const AUDIENCE_MAP = {
+  all: "All Portals",
+  students: "Student Portal",
+  parents: "Parent Portal",
+  teachers: "Teacher Portal",
+  staff: "Staff & Teachers",
+};
 
 // ─── Badges ───────────────────────────────────────────────────────
 const PriorityBadge = ({ priority }) => {
@@ -138,7 +145,7 @@ export default function NoticeBoard() {
   const [filtered, setFiltered]           = useState([]);
   const [loading, setLoading]             = useState(true);
   const [search, setSearch]               = useState("");
-  const [categoryFilter, setCategoryFilter] = useState("");
+  const [audienceFilter, setAudienceFilter] = useState("");
   const [priorityFilter, setPriorityFilter] = useState("");
   const [statusFilter, setStatusFilter]   = useState("");
   const [currentPage, setCurrentPage]     = useState(1);
@@ -174,11 +181,12 @@ export default function NoticeBoard() {
           n.title.toLowerCase().includes(search.toLowerCase()) ||
           (n.content || "").toLowerCase().includes(search.toLowerCase())
       );
+    if (audienceFilter) r = r.filter((n) => n.targetAudience === audienceFilter);
     if (priorityFilter) r = r.filter((n) => n.priority === priorityFilter);
     if (statusFilter)   r = r.filter((n) => n.status === statusFilter);
     setFiltered(r);
     setCurrentPage(1);
-  }, [search, priorityFilter, statusFilter, notices]);
+  }, [search, audienceFilter, priorityFilter, statusFilter, notices]);
 
   // ── Pagination ─────────────────────────────────────────────────
   const totalPages = Math.ceil(filtered.length / itemsPerPage);
@@ -204,6 +212,17 @@ export default function NoticeBoard() {
     );
   };
 
+  // ── Quick Publish Draft ────────────────────────────────────────
+  const handlePublish = async (notice) => {
+    try {
+      await updateNotice(notice._id, { status: "published" });
+      toast.success(`"${notice.title}" is now live!`);
+      fetchNotices();
+    } catch (err) {
+      toast.error("Publish error: " + err.message);
+    }
+  };
+
   // ── Print ──────────────────────────────────────────────────────
   const handlePrint = (notice) => {
     const w = window.open("", "_blank");
@@ -215,7 +234,7 @@ export default function NoticeBoard() {
          <strong>Status:</strong> ${capitalize(notice.status)}</p>
       <p><strong>Publish Date:</strong> ${formatDate(notice.publishDate)} &nbsp;|&nbsp;
          <strong>Expiry:</strong> ${formatDate(notice.expiryDate)} &nbsp;|&nbsp;
-         <strong>Author:</strong> ${notice.createdBy?.name || "—"}</p>
+         <strong>Author:</strong> ${notice.createdBy?.Name || notice.createdBy?.name || "—"}</p>
       <div style="margin:24px 0;border-top:1px solid #e2e8f0;padding-top:20px">${notice.content}</div>
       <p style="margin-top:24px;font-size:11px;text-align:center;color:#94a3b8">
         Generated: ${new Date().toLocaleDateString()}</p>
@@ -236,7 +255,7 @@ export default function NoticeBoard() {
         capitalize(n.priority),
         capitalize(n.status),
         formatDate(n.publishDate),
-        n.createdBy?.name || "Administration",
+        n.createdBy?.Name || n.createdBy?.name || "Administration",
       ]),
       fileName: "Notice_Board_Circulars.pdf",
       stats: [
@@ -317,28 +336,75 @@ export default function NoticeBoard() {
           </div>
         </div>
 
-        {/* Stats */}
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-          {statCards.map((c) => (
-            <div
-              key={c.label}
-              className="bg-white rounded-md shadow-sm border border-slate-100 p-4 flex justify-between items-center"
-            >
-              <div>
-                <p className="text-xs text-slate-500">{c.label}</p>
-                <p className={`text-xl font-bold mt-0.5 ${c.text}`}>{c.value}</p>
+        {/* Stats Strip */}
+        <div className="bg-white rounded-xl border border-slate-200/90 shadow-2xs overflow-hidden mb-3.5">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-slate-100">
+            <div className="p-3.5 sm:p-4 hover:bg-slate-50/50 transition-colors">
+              <div className="flex items-center gap-1.5 text-slate-600 font-medium text-xs sm:text-[13px]">
+                <svg className="w-4 h-4 text-slate-500 stroke-[1.75]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M11 5.882V19.24a1.76 1.76 0 01-3.417.592l-2.147-6.15M18 13a3 3 0 100-6M5.436 13.683A4.001 4.001 0 017 6h1.832c4.1 0 7.625-1.234 9.168-3v14c-1.543-1.766-5.067-3-9.168-3H7a3.988 3.988 0 01-1.564-.317z" />
+                </svg>
+                <span>Total Notices</span>
               </div>
-              <div className={`w-10 h-10 ${c.bg} rounded-md flex items-center justify-center text-lg`}>
-                {c.icon}
+              <div className="text-[26px] sm:text-[28px] font-bold text-slate-900 leading-tight tracking-tight my-2">
+                {notices.length}
+              </div>
+              <div className="text-xs font-normal text-slate-500">
+                School bulletins
               </div>
             </div>
-          ))}
+
+            <div className="p-3.5 sm:p-4 hover:bg-slate-50/50 transition-colors">
+              <div className="flex items-center gap-1.5 text-slate-600 font-medium text-xs sm:text-[13px]">
+                <svg className="w-4 h-4 text-slate-500 stroke-[1.75]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+                <span>Active Notices</span>
+              </div>
+              <div className="text-[26px] sm:text-[28px] font-bold text-slate-900 leading-tight tracking-tight my-2">
+                {notices.filter((n) => n.status === "published").length}
+              </div>
+              <div className="text-xs font-semibold text-emerald-600">
+                Live on notice board
+              </div>
+            </div>
+
+            <div className="p-3.5 sm:p-4 hover:bg-slate-50/50 transition-colors">
+              <div className="flex items-center gap-1.5 text-slate-600 font-medium text-xs sm:text-[13px]">
+                <svg className="w-4 h-4 text-slate-500 stroke-[1.75]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+                <span>Draft / Expired</span>
+              </div>
+              <div className="text-[26px] sm:text-[28px] font-bold text-slate-900 leading-tight tracking-tight my-2">
+                {notices.filter((n) => n.status === "draft" || n.status === "expired").length}
+              </div>
+              <div className="text-xs font-normal text-slate-500">
+                Inactive or archived
+              </div>
+            </div>
+
+            <div className="p-3.5 sm:p-4 hover:bg-slate-50/50 transition-colors">
+              <div className="flex items-center gap-1.5 text-slate-600 font-medium text-xs sm:text-[13px]">
+                <svg className="w-4 h-4 text-slate-500 stroke-[1.75]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                </svg>
+                <span>High Priority</span>
+              </div>
+              <div className="text-[26px] sm:text-[28px] font-bold text-slate-900 leading-tight tracking-tight my-2">
+                {notices.filter((n) => n.priority === "important" || n.priority === "urgent").length}
+              </div>
+              <div className="text-xs font-semibold text-amber-600">
+                Urgent attention
+              </div>
+            </div>
+          </div>
         </div>
 
         {/* Filters */}
         <div className="bg-white rounded-md shadow-sm border border-slate-100 px-4 py-3">
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 items-center">
-            <div className="relative">
+          <div className="grid grid-cols-2 sm:grid-cols-5 gap-2 items-center">
+            <div className="relative col-span-2 sm:col-span-1">
               <FaSearch className="absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs" />
               <input
                 type="text"
@@ -348,6 +414,18 @@ export default function NoticeBoard() {
                 className={`${inputCls} pl-7 pr-2.5`}
               />
             </div>
+            <select
+              value={audienceFilter}
+              onChange={(e) => setAudienceFilter(e.target.value)}
+              className={`${inputCls} px-2.5`}
+            >
+              <option value="">All Audiences</option>
+              <option value="all">All Portals</option>
+              <option value="students">Student Portal</option>
+              <option value="parents">Parent Portal</option>
+              <option value="teachers">Teacher Portal</option>
+              <option value="staff">Staff &amp; Teachers</option>
+            </select>
             <select
               value={priorityFilter}
               onChange={(e) => setPriorityFilter(e.target.value)}
@@ -370,8 +448,8 @@ export default function NoticeBoard() {
               <option value="archived">Archived</option>
             </select>
             <button
-              onClick={() => { setSearch(""); setPriorityFilter(""); setStatusFilter(""); }}
-              className="h-8 px-3 text-xs border border-slate-200 rounded-md text-slate-500 hover:bg-slate-50 transition-colors"
+              onClick={() => { setSearch(""); setAudienceFilter(""); setPriorityFilter(""); setStatusFilter(""); }}
+              className="h-8 px-3 text-xs border border-slate-200 rounded-md text-slate-500 hover:bg-slate-50 transition-colors col-span-2 sm:col-span-1"
             >
               Clear Filters
             </button>
@@ -407,8 +485,8 @@ export default function NoticeBoard() {
                 </div>
 
                 <div className="flex items-center gap-2 mb-2">
-                  <span className="text-xs text-slate-400 bg-slate-50 px-2 py-0.5 rounded-full">
-                    {capitalize(notice.targetAudience)}
+                  <span className="text-xs font-medium text-indigo-700 bg-indigo-50 px-2 py-0.5 rounded-full">
+                    {AUDIENCE_MAP[notice.targetAudience] || capitalize(notice.targetAudience)}
                   </span>
                   <StatusBadge status={notice.status} />
                 </div>
@@ -451,6 +529,15 @@ export default function NoticeBoard() {
                   >
                     <FaPrint className="text-sm" />
                   </button>
+                  {notice.status === "draft" && (
+                    <button
+                      onClick={() => handlePublish(notice)}
+                      title="Publish Notice Now"
+                      className="ml-auto inline-flex items-center gap-1 px-2.5 py-1 text-[11px] font-semibold bg-emerald-600 text-white rounded-md hover:bg-emerald-700 transition-colors"
+                    >
+                      <FaCheckCircle className="text-[11px]" /> Publish
+                    </button>
+                  )}
                 </div>
               </div>
             ))}

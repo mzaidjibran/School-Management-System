@@ -12,7 +12,7 @@ const notificationSchema = new mongoose.Schema(
     },
     type: {
       type: String,
-      enum: ["student", "teacher", "class", "attendance", "fee", "exam", "notice", "whatsapp", "system"],
+      enum: ["student", "teacher", "class", "attendance", "fee", "exam", "notice", "leave", "whatsapp", "system"],
       default: "system",
     },
     read: {

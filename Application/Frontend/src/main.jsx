@@ -3,12 +3,19 @@ import { BrowserRouter } from "react-router-dom";
 import App from "./App";
 import "./index.css";
 
-// Force login page first on fresh app boot or page reload
-localStorage.removeItem("accessToken");
-localStorage.removeItem("refreshToken");
-localStorage.removeItem("activeBranch");
-localStorage.removeItem("activeBranchName");
-localStorage.removeItem("activeSection");
+// Register Service Worker for PWA Standalone Mode ("Open without browser UI")
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker
+      .register("/sw.js")
+      .then((reg) => {
+        console.log("PWA Service Worker active with scope:", reg.scope);
+      })
+      .catch((err) => {
+        console.warn("PWA Service Worker registration skipped:", err);
+      });
+  });
+}
 
 ReactDOM.createRoot(document.getElementById("root")).render(
   <BrowserRouter>

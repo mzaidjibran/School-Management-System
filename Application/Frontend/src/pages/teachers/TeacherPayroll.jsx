@@ -359,51 +359,63 @@ export default function TeacherPayroll() {
 
   return (
     <div className="space-y-4">
-      {/* Aggregates Summary */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
-        {/* Total Salary Budget */}
-        <div className="bg-white rounded-md border border-slate-100/80 shadow-sm p-3.5 flex items-center gap-3">
-          <div className="w-9 h-9 rounded-full bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
-            <Wallet size={18} />
+      {/* Aggregates Summary Strip */}
+      <div className="bg-white rounded-xl border border-slate-200/90 shadow-2xs overflow-hidden mb-3.5">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-slate-100">
+          {/* Total Salary Budget */}
+          <div className="p-3.5 sm:p-4 hover:bg-slate-50/50 transition-colors">
+            <div className="flex items-center gap-1.5 text-slate-600 font-medium text-xs sm:text-[13px]">
+              <Wallet size={15} className="text-slate-500 stroke-[1.75]" />
+              <span>Estimated Budget</span>
+            </div>
+            <div className="text-[24px] sm:text-[26px] font-bold text-slate-900 leading-tight tracking-tight my-2">
+              PKR {totalGrossSalary.toLocaleString()}
+            </div>
+            <div className="text-xs font-semibold text-emerald-600">
+              For {currentMonthName}
+            </div>
           </div>
-          <div className="min-w-0">
-            <p className="text-[10px] text-slate-500 font-bold uppercase">Estimated Budget ({currentMonthName})</p>
-            <p className="text-base font-bold text-slate-800 leading-tight mt-0.5">PKR {totalGrossSalary.toLocaleString()}</p>
-          </div>
-        </div>
 
-        {/* Total Paid Staff */}
-        <div className="bg-white rounded-md border border-slate-100/80 shadow-sm p-3.5 flex items-center gap-3">
-          <div className="w-9 h-9 rounded-full bg-indigo-50 text-indigo-600 flex items-center justify-center shrink-0">
-            <CheckCircle size={18} />
+          {/* Total Paid Staff */}
+          <div className="p-3.5 sm:p-4 hover:bg-slate-50/50 transition-colors">
+            <div className="flex items-center gap-1.5 text-slate-600 font-medium text-xs sm:text-[13px]">
+              <CheckCircle size={15} className="text-slate-500 stroke-[1.75]" />
+              <span>Paid Staff</span>
+            </div>
+            <div className="text-[24px] sm:text-[26px] font-bold text-slate-900 leading-tight tracking-tight my-2">
+              {paidCount} Paid
+            </div>
+            <div className="text-xs font-semibold text-emerald-600">
+              Disbursed on schedule
+            </div>
           </div>
-          <div className="min-w-0">
-            <p className="text-[10px] text-slate-500 font-bold uppercase">Paid Staff</p>
-            <p className="text-base font-bold text-indigo-700 leading-tight mt-0.5">{paidCount} Paid</p>
-          </div>
-        </div>
 
-        {/* Unpaid Staff */}
-        <div className="bg-white rounded-md border border-slate-100/80 shadow-sm p-3.5 flex items-center gap-3">
-          <div className="w-9 h-9 rounded-full bg-amber-50 text-amber-600 flex items-center justify-center shrink-0">
-            <Clock size={18} />
+          {/* Unpaid Staff */}
+          <div className="p-3.5 sm:p-4 hover:bg-slate-50/50 transition-colors">
+            <div className="flex items-center gap-1.5 text-slate-600 font-medium text-xs sm:text-[13px]">
+              <Clock size={15} className="text-slate-500 stroke-[1.75]" />
+              <span>Pending Payments</span>
+            </div>
+            <div className="text-[24px] sm:text-[26px] font-bold text-slate-900 leading-tight tracking-tight my-2">
+              {unpaidCount} Pending
+            </div>
+            <div className="text-xs font-semibold text-amber-600">
+              Awaiting disbursement
+            </div>
           </div>
-          <div className="min-w-0">
-            <p className="text-[10px] text-slate-500 font-bold uppercase">Pending Payments</p>
-            <p className="text-base font-bold text-amber-700 leading-tight mt-0.5">{unpaidCount} Pending</p>
-          </div>
-        </div>
 
-        {/* Cycle Date */}
-        <div className="bg-white rounded-md border border-slate-100/80 shadow-sm p-3.5 flex items-center gap-3">
-          <div className="w-9 h-9 rounded-full bg-slate-50 text-slate-650 flex items-center justify-center shrink-0">
-            <Calendar size={18} />
-          </div>
-          <div className="min-w-0">
-            <p className="text-[10px] text-slate-500 font-bold uppercase">Average Net Payable</p>
-            <p className="text-base font-bold text-slate-800 leading-tight mt-0.5">
+          {/* Average Net Payable */}
+          <div className="p-3.5 sm:p-4 hover:bg-slate-50/50 transition-colors">
+            <div className="flex items-center gap-1.5 text-slate-600 font-medium text-xs sm:text-[13px]">
+              <Calendar size={15} className="text-slate-500 stroke-[1.75]" />
+              <span>Average Net Payable</span>
+            </div>
+            <div className="text-[24px] sm:text-[26px] font-bold text-slate-900 leading-tight tracking-tight my-2">
               PKR {teachers.length > 0 ? Math.round(totalGrossSalary / teachers.length).toLocaleString() : 0}
-            </p>
+            </div>
+            <div className="text-xs font-normal text-slate-500">
+              Across faculty members
+            </div>
           </div>
         </div>
       </div>

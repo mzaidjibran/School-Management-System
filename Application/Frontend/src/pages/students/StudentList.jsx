@@ -79,19 +79,24 @@ const Select = ({ label, name, options = [], value, onChange, required = false, 
 };
 
 // ---------- Stats Card ----------
-const StatsCard = ({ label, value, bgColor, iconColor, icon }) => (
-  <div className="bg-white rounded-md shadow-sm border border-slate-100">
-    <div className="p-4 flex justify-between items-center">
-      <div>
-        <p className="text-sm text-slate-500">{label}</p>
-        <p className="text-2xl font-bold text-slate-800">{value}</p>
-      </div>
-      <div className={`w-10 h-10 rounded-full ${bgColor} flex items-center justify-center`}>
-        <svg className={`w-5 h-5 ${iconColor}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d={icon} />
+const StatsCard = ({ label, value, subtext, subtextColor = "text-emerald-600 font-semibold", icon }) => (
+  <div className="p-3.5 sm:p-4 hover:bg-slate-50/50 transition-colors">
+    <div className="flex items-center gap-1.5 text-slate-600 font-medium text-xs sm:text-[13px]">
+      {icon && (
+        <svg className="w-4 h-4 text-slate-500 stroke-[1.75]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d={icon} />
         </svg>
-      </div>
+      )}
+      <span>{label}</span>
     </div>
+    <div className="text-[26px] sm:text-[28px] font-bold text-slate-900 leading-tight tracking-tight my-2">
+      {value}
+    </div>
+    {subtext && (
+      <div className={'text-xs flex items-center gap-1 ' + subtextColor}>
+        {subtext}
+      </div>
+    )}
   </div>
 );
 
@@ -140,7 +145,7 @@ const StudentFormModal = ({ isOpen, onClose, student, mode, onSave }) => {
   const emptyForm = {
     name: "", gender: "", dateOfBirth: "", bloodGroup: "", cnic: "",
     religion: "", nationality: "", phone: "", email: "", address: "",
-    city: "", fatherName: "", motherName: "", parentPhone: "", class: "",
+    city: "", fatherName: "", motherName: "", parentPhone: "", parentCnic: "", class: "",
     rollNumber: "", section: "", admissionDate: "", previousSchool: "",
     medicalInfo: "", emergencyName: "", emergencyPhone: "", biometricId: "",
   };
@@ -186,6 +191,7 @@ const StudentFormModal = ({ isOpen, onClose, student, mode, onSave }) => {
         fatherName: student.fatherName || "",
         motherName: student.motherName || "",
         parentPhone: student.parentPhone || "",
+        parentCnic: student.parentCnic || "",
         class: student.classId || "",
         rollNumber: student.rollNumber || "",
         section: student.section || "",
@@ -214,6 +220,7 @@ const StudentFormModal = ({ isOpen, onClose, student, mode, onSave }) => {
         fatherName: "",
         motherName: "",
         parentPhone: "",
+        parentCnic: "",
         class: "",
         rollNumber: "",
         section: "",
@@ -254,6 +261,9 @@ const StudentFormModal = ({ isOpen, onClose, student, mode, onSave }) => {
     if (!formData.email.trim()) e.email = "Required";
     else if (!/\S+@\S+\.\S+/.test(formData.email)) e.email = "Invalid email";
     if (!formData.phone.trim()) e.phone = "Required";
+    const gCnicDigits = String(formData.parentCnic || "").replace(/\D/g, "");
+    if (!formData.parentCnic || !formData.parentCnic.trim()) e.parentCnic = "Parent CNIC is required";
+    else if (gCnicDigits.length !== 13) e.parentCnic = "Enter a valid 13-digit CNIC";
     if (!formData.gender) e.gender = "Required";
     if (!formData.class) e.class = "Required";
     if (!formData.rollNumber) e.rollNumber = "Required";
@@ -352,6 +362,7 @@ const StudentFormModal = ({ isOpen, onClose, student, mode, onSave }) => {
                 <Input label="Father's Name" name="fatherName" value={formData.fatherName} onChange={handleChange} disabled={isViewOnly} />
                 <Input label="Mother's Name" name="motherName" value={formData.motherName} onChange={handleChange} disabled={isViewOnly} />
                 <Input label="Parent/Guardian Phone" type="tel" name="parentPhone" value={formData.parentPhone} onChange={handleChange} disabled={isViewOnly} />
+                <Input label="Parent / Guardian ID Card (CNIC)" name="parentCnic" value={formData.parentCnic} onChange={handleChange} required error={errors.parentCnic} disabled={isViewOnly} />
               </div>
             </div>
 
@@ -450,7 +461,7 @@ export default function StudentList() {
   const [students, setStudents] = useState([]);
   const [filteredStudents, setFilteredStudents] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [searchTerm, setSearchTerm] = useState("");
+  const [searchTerm, setSearchTerm] = useState(() => new URLSearchParams(window.location.search).get("search") || "");
   const [classFilter, setClassFilter] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
   const [selectedRows, setSelectedRows] = useState([]);
@@ -493,6 +504,7 @@ export default function StudentList() {
         fatherName: s.guardian?.name || "",
         motherName: s.motherName || "",
         parentPhone: s.guardian?.phone || "",
+        parentCnic: s.guardian?.cnic || "",
         classId: s.currentClass?._id || s.currentClass || "",
         class: s.currentClass?.name || s.class || "",
         rollNumber: s.rollNumber || "",
@@ -644,7 +656,7 @@ export default function StudentList() {
   const handleBackupData = () => {
     const headers = [
       "firstName", "lastName", "gender", "dateOfBirth", "email", "phone",
-      "address", "city", "fatherName", "motherName", "parentPhone", "rollNumber", "section", "schoolSection",
+      "address", "city", "fatherName", "motherName", "parentPhone", "parentCnic", "rollNumber", "section", "schoolSection",
       "admissionDate", "className", "cnic", "bloodGroup", "religion",
       "nationality", "previousSchool", "medicalInfo", "emergencyName", "emergencyPhone", "biometricId"
     ];
@@ -664,6 +676,7 @@ export default function StudentList() {
         s.fatherName || "",
         s.motherName || "",
         s.parentPhone || "",
+        s.parentCnic || "",
         s.rollNumber || "",
         s.section || "",
         s.schoolSection || "",
@@ -742,6 +755,9 @@ export default function StudentList() {
             fd.append("city", getVal(row, "city"));
             fd.append("guardian[name]", getVal(row, "fatherName", "guardianName", "father name"));
             fd.append("guardian[phone]", getVal(row, "parentPhone", "guardianPhone", "parent phone"));
+            if (getVal(row, "parentCnic", "guardianCnic", "fatherCnic", "guardian cnic", "father cnic")) {
+              fd.append("guardian[cnic]", getVal(row, "parentCnic", "guardianCnic", "fatherCnic", "guardian cnic", "father cnic"));
+            }
             fd.append("guardian[relationship]", "father");
             fd.append("rollNumber", getVal(row, "rollNumber", "roll number", "roll no"));
             fd.append("section", getVal(row, "section"));
@@ -805,6 +821,7 @@ export default function StudentList() {
       fd.append("admissionDate", data.admissionDate || "");
       fd.append("guardian[name]", data.fatherName || "");
       fd.append("guardian[phone]", data.parentPhone || "");
+      fd.append("guardian[cnic]", data.parentCnic || "");
       fd.append("guardian[relationship]", data.fatherName ? "father" : "mother");
       fd.append("dateOfBirth", data.dateOfBirth || "");
       fd.append("bloodGroup", data.bloodGroup || "");
@@ -891,12 +908,38 @@ export default function StudentList() {
 
   return (
     <div className="space-y-3">
-      {/* Stats */}
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-        <StatsCard label="Total Students" value={totalStudents} bgColor="bg-indigo-100" iconColor="text-indigo-600" icon="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" />
-        <StatsCard label="New This Month" value={newThisMonth} bgColor="bg-emerald-100" iconColor="text-emerald-600" icon="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-        <StatsCard label="Classes" value={uniqueClasses.length} bgColor="bg-blue-100" iconColor="text-blue-600" icon="M19 21H5a2 2 0 01-2-2V5a2 2 0 012-2h11l5 5v11a2 2 0 01-2 2z" />
-        <StatsCard label="Selected Rows" value={selectedRows.length} bgColor="bg-purple-100" iconColor="text-purple-600" icon="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+      {/* Stats Strip */}
+      <div className="bg-white rounded-xl border border-slate-200/90 shadow-2xs overflow-hidden mb-3.5">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-slate-100">
+          <StatsCard
+            label="Total Students"
+            value={totalStudents.toLocaleString()}
+            subtext="Active enrolled"
+            subtextColor="text-emerald-600 font-semibold"
+            icon="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"
+          />
+          <StatsCard
+            label="New This Month"
+            value={'+' + newThisMonth}
+            subtext="Recent admissions"
+            subtextColor="text-emerald-600 font-semibold"
+            icon="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"
+          />
+          <StatsCard
+            label="Classes"
+            value={uniqueClasses.length}
+            subtext="Active sections"
+            subtextColor="text-slate-500 font-normal"
+            icon="M19 21H5a2 2 0 01-2-2V5a2 2 0 012-2h11l5 5v11a2 2 0 01-2 2z"
+          />
+          <StatsCard
+            label="Selected Rows"
+            value={selectedRows.length}
+            subtext={selectedRows.length > 0 ? "Ready for bulk actions" : "No rows selected"}
+            subtextColor={selectedRows.length > 0 ? "text-indigo-600 font-semibold" : "text-slate-400 font-normal"}
+            icon="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"
+          />
+        </div>
       </div>
 
       {/* API Error */}

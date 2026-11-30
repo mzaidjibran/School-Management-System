@@ -270,26 +270,68 @@ export default function ClassPromotion() {
         )}
       </div>
 
-      {/* ── Summary Counters ── */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-        <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-xs">
-          <div className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Total Enrolled</div>
-          <div className="text-2xl font-black text-slate-800 mt-1">{students.length}</div>
-        </div>
+      {/* ── Summary Counters Strip ── */}
+      <div className="bg-white rounded-xl border border-slate-200/90 shadow-2xs overflow-hidden mb-3.5">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-slate-100">
+          <div className="p-3.5 sm:p-4 hover:bg-slate-50/50 transition-colors">
+            <div className="flex items-center gap-1.5 text-slate-600 font-medium text-xs sm:text-[13px]">
+              <svg className="w-4 h-4 text-slate-500 stroke-[1.75]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" />
+              </svg>
+              <span>Total Enrolled</span>
+            </div>
+            <div className="text-[26px] sm:text-[28px] font-bold text-slate-900 leading-tight tracking-tight my-2">
+              {students.length}
+            </div>
+            <div className="text-xs font-normal text-slate-500">
+              Class roster size
+            </div>
+          </div>
 
-        <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-xs">
-          <div className="text-[11px] font-bold text-emerald-600 uppercase tracking-wider">Recommended (Pass)</div>
-          <div className="text-2xl font-black text-emerald-700 mt-1">{passedCount}</div>
-        </div>
+          <div className="p-3.5 sm:p-4 hover:bg-slate-50/50 transition-colors">
+            <div className="flex items-center gap-1.5 text-slate-600 font-medium text-xs sm:text-[13px]">
+              <svg className="w-4 h-4 text-slate-500 stroke-[1.75]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+              </svg>
+              <span>Recommended (Pass)</span>
+            </div>
+            <div className="text-[26px] sm:text-[28px] font-bold text-slate-900 leading-tight tracking-tight my-2">
+              {passedCount}
+            </div>
+            <div className="text-xs font-semibold text-emerald-600">
+              Eligible for next grade
+            </div>
+          </div>
 
-        <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-xs">
-          <div className="text-[11px] font-bold text-amber-600 uppercase tracking-wider">Needs Attention (Repeat)</div>
-          <div className="text-2xl font-black text-amber-700 mt-1">{repeatCount}</div>
-        </div>
+          <div className="p-3.5 sm:p-4 hover:bg-slate-50/50 transition-colors">
+            <div className="flex items-center gap-1.5 text-slate-600 font-medium text-xs sm:text-[13px]">
+              <svg className="w-4 h-4 text-slate-500 stroke-[1.75]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+              </svg>
+              <span>Needs Attention</span>
+            </div>
+            <div className="text-[26px] sm:text-[28px] font-bold text-slate-900 leading-tight tracking-tight my-2">
+              {repeatCount}
+            </div>
+            <div className="text-xs font-semibold text-amber-600">
+              Suggested repeat/review
+            </div>
+          </div>
 
-        <div className="bg-gradient-to-br from-[#326080] to-[#254961] p-4 rounded-xl text-white shadow-xs">
-          <div className="text-[11px] font-bold uppercase tracking-wider text-white/80">Selected for Action</div>
-          <div className="text-2xl font-black mt-1">{selectedStudentIds.length} / {students.length}</div>
+          <div className="p-3.5 sm:p-4 hover:bg-slate-50/50 transition-colors">
+            <div className="flex items-center gap-1.5 text-slate-600 font-medium text-xs sm:text-[13px]">
+              <svg className="w-4 h-4 text-slate-500 stroke-[1.75]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+              </svg>
+              <span>Selected for Action</span>
+            </div>
+            <div className="text-[26px] sm:text-[28px] font-bold text-slate-900 leading-tight tracking-tight my-2">
+              {selectedStudentIds.length} / {students.length}
+            </div>
+            <div className="text-xs font-semibold text-indigo-600">
+              Ready for batch promotion
+            </div>
+          </div>
         </div>
       </div>
 

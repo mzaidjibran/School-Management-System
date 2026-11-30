@@ -3,19 +3,62 @@ import Subject from "../models/Subject_Model.js";
 export const getAllSubjects = async (req, res) => {
   try {
     const { classId, status, search } = req.query;
-    const ownerId = req.user && req.user.role === "teacher" ? req.user.createdBy : req.userId;
-    const filter = { createdBy: ownerId };
-    if (classId) filter.class = classId;
-    if (status) filter.status = status;
-    if (search) filter.name = { $regex: search, $options: "i" };
-    if (req.headers["x-branch-id"]) filter.branch = req.headers["x-branch-id"];
-    if (req.user && req.user.role === "teacher") {
-      filter.schoolSection = req.user.gender === "female" ? "girls" : "boys";
-    } else if (req.headers["x-section"]) {
-      filter.schoolSection = req.headers["x-section"];
+    const ownerId =
+      req.user && req.user.role !== "admin" && req.user.createdBy
+        ? req.user.createdBy
+        : req.userId;
+
+    const conditions = [{ createdBy: ownerId }];
+
+    if (classId) conditions.push({ class: classId });
+    if (status) conditions.push({ status: status });
+    if (search) conditions.push({ name: { $regex: search, $options: "i" } });
+
+    const branchHeader = req.headers["x-branch-id"];
+    if (
+      branchHeader &&
+      branchHeader !== "null" &&
+      branchHeader !== "undefined" &&
+      branchHeader !== "" &&
+      branchHeader !== "all"
+    ) {
+      conditions.push({
+        $or: [
+          { branch: branchHeader },
+          { branch: null },
+          { branch: { $exists: false } },
+        ],
+      });
     }
 
-    const subjects = await Subject.find(filter)
+    let targetSection = null;
+    if (req.user && req.user.role === "teacher") {
+      targetSection = req.user.gender === "female" ? "girls" : "boys";
+    } else if (
+      req.headers["x-section"] &&
+      req.headers["x-section"] !== "all" &&
+      req.headers["x-section"] !== "null" &&
+      req.headers["x-section"] !== "undefined" &&
+      req.headers["x-section"] !== ""
+    ) {
+      targetSection = req.headers["x-section"];
+    }
+
+    if (targetSection) {
+      conditions.push({
+        $or: [
+          { schoolSection: targetSection },
+          { schoolSection: "all" },
+          { schoolSection: null },
+          { schoolSection: { $exists: false } },
+          { schoolSection: "" },
+        ],
+      });
+    }
+
+    const finalFilter = conditions.length === 1 ? conditions[0] : { $and: conditions };
+
+    const subjects = await Subject.find(finalFilter)
       .populate("class", "name section")
       .populate("teacher", "name")
       .sort({ name: 1 });
@@ -34,9 +77,11 @@ export const getAllSubjects = async (req, res) => {
 
 export const getSubjectById = async (req, res) => {
   try {
-    const query = { _id: req.params.id, createdBy: req.userId };
-    if (req.headers["x-branch-id"]) query.branch = req.headers["x-branch-id"];
-    if (req.headers["x-section"]) query.schoolSection = req.headers["x-section"];
+    const ownerId =
+      req.user && req.user.role !== "admin" && req.user.createdBy
+        ? req.user.createdBy
+        : req.userId;
+    const query = { _id: req.params.id, createdBy: ownerId };
     const subject = await Subject.findOne(query)
       .populate("class", "name section")
       .populate("teacher", "name");

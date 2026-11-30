@@ -78,3 +78,4 @@ const classSchema = new mongoose.Schema(
 classSchema.index({ name: 1, section: 1, academicYear: 1, createdBy: 1, branch: 1, schoolSection: 1 }, { unique: true });
 
 export const Class = mongoose.model("Class", classSchema);
+export default Class;

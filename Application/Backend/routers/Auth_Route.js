@@ -2,6 +2,7 @@ import express from "express";
 import {
   SignUp,
   SignIn,
+  ParentSignIn,
   LogOut,
   RefreshAccessToken,
   GetCurrentUser,
@@ -22,6 +23,7 @@ const router = express.Router();
 // ── Public Routes ─────────────────────────────────────────────────
 router.post("/signup",          upload.single("profileImage"), SignUp);
 router.post("/signin",          SignIn);
+router.post("/parent-signin",   ParentSignIn);
 router.post("/logout",          LogOut);
 router.post("/refresh-token",   RefreshAccessToken);
 router.post("/forgot-password", ForgotPassword);
@@ -33,7 +35,15 @@ router.delete("/principals/:id", DeletePrincipal);
 
 // ── Protected Routes (login zaruri) ──────────────────────────────
 router.put ("/me",              protect, upload.single("profileImage"), UpdateMyProfile);
-router.put ("/school-settings",  protect, upload.single("schoolLogo"),   UpdateSchoolSettings);
+router.put(
+  "/school-settings",
+  protect,
+  upload.fields([
+    { name: "schoolLogo", maxCount: 1 },
+    { name: "schoolStamp", maxCount: 1 },
+  ]),
+  UpdateSchoolSettings
+);
 router.get("/me", protect, GetCurrentUser);
 
 export default router;

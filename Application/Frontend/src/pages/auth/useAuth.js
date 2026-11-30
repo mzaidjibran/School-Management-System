@@ -18,6 +18,15 @@ const isTokenExpired = (token) => {
   return decoded.exp * 1000 < Date.now();
 };
 
+const getStoredUser = () => {
+  try {
+    const u = localStorage.getItem("user");
+    return u ? JSON.parse(u) : {};
+  } catch {
+    return {};
+  }
+};
+
 const getAuthState = () => {
   const token = localStorage.getItem("accessToken");
   if (!token || isTokenExpired(token)) {
@@ -41,6 +50,7 @@ const getAuthState = () => {
       userName: null,
       userEmail: null,
       userImage: null,
+      userObj: {},
     };
   }
 
@@ -51,6 +61,7 @@ const getAuthState = () => {
     userName: localStorage.getItem("userName"),
     userEmail: localStorage.getItem("userEmail"),
     userImage: localStorage.getItem("userImage"),
+    userObj: getStoredUser(),
   };
 };
 
@@ -69,6 +80,20 @@ export const useAuth = () => {
     };
   }, []);
 
+  useEffect(() => {
+    const u = authState.userObj || {};
+    const sName = u.schoolName || "";
+    if (sName && sName.trim()) {
+      document.title = `${sName.trim()} — EasySMS`;
+    } else {
+      document.title = "EasySMS — Smart School ERP";
+    }
+    const brandColor = u.schoolBrandColor || "#1a446c";
+    document.documentElement.style.setProperty("--school-brand", brandColor);
+  }, [authState]);
+
+  const u = authState.userObj || {};
+
   return {
     isLoggedIn: !!authState.token,
     token: authState.token,
@@ -81,29 +106,16 @@ export const useAuth = () => {
     isEmployee: authState.userRole === "employee",
     isTeacher: authState.userRole === "teacher",
     isStudent: authState.userRole === "student",
-    assignedPages: (() => {
-      try {
-        const u = localStorage.getItem("user");
-        return u ? JSON.parse(u).assignedPages || [] : [];
-      } catch {
-        return [];
-      }
-    })(),
-    schoolName: (() => {
-      try {
-        const u = localStorage.getItem("user");
-        return u ? JSON.parse(u).schoolName || "" : "";
-      } catch {
-        return "";
-      }
-    })(),
-    schoolLogo: (() => {
-      try {
-        const u = localStorage.getItem("user");
-        return u ? JSON.parse(u).schoolLogo || "" : "";
-      } catch {
-        return "";
-      }
-    })(),
+    isParent: authState.userRole === "parent",
+    assignedPages: u.assignedPages || [],
+    schoolName: u.schoolName || "",
+    schoolLogo: u.schoolLogo || "",
+    schoolAddress: u.schoolAddress || "",
+    schoolPhone: u.schoolPhone || "",
+    schoolEmail: u.schoolEmail || "",
+    schoolStamp: u.schoolStamp || "",
+    schoolBrandColor: u.schoolBrandColor || "#1a446c",
+    siblingDiscountPercent:
+      typeof u.siblingDiscountPercent === "number" ? u.siblingDiscountPercent : 10,
   };
 };

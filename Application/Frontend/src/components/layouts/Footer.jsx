@@ -12,7 +12,7 @@ export default function Footer() {
         <div className="flex flex-col sm:flex-row justify-between items-center gap-3 text-xs text-slate-500">
           {/* Left: School branding */}
           <div className="flex items-center gap-2.5">
-            <div className="w-6 h-6 rounded bg-slate-900 text-white flex items-center justify-center font-semibold text-xs overflow-hidden shrink-0">
+            <div className="w-6 h-6 rounded-full bg-slate-900 text-white flex items-center justify-center font-semibold text-xs overflow-hidden shrink-0">
               {schoolLogo ? (
                 <img
                   src={schoolLogo.startsWith("http") ? schoolLogo : `${API_BASE}${schoolLogo}`}
@@ -20,7 +20,11 @@ export default function Footer() {
                   className="w-full h-full object-cover"
                 />
               ) : (
-                <span>{(schoolName || "S")[0].toUpperCase()}</span>
+                <img
+                  src="/easysms-logo.svg"
+                  alt="EasySMS Logo"
+                  className="w-full h-full object-cover"
+                />
               )}
             </div>
             <span className="font-medium text-slate-800">

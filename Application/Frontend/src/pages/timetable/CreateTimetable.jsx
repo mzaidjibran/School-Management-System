@@ -13,14 +13,42 @@ import {
   FaTrash,
   FaChevronLeft,
   FaChevronRight,
+  FaExclamationTriangle,
 } from "react-icons/fa";
 import {
   createOrUpdateTimetable,
   getClassTimetable,
+  getAllTimetables,
 } from "../../Api/TimeTable_Api.js";
 import { getAllClasses } from "../../Api/Class_Api.js";
 import { getAllSubjects } from "../../Api/Subject_Api.js";
 import { getAllTeachers } from "../../Api/Teacher_Api.js";
+
+// Helper to convert time strings ("09:00", "09:00 AM", "01:30 PM", "14:00") to minutes from midnight
+const parseTimeToMinutes = (timeStr) => {
+  if (!timeStr) return null;
+  const str = String(timeStr).trim();
+  const match = str.match(/^(\d{1,2}):(\d{2})\s*(AM|PM)?$/i);
+  if (!match) return null;
+  let hours = parseInt(match[1], 10);
+  const minutes = parseInt(match[2], 10);
+  const meridiem = match[3] ? match[3].toUpperCase() : null;
+
+  if (meridiem === "PM" && hours < 12) hours += 12;
+  if (meridiem === "AM" && hours === 12) hours = 0;
+
+  return hours * 60 + minutes;
+};
+
+// Returns true if [startA, endA] overlaps with [startB, endB]
+const timesOverlap = (startA, endA, startB, endB) => {
+  const sA = parseTimeToMinutes(startA);
+  const eA = parseTimeToMinutes(endA);
+  const sB = parseTimeToMinutes(startB);
+  const eB = parseTimeToMinutes(endB);
+  if (sA === null || eA === null || sB === null || eB === null) return false;
+  return sA < eB && sB < eA;
+};
 
 const DAYS = [
   "Monday",
@@ -100,7 +128,7 @@ const printStyles = `
   }
 `;
 
-const CellEditor = ({ cell, day, slot, subjects, teachers, onChange }) => {
+const CellEditor = ({ cell, day, slot, subjects, teachers, onChange, conflict }) => {
   const selCls =
     "w-full px-2 py-1.5 text-xs border border-slate-200 rounded-md bg-white focus:outline-none focus:ring-1 focus:ring-indigo-300";
   return (
@@ -120,7 +148,7 @@ const CellEditor = ({ cell, day, slot, subjects, teachers, onChange }) => {
       <select
         value={cell.teacher}
         onChange={(e) => onChange(day, slot, "teacher", e.target.value)}
-        className={selCls}
+        className={`${selCls} ${conflict ? "border-rose-400 bg-rose-50/50 text-rose-900 font-semibold" : ""}`}
       >
         <option value="">— Teacher</option>
         {teachers.map((t) => (
@@ -129,6 +157,15 @@ const CellEditor = ({ cell, day, slot, subjects, teachers, onChange }) => {
           </option>
         ))}
       </select>
+      {conflict && (
+        <div
+          className="text-[10px] text-rose-700 bg-rose-50 border border-rose-200 rounded px-1.5 py-1 font-medium flex items-center gap-1 shadow-2xs"
+          title={`Conflict: Teacher is already scheduled in ${conflict.conflictingClass} (${conflict.time})`}
+        >
+          <FaExclamationTriangle className="text-rose-500 shrink-0 text-[10px]" />
+          <span className="truncate font-semibold">Busy: {conflict.conflictingClass} ({conflict.time})</span>
+        </div>
+      )}
       <input
         type="text"
         value={cell.room}
@@ -165,22 +202,53 @@ export default function CreateTimetable() {
   const [allSubjects, setAllSubjects] = useState([]);
   const [filteredSubjects, setFilteredSubjects] = useState([]);
   const [teachers, setTeachers] = useState([]);
+  const [existingTimetables, setExistingTimetables] = useState([]);
   const [loadingDropdowns, setLoadingDropdowns] = useState(true);
+
+  // Check if a teacher is already scheduled in another class on the same day and slot
+  const getConflict = (day, slot, teacherId) => {
+    if (!teacherId || !form.classId) return null;
+    const [slotStart, slotEnd] = slot.split("-");
+    for (const tt of existingTimetables) {
+      const otherClassId = String(tt.class?._id || tt.class);
+      if (otherClassId === String(form.classId)) continue;
+      if (tt.day !== day) continue;
+
+      for (const p of tt.periods || []) {
+        const pTeacherId = String(p.teacher?._id || p.teacher);
+        if (pTeacherId === String(teacherId)) {
+          if (timesOverlap(slotStart, slotEnd, p.startTime, p.endTime)) {
+            const clsName = tt.class?.name
+              ? `${tt.class.name}${tt.class.section ? ` (${tt.class.section})` : ""}`
+              : "another class";
+            return {
+              conflictingClass: clsName,
+              time: `${p.startTime}-${p.endTime}`,
+              subject: p.subject,
+            };
+          }
+        }
+      }
+    }
+    return null;
+  };
 
   useEffect(() => {
     const fetchDropdowns = async () => {
       setLoadingDropdowns(true);
       try {
-        const [classRes, subjectRes, teacherRes] = await Promise.all([
+        const [classRes, subjectRes, teacherRes, ttRes] = await Promise.all([
           getAllClasses(),
           getAllSubjects(),
           getAllTeachers(),
+          getAllTimetables().catch(() => ({ timetables: [] })),
         ]);
         setClasses(classRes.data || []);
         const subs = subjectRes.data || [];
         setAllSubjects(subs);
         setFilteredSubjects(subs);
         setTeachers(teacherRes.data || []);
+        setExistingTimetables(ttRes.timetables || ttRes.data || []);
       } catch (err) {
         toast.error("Dropdowns load error: " + err.message);
       } finally {
@@ -328,13 +396,36 @@ export default function CreateTimetable() {
       toast.error("No subjects assigned");
       return;
     }
+
+    // ── Check client-side teacher conflicts before hitting server ──
+    for (const day of DAYS) {
+      for (const slot of slots) {
+        const cell = timetable[day]?.[slot];
+        if (cell && cell.subject && cell.teacher) {
+          const conflict = getConflict(day, slot, cell.teacher);
+          if (conflict) {
+            const teacherObj = teachers.find((t) => t._id === cell.teacher);
+            const tName = teacherObj?.name || "The teacher";
+            toast.error(
+              `Schedule Conflict: ${tName} is already assigned to ${conflict.conflictingClass} on ${day} (${conflict.time}). A teacher cannot be scheduled for two different classes at the same time.`,
+              { duration: 7000 }
+            );
+            return;
+          }
+        }
+      }
+    }
+
     setLoading(true);
     try {
-      await Promise.all(entries.map((entry) => createOrUpdateTimetable(entry)));
+      for (const entry of entries) {
+        await createOrUpdateTimetable(entry);
+      }
       toast.success("Timetable saved successfully!");
       navigate("/timetable");
     } catch (err) {
-      toast.error("Save error: " + err.message);
+      const msg = err.response?.data?.message || err.message || "Failed to save timetable";
+      toast.error(msg, { duration: 7000 });
     } finally {
       setLoading(false);
     }
@@ -626,10 +717,11 @@ export default function CreateTimetable() {
                         teacher: "",
                         room: "",
                       };
+                      const conflict = getConflict(day, slot, cell.teacher);
                       return (
                         <td
                           key={day}
-                          className={`py-1.5 px-1.5 align-top ${cell.subject ? "bg-indigo-50/40" : ""}`}
+                          className={`py-1.5 px-1.5 align-top ${conflict ? "bg-rose-50/50" : cell.subject ? "bg-indigo-50/40" : ""}`}
                         >
                           <div className="space-y-1">
                             <select
@@ -661,7 +753,7 @@ export default function CreateTimetable() {
                                   e.target.value,
                                 )
                               }
-                              className={cellSelect}
+                              className={`${cellSelect} ${conflict ? "border-rose-400 bg-rose-50/50 text-rose-900 font-semibold" : ""}`}
                             >
                               <option value="">— Teacher</option>
                               {teachers.map((t) => (
@@ -670,6 +762,15 @@ export default function CreateTimetable() {
                                 </option>
                               ))}
                             </select>
+                            {conflict && (
+                              <div
+                                className="text-[10px] text-rose-700 bg-rose-50 border border-rose-200 rounded px-1.5 py-0.5 mt-1 font-medium flex items-center gap-1 shadow-2xs"
+                                title={`Conflict: Teacher is already scheduled in ${conflict.conflictingClass} (${conflict.time})`}
+                              >
+                                <FaExclamationTriangle className="text-rose-500 shrink-0 text-[9px]" />
+                                <span className="truncate font-semibold">Busy: {conflict.conflictingClass}</span>
+                              </div>
+                            )}
                             <input
                               type="text"
                               value={cell.room}
@@ -776,6 +877,7 @@ export default function CreateTimetable() {
                       subjects={filteredSubjects}
                       teachers={teachers}
                       onChange={handleCellChange}
+                      conflict={getConflict(DAYS[activeDay], slot, cell.teacher)}
                     />
                   </div>
                 );

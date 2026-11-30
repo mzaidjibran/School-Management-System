@@ -68,7 +68,7 @@ export default function StudentTimetable() {
           <style>
             @page { size: landscape; margin: 12mm; }
             body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; margin: 0; color: #1e293b; }
-            .header { display: flex; align-items: center; justify-content: space-between; border-bottom: 2px solid #326080; padding-bottom: 12px; margin-bottom: 12px; }
+            .header { display: flex; align-items: center; justify-content: space-between; border-bottom: 2px solid #0f172a; padding-bottom: 12px; margin-bottom: 12px; }
             .school-brand { display: flex; align-items: center; gap: 12px; }
             .school-logo { width: 48px; height: 48px; object-fit: contain; border-radius: 6px; }
             .school-name { font-size: 18px; font-weight: 800; color: #0f172a; margin: 0; }
@@ -77,8 +77,8 @@ export default function StudentTimetable() {
             .class-badge { background: #f1f5f9; padding: 6px 12px; border-radius: 6px; display: inline-flex; gap: 16px; font-size: 12px; margin-bottom: 12px; font-weight: 600; }
             table { width: 100%; border-collapse: collapse; font-size: 11px; }
             th, td { border: 1px solid #cbd5e1; padding: 8px 6px; text-align: left; vertical-align: top; }
-            th { background: #326080; color: #ffffff; font-weight: 700; text-align: center; }
-            .slot-col { font-weight: bold; background: #f8fafc; text-align: center; color: #326080; }
+            th { background: #0f172a; color: #ffffff; font-weight: 700; text-align: center; }
+            .slot-col { font-weight: bold; background: #f8fafc; text-align: center; color: #0f172a; }
             .subj { font-weight: bold; color: #0f172a; font-size: 11px; }
             .teacher { font-size: 10px; color: #64748b; margin-top: 2px; }
             .room { font-size: 9px; color: #94a3b8; }
@@ -190,7 +190,7 @@ export default function StudentTimetable() {
 
         <button
           onClick={handlePrint}
-          className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold bg-[#326080] hover:bg-[#254961] text-white shadow-xs transition cursor-pointer"
+          className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-900 hover:bg-slate-800 text-white shadow-xs transition cursor-pointer"
         >
           <Printer size={15} /> Print Timetable
         </button>
@@ -206,7 +206,7 @@ export default function StudentTimetable() {
               onClick={() => setSelectedDay(day)}
               className={`px-4 py-2 rounded-xl text-xs font-bold transition whitespace-nowrap ${
                 isSelected
-                  ? "bg-[#326080] text-white shadow-xs"
+                  ? "bg-slate-900 text-white shadow-xs"
                   : "bg-white text-slate-600 hover:bg-slate-100 border border-slate-200"
               }`}
             >
@@ -220,7 +220,7 @@ export default function StudentTimetable() {
       <div className="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-xs">
         <div className="flex items-center justify-between mb-4 pb-3 border-b border-slate-100">
           <div className="flex items-center gap-2">
-            <Clock className="w-4 h-4 text-[#326080]" />
+            <Clock className="w-4 h-4 text-slate-900" />
             <h3 className="font-bold text-slate-800 text-sm">
               {selectedDay} Schedule ({periods.length} Periods)
             </h3>
@@ -236,10 +236,10 @@ export default function StudentTimetable() {
             {periods.map((p, idx) => (
               <div
                 key={idx}
-                className="p-4 rounded-xl border border-slate-200/80 bg-slate-50/60 hover:bg-white hover:border-[#326080]/40 hover:shadow-xs transition space-y-2"
+                className="p-4 rounded-xl border border-slate-200/80 bg-slate-50/60 hover:bg-white hover:border-slate-300 hover:shadow-xs transition space-y-2"
               >
                 <div className="flex items-center justify-between">
-                  <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-[#326080]/10 text-[#326080]">
+                  <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-slate-100 text-slate-900">
                     Period {p.periodNumber || idx + 1}
                   </span>
                   <span className="text-xs font-bold text-slate-600">
@@ -248,7 +248,7 @@ export default function StudentTimetable() {
                 </div>
 
                 <div className="text-base font-extrabold text-slate-800 flex items-center gap-2">
-                  <BookOpen size={16} className="text-[#326080]" />
+                  <BookOpen size={16} className="text-slate-900" />
                   <span>{p.subject}</span>
                 </div>
 

@@ -28,7 +28,7 @@ export const createClass = async (request, response) => {
       return response.status(409).json({
         success: false,
         error: true,
-        message: "Yeh class already exist karti hai",
+        message: "This class already exists.",
       });
     }
     response.status(500).json({
@@ -50,15 +50,31 @@ export const getAllClasses = async (request, response) => {
     if (request.headers["x-branch-id"]) filter.branch = request.headers["x-branch-id"];
     
     if (request.user && request.user.role === "teacher") {
-      filter.schoolSection = request.user.gender === "female" ? "girls" : "boys";
+      const teacherSec = request.user.gender === "female" ? "girls" : "boys";
+      filter.$or = [
+        { schoolSection: teacherSec },
+        { schoolSection: null },
+        { schoolSection: { $exists: false } },
+        { schoolSection: "all" },
+        { schoolSection: "" },
+      ];
     } else {
       const sectionParam = request.query.schoolSection || request.query.section;
-      if (sectionParam) {
-        if (sectionParam !== "all") {
-          filter.schoolSection = sectionParam;
-        }
-      } else if (request.headers["x-section"]) {
-        filter.schoolSection = request.headers["x-section"];
+      const targetSec =
+        sectionParam && sectionParam !== "all"
+          ? sectionParam
+          : !sectionParam && request.headers["x-section"] && request.headers["x-section"] !== "all"
+          ? request.headers["x-section"]
+          : null;
+
+      if (targetSec) {
+        filter.$or = [
+          { schoolSection: targetSec },
+          { schoolSection: null },
+          { schoolSection: { $exists: false } },
+          { schoolSection: "all" },
+          { schoolSection: "" },
+        ];
       }
     }
 

@@ -192,6 +192,7 @@ export default function MarkAttendance() {
               >
                 <option value="girls">Girls</option>
                 <option value="boys">Boys</option>
+                <option value="all">All Sections / Combined</option>
               </select>
             </div>
             <div>
@@ -208,10 +209,10 @@ export default function MarkAttendance() {
                   {loadingClasses ? "Loading classes..." : "-- Select Class --"}
                 </option>
                 {classes
-                  .filter((c) => c.schoolSection === selectedSection)
+                  .filter((c) => !c.schoolSection || c.schoolSection === "all" || selectedSection === "all" || c.schoolSection === selectedSection)
                   .map((c) => (
                     <option key={c._id} value={c._id}>
-                      {c.name} — Section {c.section}
+                      {c.name} — Section {c.section} {c.schoolSection && c.schoolSection !== "all" ? `(${c.schoolSection})` : ""}
                     </option>
                   ))}
               </select>
@@ -231,42 +232,61 @@ export default function MarkAttendance() {
         </div>
 
         {selectedClass && students.length > 0 && (
-          <div className="grid grid-cols-2 sm:grid-cols-5 gap-3 mb-6">
-            {[
-              {
-                label: "Total",
-                value: students.length,
-                cls: "bg-white text-slate-800",
-              },
-              {
-                label: "Present",
-                value: counts.Present,
-                cls: "bg-emerald-50 text-emerald-700",
-              },
-              {
-                label: "Absent",
-                value: counts.Absent,
-                cls: "bg-rose-50 text-rose-700",
-              },
-              {
-                label: "Leave",
-                value: counts.Leave,
-                cls: "bg-amber-50 text-amber-700",
-              },
-              {
-                label: "Late",
-                value: counts.Late,
-                cls: "bg-blue-50 text-blue-700",
-              },
-            ].map((card) => (
-              <div
-                key={card.label}
-                className={`${card.cls} rounded p-3 text-center shadow-sm border border-slate-100`}
-              >
-                <p className="text-xs opacity-70">{card.label}</p>
-                <p className="text-xl font-bold">{card.value}</p>
-              </div>
-            ))}
+          <div className="bg-white rounded-xl border border-slate-200/90 shadow-2xs overflow-hidden mb-6">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 divide-y sm:divide-y-0 sm:divide-x divide-slate-100">
+              {[
+                {
+                  label: "Total Students",
+                  value: students.length,
+                  subtext: "Registered in class",
+                  subtextColor: "text-slate-500 font-normal",
+                  icon: "M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z",
+                },
+                {
+                  label: "Present",
+                  value: counts.Present,
+                  subtext: "Marked present",
+                  subtextColor: "text-emerald-600 font-semibold",
+                  icon: "M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z",
+                },
+                {
+                  label: "Absent",
+                  value: counts.Absent,
+                  subtext: counts.Absent > 0 ? "Absent today" : "No absentees",
+                  subtextColor: counts.Absent > 0 ? "text-rose-600 font-semibold" : "text-emerald-600 font-semibold",
+                  icon: "M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z",
+                },
+                {
+                  label: "Leave",
+                  value: counts.Leave,
+                  subtext: "Approved leave",
+                  subtextColor: "text-amber-600 font-semibold",
+                  icon: "M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z",
+                },
+                {
+                  label: "Late",
+                  value: counts.Late,
+                  subtext: "Delayed arrival",
+                  subtextColor: "text-blue-600 font-semibold",
+                  icon: "M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z",
+                },
+              ].map((card) => (
+                <div key={card.label} className="p-3.5 sm:p-4 hover:bg-slate-50/50 transition-colors">
+                  <div className="flex items-center gap-1.5 text-slate-600 font-medium text-xs sm:text-[13px]">
+                    <svg className="w-4 h-4 text-slate-500 stroke-[1.75]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d={card.icon} />
+                    </svg>
+                    <span>{card.label}</span>
+                  </div>
+                  <div className="text-[26px] sm:text-[28px] font-bold text-slate-900 leading-tight tracking-tight my-2">
+                    {card.value}
+                  </div>
+                  <div className={'text-xs flex items-center gap-1 ' + card.subtextColor}>
+                    {card.subtext}
+                  </div>
+                </div>
+              ))}
+            </div>
           </div>
         )}
 
