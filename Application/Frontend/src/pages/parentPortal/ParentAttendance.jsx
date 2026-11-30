@@ -31,7 +31,7 @@ const MONTHS = [
 export default function ParentAttendance() {
   const [searchParams, setSearchParams] = useSearchParams();
   const [selectedChildId, setSelectedChildId] = useState(() =>
-    getInitialChildId(searchParams, false)
+    getInitialChildId(searchParams, false),
   );
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -103,7 +103,8 @@ export default function ParentAttendance() {
           </h1>
           <p className="text-xs sm:text-sm text-slate-500">
             Daily attendance, late arrivals, and approved leave records for{" "}
-            <strong className="text-slate-700">{child.name}</strong> ({child.className}
+            <strong className="text-slate-700">{child.name}</strong> (
+            {child.className}
             {child.section ? `-${child.section}` : ""})
           </p>
         </div>
@@ -115,7 +116,6 @@ export default function ParentAttendance() {
         onSelectChild={handleSelectChild}
       />
 
-      
       <div className="bg-white rounded-xl border border-slate-200/90 shadow-2xs overflow-hidden">
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 divide-y sm:divide-y-0 sm:divide-x divide-slate-100">
           <div className="p-3.5 sm:p-4 hover:bg-slate-50/50 transition-colors">
@@ -126,18 +126,25 @@ export default function ParentAttendance() {
             <div className="text-[26px] sm:text-[28px] font-bold text-slate-900 leading-tight tracking-tight my-2">
               {summary.totalDays}
             </div>
-            <div className="text-xs text-slate-500">Rate: {summary.percentage}%</div>
+            <div className="text-xs text-slate-500">
+              Rate: {summary.percentage}%
+            </div>
           </div>
 
           <div className="p-3.5 sm:p-4 hover:bg-slate-50/50 transition-colors">
             <div className="flex items-center gap-1.5 text-slate-600 font-medium text-xs sm:text-[13px]">
-              <CheckCircle2 size={15} className="text-slate-500 stroke-[1.75]" />
+              <CheckCircle2
+                size={15}
+                className="text-slate-500 stroke-[1.75]"
+              />
               <span>Present</span>
             </div>
             <div className="text-[26px] sm:text-[28px] font-bold text-slate-900 leading-tight tracking-tight my-2">
               {summary.presentDays}
             </div>
-            <div className="text-xs font-semibold text-emerald-600">Days attended</div>
+            <div className="text-xs font-semibold text-emerald-600">
+              Days attended
+            </div>
           </div>
 
           <div className="p-3.5 sm:p-4 hover:bg-slate-50/50 transition-colors">
@@ -148,7 +155,9 @@ export default function ParentAttendance() {
             <div className="text-[26px] sm:text-[28px] font-bold text-slate-900 leading-tight tracking-tight my-2">
               {summary.absentDays}
             </div>
-            <div className="text-xs font-semibold text-rose-600">Unexcused / absent</div>
+            <div className="text-xs font-semibold text-rose-600">
+              Unexcused / absent
+            </div>
           </div>
 
           <div className="p-3.5 sm:p-4 hover:bg-slate-50/50 transition-colors">
@@ -159,7 +168,9 @@ export default function ParentAttendance() {
             <div className="text-[26px] sm:text-[28px] font-bold text-slate-900 leading-tight tracking-tight my-2">
               {summary.lateDays}
             </div>
-            <div className="text-xs font-semibold text-amber-600">Late check-ins</div>
+            <div className="text-xs font-semibold text-amber-600">
+              Late check-ins
+            </div>
           </div>
 
           <div className="p-3.5 sm:p-4 hover:bg-slate-50/50 transition-colors col-span-2 sm:col-span-1">
@@ -170,12 +181,13 @@ export default function ParentAttendance() {
             <div className="text-[26px] sm:text-[28px] font-bold text-slate-900 leading-tight tracking-tight my-2">
               {summary.leaveDays}
             </div>
-            <div className="text-xs font-semibold text-sky-600">Approved leaves</div>
+            <div className="text-xs font-semibold text-sky-600">
+              Approved leaves
+            </div>
           </div>
         </div>
       </div>
 
-      {/* ── Filter & Records Table ── */}
       <div className="bg-white rounded-2xl border border-slate-200/90 shadow-2xs overflow-hidden">
         <div className="p-4 sm:p-5 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="flex items-center gap-2">
@@ -220,7 +232,9 @@ export default function ParentAttendance() {
                       })}
                     </div>
                     {rec.remarks && (
-                      <div className="text-[11px] text-slate-500 truncate">{rec.remarks}</div>
+                      <div className="text-[11px] text-slate-500 truncate">
+                        {rec.remarks}
+                      </div>
                     )}
                   </div>
                 </div>
@@ -238,7 +252,8 @@ export default function ParentAttendance() {
                   )}
                   {rec.status === "late" && (
                     <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-50 text-amber-700 border border-amber-200">
-                      <Clock size={11} /> Late{rec.lateMinutes ? ` (${rec.lateMinutes}m)` : ""}
+                      <Clock size={11} /> Late
+                      {rec.lateMinutes ? ` (${rec.lateMinutes}m)` : ""}
                     </span>
                   )}
                   {rec.status === "leave" && (
