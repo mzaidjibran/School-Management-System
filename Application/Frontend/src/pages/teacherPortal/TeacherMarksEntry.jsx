@@ -45,19 +45,24 @@ export default function TeacherMarksEntry() {
 
   useEffect(() => {
     if (!selectedExamId) return;
+    let cancelled = false;
+    setExamMeta(null);
+    setSheet([]);
     const fetchMarks = async () => {
       try {
         setLoadingSheet(true);
         const res = await getExamMarksSheet(selectedExamId);
+        if (cancelled) return;
         setExamMeta(res.exam || null);
         setSheet(res.data || []);
       } catch (err) {
-        toast.error(err.message || "Failed to load marks sheet");
+        if (!cancelled) toast.error(err.message || "Failed to load marks sheet");
       } finally {
-        setLoadingSheet(false);
+        if (!cancelled) setLoadingSheet(false);
       }
     };
     fetchMarks();
+    return () => { cancelled = true; };
   }, [selectedExamId]);
 
   const calculateGradeAndStatus = (obtained, total, passing) => {

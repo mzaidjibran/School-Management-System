@@ -3,6 +3,16 @@ import { Notification } from "../models/Notification_Model.js";
 // Helper function to create a notification programmatically scoped to owner/principal
 export const createNotificationHelper = async (title, message, type = "system", createdBy = null) => {
   try {
+    const oneMinuteAgo = new Date(Date.now() - 60 * 1000);
+    const existing = await Notification.findOne({
+      createdBy,
+      type,
+      title,
+      message,
+      createdAt: { $gte: oneMinuteAgo },
+    });
+    if (existing) return existing;
+
     const notification = await Notification.create({ title, message, type, createdBy });
     return notification;
   } catch (err) {

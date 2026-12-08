@@ -120,7 +120,7 @@ export default function ExpenseList() {
   const [search, setSearch] = useState("");
   const [categoryFilter, setCategoryFilter] = useState("all");
   const [paymentFilter, setPaymentFilter] = useState("all");
-  const [preset, setPreset] = useState("this_month");
+  const [preset, setPreset] = useState("all");
   const [customStart, setCustomStart] = useState("");
   const [customEnd, setCustomEnd] = useState("");
 
@@ -197,7 +197,7 @@ export default function ExpenseList() {
     setSearch("");
     setCategoryFilter("all");
     setPaymentFilter("all");
-    setPreset("this_month");
+    setPreset("all");
     setCustomStart("");
     setCustomEnd("");
     setPagination((prev) => ({ ...prev, page: 1 }));

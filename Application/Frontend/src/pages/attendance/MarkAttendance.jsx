@@ -55,7 +55,7 @@ export default function MarkAttendance() {
   const [success, setSuccess] = useState(false);
   const [apiError, setApiError] = useState("");
   const [selectedSection, setSelectedSection] = useState(
-    localStorage.getItem("activeSection") || "girls",
+    localStorage.getItem("activeSection") || "all",
   );
 
   useEffect(() => {

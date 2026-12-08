@@ -11,6 +11,11 @@ import Leave from "../models/Leave_Model.js";
 import Notice from "../models/Notice_Model.js";
 import { buildPortalNoticeFilter } from "../utils/noticeFilter.js";
 import { createNotificationHelper } from "./Notification_Controller.js";
+import {
+  computeNetFee,
+  resolveFeeStatus,
+  syncFeeStatuses,
+} from "../utils/feeStatusHelper.js";
 
 const normalizePhone = (phone = "") => {
   const digits = String(phone || "").replace(/\D/g, "");
@@ -33,12 +38,6 @@ const normalizeAssetUrl = (val) => {
   if (val.startsWith("/image/")) return val;
   return `/image/${val.split(/[\\/]/).pop()}`;
 };
-
-const computeNetFee = (f) =>
-  Math.max(
-    0,
-    (Number(f.amount) || 0) + (Number(f.fine) || 0) - (Number(f.discount) || 0)
-  );
 
 const formatChildSelectorItem = (s) => ({
   id: String(s._id),
@@ -256,6 +255,8 @@ export const getParentOverview = async (req, res) => {
       ...new Set(children.map((c) => c.currentClass?._id || c.currentClass).filter(Boolean)),
     ];
 
+    await syncFeeStatuses(schoolOwnerId);
+
     const [attendanceAll, resultsAll, feesAll, homeworkAll, noticesList] =
       childIds.length > 0
         ? await Promise.all([
@@ -324,7 +325,7 @@ export const getParentOverview = async (req, res) => {
         cPaid += paid;
         cPending += rem;
         cDiscount += Number(f.discount) || 0;
-        if (rem > 0 && f.status !== "paid") cPendingCount += 1;
+        if (rem > 0 && resolveFeeStatus(f) !== "paid") cPendingCount += 1;
       });
       combinedTotalFee += cTotal;
       combinedPaidFee += cPaid;
@@ -404,6 +405,7 @@ export const getParentOverview = async (req, res) => {
       const paid = Number(f.paidAmount) || 0;
       return {
         ...f,
+        status: resolveFeeStatus(f),
         netAmount: net,
         balance: Math.max(0, net - paid),
         childName: childInfo.name || "Student",
@@ -649,8 +651,10 @@ export const getParentFees = async (req, res) => {
         .json({ success: false, error: true, message: ctx.errorMessage });
     }
 
-    const { children, branding, familyCodes } = ctx;
+    const { schoolOwnerId, children, branding, familyCodes } = ctx;
     const requested = req.query.studentId || req.query.childId;
+
+    await syncFeeStatuses(schoolOwnerId);
 
     let targetChildren = children;
     if (requested && requested !== "all") {
@@ -699,6 +703,7 @@ export const getParentFees = async (req, res) => {
       const cInfo = childLookup[String(f.student)] || {};
       return {
         ...f,
+        status: resolveFeeStatus(f),
         netAmount: net,
         balance,
         studentName: cInfo.name || "Student",

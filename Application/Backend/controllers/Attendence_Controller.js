@@ -35,9 +35,22 @@ export const markAttendance = async (request, response) => {
         });
         if (!studentExists) continue;
 
-        const branchId = request.headers["x-branch-id"] || rec.branch || null;
+        const branchId =
+          request.headers["x-branch-id"] &&
+          request.headers["x-branch-id"] !== "all" &&
+          request.headers["x-branch-id"] !== "null"
+            ? request.headers["x-branch-id"]
+            : rec.branch || studentExists.branch || null;
+        const rawSec =
+          rec.schoolSection ||
+          rec.section ||
+          request.headers["x-section"] ||
+          studentExists.schoolSection ||
+          null;
         const sectionId =
-          request.headers["x-section"] || rec.schoolSection || null;
+          rawSec === "girls" || rawSec === "boys"
+            ? rawSec
+            : studentExists.schoolSection || null;
 
         const markedDate = new Date(rec.date);
         markedDate.setUTCHours(12, 0, 0, 0); // standard midday UTC timestamp
@@ -208,10 +221,17 @@ export const getAttendanceByStudent = async (request, response) => {
     }
 
     const filter = { student: studentId };
-    if (request.headers["x-branch-id"])
-      filter.branch = request.headers["x-branch-id"];
-    if (request.headers["x-section"])
-      filter.schoolSection = request.headers["x-section"];
+    const branchHdr = request.headers["x-branch-id"];
+    if (branchHdr && branchHdr !== "all" && branchHdr !== "null" && branchHdr !== "undefined")
+      filter.branch = branchHdr;
+    const secHdr = request.headers["x-section"];
+    if (secHdr === "boys" || secHdr === "girls") {
+      filter.$or = [
+        { schoolSection: secHdr },
+        { schoolSection: null },
+        { schoolSection: { $exists: false } },
+      ];
+    }
 
     // Agar month aur year diya ho to filter karo
     if (month && year) {
@@ -316,13 +336,13 @@ export const getTodayAttendanceSummary = async (request, response) => {
         ? request.user.createdBy
         : request.userId;
     const studentQuery = { createdBy: ownerId };
-    if (request.headers["x-branch-id"])
+    if (request.headers["x-branch-id"] && request.headers["x-branch-id"] !== "all")
       studentQuery.branch = request.headers["x-branch-id"];
 
     if (request.user && request.user.role === "teacher") {
       studentQuery.schoolSection =
         request.user.gender === "female" ? "girls" : "boys";
-    } else if (request.headers["x-section"]) {
+    } else if (request.headers["x-section"] === "boys" || request.headers["x-section"] === "girls") {
       studentQuery.schoolSection = request.headers["x-section"];
     }
 
@@ -332,13 +352,13 @@ export const getTodayAttendanceSummary = async (request, response) => {
       student: { $in: studentIds },
       date: { $gte: start, $lte: end },
     };
-    if (request.headers["x-branch-id"])
+    if (request.headers["x-branch-id"] && request.headers["x-branch-id"] !== "all")
       attendanceQuery.branch = request.headers["x-branch-id"];
 
     if (request.user && request.user.role === "teacher") {
       attendanceQuery.schoolSection =
         request.user.gender === "female" ? "girls" : "boys";
-    } else if (request.headers["x-section"]) {
+    } else if (request.headers["x-section"] === "boys" || request.headers["x-section"] === "girls") {
       attendanceQuery.schoolSection = request.headers["x-section"];
     }
 

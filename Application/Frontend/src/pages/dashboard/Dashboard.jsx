@@ -246,7 +246,9 @@ export default function Dashboard() {
           });
         }
 
-        const fetchedNotices = noticeData?.notices || noticeData?.data || [];
+        const fetchedNotices = (noticeData?.notices || noticeData?.data || []).filter(
+          (n) => n.status === "published"
+        );
         setNotices(fetchedNotices.slice(0, 3));
 
         const fetchedFees = (feeData?.data || []).filter((f) => f.student);
@@ -289,7 +291,10 @@ export default function Dashboard() {
         if (studData?.data) {
           const groupedStuds = {};
           studData.data.forEach(student => {
-            const className = student.currentClass?.name || "Unassigned";
+            const cObj = student.currentClass;
+            const className = cObj?.name
+              ? (cObj.section ? `${cObj.name} (${cObj.section})` : cObj.name)
+              : "Unassigned";
             if (!groupedStuds[className]) {
               groupedStuds[className] = 0;
             }
@@ -298,8 +303,7 @@ export default function Dashboard() {
           
           const formattedStuds = Object.entries(groupedStuds)
             .map(([name, count]) => ({ name, count }))
-            .sort((a, b) => b.count - a.count)
-            .slice(0, 6);
+            .sort((a, b) => b.count - a.count);
           setEnrollmentChartData(formattedStuds);
         }
 

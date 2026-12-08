@@ -41,8 +41,7 @@ const expenseSchema = new mongoose.Schema(
     },
     voucherNumber: {
       type: String,
-      unique: true,
-      sparse: true,
+      trim: true,
     },
     paidTo: {
       type: String,
@@ -87,6 +86,10 @@ const expenseSchema = new mongoose.Schema(
 expenseSchema.index({ createdBy: 1, date: -1 });
 expenseSchema.index({ createdBy: 1, category: 1 });
 expenseSchema.index({ branch: 1 });
+expenseSchema.index(
+  { voucherNumber: 1, createdBy: 1 },
+  { unique: true, partialFilterExpression: { voucherNumber: { $type: "string" } } }
+);
 
 export const Expense = mongoose.model("Expense", expenseSchema);
 export default Expense;

@@ -23,6 +23,7 @@ import {
 
 export default function StudentIDCards() {
   const { schoolName, schoolLogo, schoolAddress, schoolStamp, schoolBrandColor } = useAuth();
+  const API_BASE = import.meta.env.VITE_API_BASE || "http://localhost:5000";
   const displayStamp = schoolStamp ? (schoolStamp.startsWith("http") ? schoolStamp : `${API_BASE}${schoolStamp}`) : "";
   const [students, setStudents] = useState([]);
   const [classes, setClasses] = useState([]);
@@ -33,7 +34,26 @@ export default function StudentIDCards() {
   const [qrCodes, setQrCodes] = useState({});
   const [cardOrientation, setCardOrientation] = useState("vertical"); // "vertical" | "horizontal"
 
-  const API_BASE = import.meta.env.VITE_API_BASE || "http://localhost:5000";
+  const getStudentName = (st) =>
+    st?.Name || st?.name || `${st?.firstName || ""} ${st?.lastName || ""}`.trim() || "Student";
+  const getStudentFather = (st) => st?.fatherName || st?.guardian?.name || "";
+  const getStudentClassObj = (st) =>
+    typeof st?.currentClass === "object" && st?.currentClass
+      ? st.currentClass
+      : typeof st?.class === "object" && st?.class
+      ? st.class
+      : null;
+  const getStudentClassId = (st) =>
+    getStudentClassObj(st)?._id || (typeof st?.currentClass === "string" ? st.currentClass : "");
+  const getStudentClassLabel = (st) => {
+    const clsObj = getStudentClassObj(st);
+    if (clsObj?.name) {
+      return `${clsObj.name}${clsObj.section ? ` (${clsObj.section})` : ""}`;
+    }
+    if (typeof st?.class === "string" && st.class.trim()) return st.class;
+    return "Standard Class";
+  };
+
   const displayLogo = schoolLogo
     ? schoolLogo.startsWith("http")
       ? schoolLogo
@@ -44,11 +64,11 @@ export default function StudentIDCards() {
     try {
       setLoading(true);
       const [stRes, clsRes] = await Promise.all([
-        getAllStudents(),
-        getAllClasses(),
+        getAllStudents({ section: localStorage.getItem("activeSection") || "all" }),
+        getAllClasses({ section: "all" }),
       ]);
-      const stList = Array.isArray(stRes) ? stRes : stRes.data || [];
-      const clsList = Array.isArray(clsRes) ? clsRes : clsRes.data || [];
+      const stList = Array.isArray(stRes) ? stRes : stRes.data || stRes.students || [];
+      const clsList = Array.isArray(clsRes) ? clsRes : clsRes.data || clsRes.classes || [];
       setStudents(stList);
       setClasses(clsList);
 
@@ -68,12 +88,16 @@ export default function StudentIDCards() {
 
   // Filter students based on class & search
   const filteredStudents = students.filter((s) => {
-    const sClassId = s.class?._id || s.class;
-    const matchesClass = selectedClass === "all" || sClassId === selectedClass;
+    const sClassId = getStudentClassId(s);
+    const sName = getStudentName(s).toLowerCase();
+    const sFather = getStudentFather(s).toLowerCase();
+    const q = search.toLowerCase();
+    const matchesClass = selectedClass === "all" || String(sClassId) === String(selectedClass);
     const matchesSearch =
-      s.name?.toLowerCase().includes(search.toLowerCase()) ||
-      s.rollNumber?.toLowerCase().includes(search.toLowerCase()) ||
-      s.fatherName?.toLowerCase().includes(search.toLowerCase());
+      !q ||
+      sName.includes(q) ||
+      s.rollNumber?.toLowerCase().includes(q) ||
+      sFather.includes(q);
     return matchesClass && matchesSearch;
   });
 
@@ -298,7 +322,7 @@ export default function StudentIDCards() {
                   {isSelected ? <CheckSquare size={14} /> : <Square size={14} className="text-slate-300" />}
                 </div>
                 <div className="truncate">
-                  <div className="font-bold truncate text-[11px]">{st.name}</div>
+                  <div className="font-bold truncate text-[11px]">{getStudentName(st)}</div>
                   <div className="text-[10px] text-slate-400">Roll #{st.rollNumber || "—"}</div>
                 </div>
               </button>
@@ -327,9 +351,9 @@ export default function StudentIDCards() {
           >
             {selectedStudentsList.map((st) => {
               const qr = qrCodes[st._id];
-              const stClass = st.class?.name
-                ? `${st.class.name}${st.class.section ? ` (${st.class.section})` : ""}`
-                : "Standard Class";
+              const stName = getStudentName(st);
+              const stFather = getStudentFather(st);
+              const stClass = getStudentClassLabel(st);
 
               const studentPhoto = st.image || st.profileImage || st.photo;
 
@@ -370,7 +394,7 @@ export default function StudentIDCards() {
                         {studentPhoto ? (
                           <img
                             src={studentPhoto}
-                            alt={st.name}
+                            alt={stName}
                             className="w-full h-full object-cover"
                           />
                         ) : (
@@ -381,7 +405,7 @@ export default function StudentIDCards() {
                       {/* Info */}
                       <div className="flex-1 text-[11px] space-y-0.5 leading-snug">
                         <div className="font-black text-sm text-slate-900 truncate">
-                          {st.name}
+                          {stName}
                         </div>
                         <div className="text-[10px] font-bold text-emerald-700">
                           Class: {stClass}
@@ -389,9 +413,9 @@ export default function StudentIDCards() {
                         <div className="text-[10px] text-slate-600">
                           <span className="font-semibold">Roll No:</span> {st.rollNumber || "—"}
                         </div>
-                        {st.fatherName && (
+                        {stFather && (
                           <div className="text-[10px] text-slate-600 truncate">
-                            <span className="font-semibold">Father:</span> {st.fatherName}
+                            <span className="font-semibold">Father:</span> {stFather}
                           </div>
                         )}
                         {(st.guardianPhone || st.phone) && (
@@ -454,7 +478,7 @@ export default function StudentIDCards() {
                       {studentPhoto ? (
                         <img
                           src={studentPhoto}
-                          alt={st.name}
+                          alt={stName}
                           className="w-full h-full object-cover"
                         />
                       ) : (
@@ -466,7 +490,7 @@ export default function StudentIDCards() {
                   {/* Student Details */}
                   <div className="px-4 py-2 space-y-1">
                     <h3 className="text-sm font-black text-slate-900 tracking-tight leading-snug">
-                      {st.name}
+                      {stName}
                     </h3>
                     <div className="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200">
                       Class: {stClass}
@@ -476,10 +500,10 @@ export default function StudentIDCards() {
                       <div className="text-slate-500">Roll Number:</div>
                       <div className="font-bold text-slate-900 text-right">{st.rollNumber || "—"}</div>
 
-                      {st.fatherName && (
+                      {stFather && (
                         <>
                           <div className="text-slate-500 truncate">Father Name:</div>
-                          <div className="font-semibold text-slate-800 text-right truncate">{st.fatherName}</div>
+                          <div className="font-semibold text-slate-800 text-right truncate">{stFather}</div>
                         </>
                       )}
 

@@ -273,12 +273,16 @@ export default function Login() {
     setDevVerified(false);
   }
 
+  const [loginError, setLoginError] = useState("");
+
   function handleChange(e) {
+    if (loginError) setLoginError("");
     setForm((prev) => ({ ...prev, [e.target.name]: e.target.value }));
   }
 
   async function handleSubmit(e) {
     e.preventDefault();
+    setLoginError("");
     setLoading(true);
     try {
       const rawIdentifier = String(form.email || "").trim();
@@ -288,7 +292,7 @@ export default function Login() {
       const result =
         activeRoleTab === "parent" || (activeRoleTab === "all" && looksLikeCnic)
           ? await parentSignIn(rawIdentifier, form.password)
-          : await signIn(rawIdentifier, form.password);
+          : await signIn(rawIdentifier, form.password, activeRoleTab);
 
       toast.success(`Welcome back, ${result.Name || "User"}!`);
       if (result.role === "parent") {
@@ -301,7 +305,9 @@ export default function Login() {
         navigate("/");
       }
     } catch (err) {
-      toast.error(err.message || "Login failed");
+      const msg = err.message || "Login failed";
+      setLoginError(msg);
+      toast.error(msg);
     } finally {
       setLoading(false);
     }
@@ -680,6 +686,15 @@ export default function Login() {
                     Forgot Password?
                   </button>
                 </div>
+
+                {loginError && (
+                  <div
+                    role="alert"
+                    className="mb-3 px-3 py-2 rounded-lg bg-rose-50 border border-rose-200 text-rose-700 text-xs font-medium"
+                  >
+                    {loginError}
+                  </div>
+                )}
 
                 {/* Sign In Primary Pill Button */}
                 <button

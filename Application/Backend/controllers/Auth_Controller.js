@@ -373,7 +373,7 @@ export const SignIn = async (request, response) => {
     if (request.body?.loginType === "parent") {
       return ParentSignIn(request, response);
     }
-    const { email, password } = request.body;
+    const { email, password, expectedRole } = request.body;
 
     if (!email || !password)
       return response
@@ -424,6 +424,14 @@ export const SignIn = async (request, response) => {
           error: true,
           message: "Invalid email or password. Please use your registered email address.",
         });
+
+    if (expectedRole && expectedRole !== "all" && user.role !== expectedRole) {
+      return response.status(403).json({
+        success: false,
+        error: true,
+        message: `This account belongs to the ${user.role.toUpperCase()} portal. Please switch to the ${user.role.toUpperCase()} or All Portals tab to sign in.`,
+      });
+    }
 
     const accessToken = generateAccessToken(user._id, user.role, user.email);
     const refreshToken = generateRefreshToken(user._id);

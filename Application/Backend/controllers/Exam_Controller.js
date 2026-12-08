@@ -152,6 +152,9 @@ export const enterMarks = async (req, res) => {
       );
       saved.push(result);
     }
+    if (saved.length > 0 && ["scheduled", "ongoing", "Upcoming", "Ongoing"].includes(exam.status)) {
+      await Exam.findByIdAndUpdate(examId, { status: "completed" });
+    }
     res.status(201).json({ success: true, error: false, message: "Marks entered", data: saved });
   } catch (err) {
     res.status(400).json({ success: false, error: true, message: err.message });

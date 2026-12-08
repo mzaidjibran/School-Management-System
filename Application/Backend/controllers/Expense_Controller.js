@@ -8,11 +8,15 @@ const escapeRegex = (text) => text.replace(/[-[\]{}()*+?.,\\^$|#\s]/g, "\\$&");
 const generateVoucherNumber = async (userId) => {
   const currentYear = new Date().getFullYear();
   const prefix = `EXP-${currentYear}-`;
-  const count = await Expense.countDocuments({
+  const last = await Expense.findOne({
     createdBy: userId,
-    voucherNumber: { $regex: `^${prefix}` },
-  });
-  return `${prefix}${String(count + 1).padStart(4, "0")}`;
+    voucherNumber: { $regex: `^${prefix}\\d+$` },
+  })
+    .sort({ voucherNumber: -1 })
+    .select("voucherNumber")
+    .lean();
+  const lastSeq = last?.voucherNumber ? parseInt(last.voucherNumber.split("-").pop(), 10) || 0 : 0;
+  return `${prefix}${String(lastSeq + 1).padStart(4, "0")}`;
 };
 
 // ─── 1. Create New Expense ─────────────────────────────────────────
@@ -84,9 +88,17 @@ export const getAllExpenses = async (req, res) => {
     } = req.query;
 
     const query = { createdBy: req.userId };
+    const branchHeader = req.headers["x-branch-id"];
+    const validBranch =
+      branchHeader &&
+      branchHeader !== "all" &&
+      branchHeader !== "null" &&
+      branchHeader !== "undefined"
+        ? branchHeader
+        : null;
 
-    if (req.headers["x-branch-id"]) {
-      query.branch = req.headers["x-branch-id"];
+    if (validBranch) {
+      query.branch = validBranch;
     }
 
     // Category filter
@@ -168,11 +180,16 @@ export const getAllExpenses = async (req, res) => {
     todayEnd.setHours(23, 59, 59, 999);
 
     const baseMetricMatch = { createdBy: new mongoose.Types.ObjectId(req.userId) };
-    if (req.headers["x-branch-id"]) {
-      baseMetricMatch.branch = new mongoose.Types.ObjectId(req.headers["x-branch-id"]);
+    if (validBranch) {
+      baseMetricMatch.branch = new mongoose.Types.ObjectId(validBranch);
     }
 
-    const [metricAgg, categoryAgg] = await Promise.all([
+    const filteredAggMatch = { ...query, createdBy: new mongoose.Types.ObjectId(req.userId) };
+    if (validBranch) {
+      filteredAggMatch.branch = new mongoose.Types.ObjectId(validBranch);
+    }
+
+    const [metricAgg, categoryAgg, filteredTotalResult] = await Promise.all([
       Expense.aggregate([
         { $match: baseMetricMatch },
         {
@@ -212,6 +229,10 @@ export const getAllExpenses = async (req, res) => {
         },
         { $sort: { total: -1 } },
       ]),
+      Expense.aggregate([
+        { $match: filteredAggMatch },
+        { $group: { _id: null, sum: { $sum: "$amount" } } },
+      ]),
     ]);
 
     const metrics = metricAgg[0] || {
@@ -221,11 +242,6 @@ export const getAllExpenses = async (req, res) => {
       totalCount: 0,
     };
 
-    // Calculate current filtered total
-    const filteredTotalResult = await Expense.aggregate([
-      { $match: query },
-      { $group: { _id: null, sum: { $sum: "$amount" } } },
-    ]);
     const filteredTotalAmount = filteredTotalResult[0]?.sum || 0;
 
     res.status(200).json({

@@ -1,5 +1,21 @@
 import { Fee } from "../models/Fee_Model.js";
 import { createNotificationHelper } from "./Notification_Controller.js";
+import {
+  computeNetFee,
+  getStartOfTodayUTC,
+  resolveFeeStatus,
+  syncFeeStatuses,
+} from "../utils/feeStatusHelper.js";
+
+const validBranchHeader = (request) => {
+  const b = request.headers["x-branch-id"];
+  return b && b !== "all" && b !== "null" && b !== "undefined" && b !== "" ? b : null;
+};
+
+const validSectionHeader = (request) => {
+  const s = request.headers["x-section"];
+  return s === "boys" || s === "girls" ? s : null;
+};
 
 // ─── Helper: Receipt Number Generate Karo ────────────────────────
 function generateReceiptNumber() {
@@ -14,17 +30,35 @@ function generateReceiptNumber() {
 export const createFee = async (request, response) => {
   try {
     const ownerId = request.user && request.user.role === "teacher" ? request.user.createdBy : request.userId;
-    request.body.createdBy = ownerId;
-    if (request.headers["x-branch-id"]) request.body.branch = request.headers["x-branch-id"];
+    const payload = { ...request.body, createdBy: ownerId };
+    const branchId = validBranchHeader(request);
+    if (branchId) payload.branch = branchId;
     if (request.user && request.user.role === "teacher") {
-      request.body.schoolSection = request.user.gender === "female" ? "girls" : "boys";
-    } else if (request.headers["x-section"]) {
-      request.body.schoolSection = request.headers["x-section"];
+      payload.schoolSection = request.user.gender === "female" ? "girls" : "boys";
+    } else if (validSectionHeader(request)) {
+      payload.schoolSection = validSectionHeader(request);
     }
-    const fee = await Fee.create(request.body);
+
+    const net = computeNetFee(payload);
+    const paid = Math.max(0, Number(payload.paidAmount) || 0);
+    payload.paidAmount = paid;
+    // Allow two-step FeeCollection (createFee then payFee) when net === 0 on creation
+    if (net === 0 && paid === 0 && !payload.paidDate && !payload.paymentMethod && !payload.receiptNumber) {
+      payload.status =
+        payload.dueDate && new Date(payload.dueDate) < getStartOfTodayUTC() ? "overdue" : "pending";
+    } else {
+      payload.status = resolveFeeStatus(payload);
+      if (payload.status === "paid") {
+        payload.paidAmount = net;
+        payload.paidDate = payload.paidDate ? new Date(payload.paidDate) : new Date();
+        if (!payload.receiptNumber) payload.receiptNumber = generateReceiptNumber();
+      }
+    }
+
+    const fee = await Fee.create(payload);
     await createNotificationHelper(
       "Fee Invoice Created",
-      `New Fee Invoice of Rs. ${fee.amount} generated for student.`,
+      `New Fee Invoice of Rs. ${net} generated for student.`,
       "fee",
       ownerId
     );
@@ -58,26 +92,29 @@ export const getStudentFees = async (request, response) => {
     const { status, year } = request.query;
 
     const ownerId = request.user && request.user.role === "teacher" ? request.user.createdBy : request.userId;
+    await syncFeeStatuses(ownerId);
+
     const filter = { student: studentId, createdBy: ownerId };
     if (status) filter.status = status;
     if (year) filter.year = Number(year);
-    if (request.headers["x-branch-id"]) filter.branch = request.headers["x-branch-id"];
+    const branchId = validBranchHeader(request);
+    if (branchId) filter.branch = branchId;
     if (request.user && request.user.role === "teacher") {
       filter.schoolSection = request.user.gender === "female" ? "girls" : "boys";
-    } else if (request.headers["x-section"]) {
-      filter.schoolSection = request.headers["x-section"];
+    } else if (validSectionHeader(request)) {
+      filter.schoolSection = validSectionHeader(request);
     }
 
     const fees = await Fee.find(filter)
       .populate({
         path: "student",
-        select: "firstName lastName rollNumber currentClass section guardian phone emergencyPhone",
+        select: "firstName lastName rollNumber currentClass section guardian phone emergencyPhone siblingDiscountPercent",
         populate: { path: "currentClass", select: "name" },
       })
       .sort({ year: -1, month: -1 });
 
-    const totalAmount = fees.reduce((sum, f) => sum + f.amount, 0);
-    const totalPaid = fees.reduce((sum, f) => sum + f.paidAmount, 0);
+    const totalAmount = fees.reduce((sum, f) => sum + computeNetFee(f), 0);
+    const totalPaid = fees.reduce((sum, f) => sum + (f.paidAmount || 0), 0);
     const totalDue = totalAmount - totalPaid;
 
     response.status(200).json({
@@ -100,15 +137,18 @@ export const getStudentFees = async (request, response) => {
 export const getPendingFees = async (request, response) => {
   try {
     const ownerId = request.user && request.user.role === "teacher" ? request.user.createdBy : request.userId;
+    await syncFeeStatuses(ownerId);
+
     const filter = {
       createdBy: ownerId,
       status: { $in: ["pending", "partial", "overdue"] },
     };
-    if (request.headers["x-branch-id"]) filter.branch = request.headers["x-branch-id"];
+    const branchId = validBranchHeader(request);
+    if (branchId) filter.branch = branchId;
     if (request.user && request.user.role === "teacher") {
       filter.schoolSection = request.user.gender === "female" ? "girls" : "boys";
-    } else if (request.headers["x-section"]) {
-      filter.schoolSection = request.headers["x-section"];
+    } else if (validSectionHeader(request)) {
+      filter.schoolSection = validSectionHeader(request);
     }
 
     const fees = await Fee.find(filter)
@@ -141,15 +181,18 @@ export const getAllFees = async (request, response) => {
     const { status, month, year } = request.query;
 
     const ownerId = request.user && request.user.role === "teacher" ? request.user.createdBy : request.userId;
+    await syncFeeStatuses(ownerId);
+
     const filter = { createdBy: ownerId };
     if (status) filter.status = status;
     if (month) filter.month = Number(month);
     if (year) filter.year = Number(year);
-    if (request.headers["x-branch-id"]) filter.branch = request.headers["x-branch-id"];
+    const branchId = validBranchHeader(request);
+    if (branchId) filter.branch = branchId;
     if (request.user && request.user.role === "teacher") {
       filter.schoolSection = request.user.gender === "female" ? "girls" : "boys";
-    } else if (request.headers["x-section"]) {
-      filter.schoolSection = request.headers["x-section"];
+    } else if (validSectionHeader(request)) {
+      filter.schoolSection = validSectionHeader(request);
     }
 
     const fees = await Fee.find(filter)
@@ -187,11 +230,12 @@ export const payFee = async (request, response) => {
 
     const ownerId = request.user && request.user.role === "teacher" ? request.user.createdBy : request.userId;
     const query = { _id: id, createdBy: ownerId };
-    if (request.headers["x-branch-id"]) query.branch = request.headers["x-branch-id"];
+    const branchId = validBranchHeader(request);
+    if (branchId) query.branch = branchId;
     if (request.user && request.user.role === "teacher") {
       query.schoolSection = request.user.gender === "female" ? "girls" : "boys";
-    } else if (request.headers["x-section"]) {
-      query.schoolSection = request.headers["x-section"];
+    } else if (validSectionHeader(request)) {
+      query.schoolSection = validSectionHeader(request);
     }
 
     const fee = await Fee.findOne(query);
@@ -203,7 +247,20 @@ export const payFee = async (request, response) => {
       });
     }
 
-    if (fee.status === "paid") {
+    const netPayable = computeNetFee(fee);
+    const currentPaid = Math.max(0, Number(fee.paidAmount) || 0);
+    const currentRemaining = Math.max(0, netPayable - currentPaid);
+    const amountToPay = Number(request.body.payingAmount ?? request.body.paidAmount ?? 0);
+
+    if (Number.isNaN(amountToPay) || amountToPay < 0) {
+      return response.status(400).json({
+        success: false,
+        error: true,
+        message: "Invalid payment amount.",
+      });
+    }
+
+    if (currentRemaining <= 0 && (amountToPay > 0 || fee.receiptNumber || fee.paidDate)) {
       return response.status(400).json({
         success: false,
         error: true,
@@ -211,17 +268,14 @@ export const payFee = async (request, response) => {
       });
     }
 
-    const amountToPay = Number(request.body.payingAmount ?? request.body.paidAmount ?? 0);
-    fee.paidAmount += amountToPay;
-    fee.paymentMethod = paymentMethod;
+    fee.paidAmount = currentPaid + amountToPay;
+    if (paymentMethod) fee.paymentMethod = paymentMethod;
     fee.paidDate = request.body.paidDate ? new Date(request.body.paidDate) : new Date();
 
-    if (fee.paidAmount >= fee.amount) {
-      fee.status = "paid";
-      fee.paidAmount = fee.amount;
-      fee.receiptNumber = generateReceiptNumber();
-    } else {
-      fee.status = "partial";
+    fee.status = resolveFeeStatus(fee);
+    if (fee.status === "paid") {
+      fee.paidAmount = netPayable;
+      fee.receiptNumber = fee.receiptNumber || generateReceiptNumber();
     }
 
     await fee.save();
@@ -232,7 +286,7 @@ export const payFee = async (request, response) => {
     });
     await createNotificationHelper(
       "Fee Payment Received",
-      `Payment of Rs. ${payingAmount} received for Student Fee (Status: ${fee.status.toUpperCase()}).`,
+      `Payment of Rs. ${amountToPay} received for Student Fee (Status: ${fee.status.toUpperCase()}).`,
       "fee",
       ownerId
     );
@@ -260,26 +314,38 @@ export const updateFee = async (request, response) => {
   try {
     const ownerId = request.user && request.user.role === "teacher" ? request.user.createdBy : request.userId;
     const query = { _id: request.params.id, createdBy: ownerId };
-    if (request.headers["x-branch-id"]) query.branch = request.headers["x-branch-id"];
+    const branchId = validBranchHeader(request);
+    if (branchId) query.branch = branchId;
     if (request.user && request.user.role === "teacher") {
       query.schoolSection = request.user.gender === "female" ? "girls" : "boys";
-    } else if (request.headers["x-section"]) {
-      query.schoolSection = request.headers["x-section"];
+    } else if (validSectionHeader(request)) {
+      query.schoolSection = validSectionHeader(request);
     }
 
-    const updated = await Fee.findOneAndUpdate(
-      query,
-      request.body,
-      { new: true, runValidators: true }
-    );
-
-    if (!updated) {
+    const existingFee = await Fee.findOne(query);
+    if (!existingFee) {
       return response.status(404).json({
         success: false,
         error: true,
         message: "Fee record not found",
       });
     }
+
+    Object.assign(existingFee, request.body);
+    const updatedNet = computeNetFee(existingFee);
+    existingFee.paidAmount = Math.max(0, Number(existingFee.paidAmount) || 0);
+    existingFee.status = resolveFeeStatus(existingFee);
+    if (existingFee.status === "paid") {
+      existingFee.paidAmount = updatedNet;
+      if (!existingFee.receiptNumber) existingFee.receiptNumber = generateReceiptNumber();
+      if (!existingFee.paidDate) existingFee.paidDate = new Date();
+    }
+    const updated = await existingFee.save();
+    await updated.populate({
+      path: "student",
+      select: "firstName lastName rollNumber currentClass section guardian phone emergencyPhone",
+      populate: { path: "currentClass", select: "name" },
+    });
 
     response.status(200).json({
       success: true,

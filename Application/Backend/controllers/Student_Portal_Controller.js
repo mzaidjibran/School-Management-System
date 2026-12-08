@@ -9,6 +9,11 @@ import { Fee } from "../models/Fee_Model.js";
 import Notice from "../models/Notice_Model.js";
 import { buildPortalNoticeFilter } from "../utils/noticeFilter.js";
 import { createNotificationHelper } from "./Notification_Controller.js";
+import {
+  computeNetFee,
+  resolveFeeStatus,
+  syncFeeStatuses,
+} from "../utils/feeStatusHelper.js";
 
 // Helper to resolve studentId
 const resolveStudentId = async (req) => {
@@ -64,6 +69,9 @@ export const getStudentDashboard = async (req, res) => {
       sections: student.schoolSection ? [student.schoolSection] : [],
     });
 
+    // Sync fee statuses for this school before querying fees
+    await syncFeeStatuses(schoolOwnerId);
+
     // Run parallel queries for maximum speed
     const [attendanceList, resultsList, feesList, todayTimetable, noticesList] = await Promise.all([
       Attendance.find({ student: studentId }).sort({ date: -1 }).limit(60).lean(),
@@ -94,12 +102,15 @@ export const getStudentDashboard = async (req, res) => {
     const attendancePercentage =
       totalDays > 0 ? Math.round(((presentDays + lateDays) / totalDays) * 100) : 100;
 
-    // Calculate Fee metrics
-    const totalFeeAmount = feesList.reduce((acc, f) => acc + (f.amount || 0), 0);
-    const totalPaidAmount = feesList.reduce((acc, f) => acc + (f.paidAmount || 0), 0);
-    const pendingBalance = Math.max(0, totalFeeAmount - totalPaidAmount);
+    // Calculate Fee metrics (net = amount + fine - discount)
+    const totalFeeAmount = feesList.reduce((acc, f) => acc + computeNetFee(f), 0);
+    const totalPaidAmount = feesList.reduce((acc, f) => acc + (Number(f.paidAmount) || 0), 0);
+    const pendingBalance = feesList.reduce(
+      (acc, f) => acc + Math.max(0, computeNetFee(f) - (Number(f.paidAmount) || 0)),
+      0
+    );
     const pendingInvoices = feesList.filter(
-      (f) => f.status === "pending" || f.status === "partial" || f.status === "overdue"
+      (f) => Math.max(0, computeNetFee(f) - (Number(f.paidAmount) || 0)) > 0 && resolveFeeStatus(f) !== "paid"
     );
 
     // Calculate Exam metrics
@@ -289,11 +300,32 @@ export const getStudentFees = async (req, res) => {
     const student = await Student.findById(studentId)
       .populate("createdBy", "schoolName schoolLogo")
       .populate("currentClass", "name");
-    const fees = await Fee.find({ student: studentId }).sort({ year: -1, month: -1 }).lean();
+    if (!student) {
+      return res.status(404).json({ success: false, error: true, message: "Student not found." });
+    }
+    const schoolOwnerId = student.createdBy?._id || student.createdBy || req.user?.createdBy;
+    await syncFeeStatuses(schoolOwnerId);
 
-    const totalFee = fees.reduce((sum, f) => sum + (f.amount || 0), 0);
-    const paidFee = fees.reduce((sum, f) => sum + (f.paidAmount || 0), 0);
-    const pendingBalance = Math.max(0, totalFee - paidFee);
+    const rawFees = await Fee.find({ student: studentId }).sort({ year: -1, month: -1 }).lean();
+
+    let totalFee = 0;
+    let paidFee = 0;
+    let pendingBalance = 0;
+
+    const fees = rawFees.map((f) => {
+      const net = computeNetFee(f);
+      const paid = Number(f.paidAmount) || 0;
+      const balance = Math.max(0, net - paid);
+      totalFee += net;
+      paidFee += paid;
+      pendingBalance += balance;
+      return {
+        ...f,
+        status: resolveFeeStatus(f),
+        netAmount: net,
+        balance,
+      };
+    });
 
     return res.status(200).json({
       success: true,

@@ -39,10 +39,10 @@ const Input = ({ label, type = "text", name, value, onChange, required = false, 
 };
 
 // ---------- Floating Label Select ----------
-const Select = ({ label, name, options = [], value, onChange, required = false, disabled = false, error, className = "" }) => {
+const Select = ({ label, name, options = [], value, onChange, required = false, disabled = false, error, className = "", fallbackLabel = "" }) => {
   if (disabled) {
     const selectedOpt = options.find(o => typeof o === "object" ? o.value === value : o === value);
-    const displayVal = selectedOpt ? (typeof selectedOpt === "object" ? selectedOpt.label : selectedOpt) : (value || "—");
+    const displayVal = selectedOpt ? (typeof selectedOpt === "object" ? selectedOpt.label : selectedOpt) : (fallbackLabel || value || "—");
     return (
       <div className={`relative ${className}`}>
         <div className="w-full px-3 pt-5 pb-1.5 border border-slate-200 rounded-md bg-slate-50 text-sm text-slate-700 min-h-[44px]">
@@ -164,7 +164,7 @@ const StudentFormModal = ({ isOpen, onClose, student, mode, onSave }) => {
     if (!isOpen) return;
     const fetchClasses = async () => {
       try {
-        const res = await getAllClasses();
+        const res = await getAllClasses({ section: "all" });
         setClassesList(res.data || []);
       } catch (err) {
         console.error("Failed to load classes:", err);
@@ -375,6 +375,7 @@ const StudentFormModal = ({ isOpen, onClose, student, mode, onSave }) => {
                   name="class"
                   options={classesList.map((c) => ({ value: c._id, label: `${c.name} (${c.section})` }))}
                   value={formData.class}
+                  fallbackLabel={student?.class}
                   onChange={handleChange}
                   required
                   error={errors.class}
@@ -522,9 +523,11 @@ export default function StudentList() {
               s.Name || s.firstName || "S"
             )}&background=3b82f6&color=fff`,
         status: s.status || "active",
-        isNewThisMonth:
-          new Date(s.admissionDate || s.createdAt).getMonth() === new Date().getMonth() &&
-          new Date(s.admissionDate || s.createdAt).getFullYear() === new Date().getFullYear(),
+        isNewThisMonth: [s.createdAt, s.admissionDate].some((dt) => {
+          if (!dt) return false;
+          const d = new Date(dt);
+          return d.getMonth() === new Date().getMonth() && d.getFullYear() === new Date().getFullYear();
+        }),
       }));
       setStudents(list);
       setFilteredStudents(list);

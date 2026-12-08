@@ -236,10 +236,12 @@ export const getAllStudents = async (request, response) => {
     if (request.user && request.user.role === "teacher") {
       query.schoolSection = request.user.gender === "female" ? "girls" : "boys";
     } else {
-      if (request.query.section) {
-        query.schoolSection = request.query.section;
-      } else if (request.headers["x-section"]) {
-        query.schoolSection = request.headers["x-section"];
+      const secParam = request.query.section || request.query.schoolSection;
+      const headerSec = request.headers["x-section"];
+      if (secParam && secParam !== "all" && secParam !== "null" && secParam !== "undefined") {
+        query.schoolSection = secParam;
+      } else if (!secParam && headerSec && headerSec !== "all" && headerSec !== "null" && headerSec !== "undefined") {
+        query.schoolSection = headerSec;
       }
     }
     const branchHeader = request.headers["x-branch-id"];

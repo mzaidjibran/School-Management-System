@@ -214,6 +214,7 @@ export default function AddTeacherPage() {
       else if (!/\S+@\S+\.\S+/.test(formData.email)) newErrors.email = "Invalid email";
       if (!formData.phone.trim()) newErrors.phone = "Phone number is required";
       if (!formData.gender) newErrors.gender = "Gender is required";
+      if (!formData.dateOfBirth) newErrors.dateOfBirth = "Date of birth is required";
     } else if (currentStep === 2) {
       if (!formData.subject.trim()) newErrors.subject = "Subject is required";
       if (!formData.qualification.trim()) newErrors.qualification = "Qualification is required";

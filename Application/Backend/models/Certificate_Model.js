@@ -10,7 +10,6 @@ const CertificateSchema = new mongoose.Schema(
     certificateNo: {
       type: String,
       required: true,
-      unique: true,
       trim: true,
     },
     student: {
@@ -53,6 +52,8 @@ const CertificateSchema = new mongoose.Schema(
   },
   { timestamps: true }
 );
+
+CertificateSchema.index({ certificateNo: 1, issuedBy: 1 }, { unique: true });
 
 const Certificate =
   mongoose.models.Certificate || mongoose.model("Certificate", CertificateSchema);

@@ -64,17 +64,18 @@ const StatsCard = ({ label, value, subtext, subtextColor = "text-emerald-600 fon
 // ---------- Floating Input ----------
 const Input = ({ label, type = "text", name, value, onChange, disabled }) => {
   const isDate = type === "date";
+  const hasValue = value !== "" && value !== null && value !== undefined;
   return (
     <div className="relative">
       <input
-        type={type} name={name} value={value} onChange={onChange} disabled={disabled} placeholder=" "
+        type={type} name={name} value={value ?? ""} onChange={onChange} disabled={disabled} placeholder=" "
         style={isDate && !value ? { color: "transparent" } : {}}
         onFocus={(e) => { if (isDate) e.target.style.color = "inherit"; }}
         onBlur={(e) => { if (isDate && !value) e.target.style.color = "transparent"; }}
         className="peer w-full px-3 pt-5 pb-1.5 border border-slate-200 rounded-md bg-white text-slate-800 outline-none transition-all text-sm focus:border-indigo-400 focus:ring-2 focus:ring-indigo-100 disabled:bg-slate-50 disabled:text-slate-500 disabled:cursor-not-allowed"
       />
       <label className={`absolute left-3 pointer-events-none transition-all duration-150
-        ${value ? "top-1 text-[10px] text-indigo-500" : "top-3.5 text-sm text-slate-400"}
+        ${hasValue ? "top-1 text-[10px] text-indigo-500" : "top-3.5 text-sm text-slate-400"}
         peer-focus:top-1 peer-focus:text-[10px] peer-focus:text-indigo-500`}>
         {label}
       </label>
@@ -126,10 +127,25 @@ const FeeRecordModal = ({ record, mode, onClose, onSave }) => {
 
   const handleChange = (e) => {
     const { name, value } = e.target;
+    const isNumField = ["paidAmount", "amount", "discount", "fine"].includes(name);
     const updated = {
       ...formData,
-      [name]: name === "paidAmount" || name === "amount" ? parseFloat(value) || 0 : value,
+      [name]: isNumField ? (value === "" ? "" : Math.max(0, parseFloat(value) || 0)) : value,
     };
+    if (isNumField || name === "dueDate") {
+      const net = Math.max(
+        0,
+        (Number(updated.amount) || 0) + (Number(updated.fine) || 0) - (Number(updated.discount) || 0)
+      );
+      const paid = Math.max(0, Number(updated.paidAmount) || 0);
+      const rem = Math.max(0, net - paid);
+      const dueStr = updated.dueDate ? String(updated.dueDate).split("T")[0] : "";
+      const todayPkt = new Date(Date.now() + 5 * 60 * 60 * 1000).toISOString().split("T")[0];
+      if (rem <= 0) updated.status = "paid";
+      else if (dueStr && dueStr < todayPkt) updated.status = "overdue";
+      else if (paid > 0) updated.status = "partial";
+      else updated.status = "pending";
+    }
     setFormData(updated);
   };
 
@@ -141,8 +157,8 @@ const FeeRecordModal = ({ record, mode, onClose, onSave }) => {
       const res = await updateFee(formData._id, {
         status: formData.status,
         dueDate: formData.dueDate,
-        amount: formData.amount,
-        paidAmount: formData.paidAmount,
+        amount: Number(formData.amount) || 0,
+        paidAmount: Number(formData.paidAmount) || 0,
         discount: Number(formData.discount) || 0,
         fine: Number(formData.fine) || 0,
         remarks: formData.remarks,
@@ -157,6 +173,14 @@ const FeeRecordModal = ({ record, mode, onClose, onSave }) => {
       setIsSaving(false);
     }
   };
+
+  const computedRemaining = Math.max(
+    0,
+    (Number(formData.amount) || 0) +
+      (Number(formData.fine) || 0) -
+      (Number(formData.discount) || 0) -
+      (Number(formData.paidAmount) || 0)
+  );
 
   const InfoRow = ({ label, value, valueClass = "text-slate-700" }) => (
     <div className="flex justify-between items-center py-2 border-b border-slate-50 last:border-0">
@@ -197,7 +221,7 @@ const FeeRecordModal = ({ record, mode, onClose, onSave }) => {
                   {formData.discount > 0 && <InfoRow label="Discount" value={`PKR ${formData.discount}`} valueClass="text-emerald-600" />}
                   {formData.fine > 0 && <InfoRow label="Fine" value={`PKR ${formData.fine}`} valueClass="text-amber-600" />}
                   <InfoRow label="Paid Amount" value={`PKR ${formData.paidAmount?.toLocaleString()}`} valueClass="text-emerald-600" />
-                  <InfoRow label="Remaining" value={`PKR ${(formData.amount + (formData.fine || 0) - (formData.discount || 0) - formData.paidAmount).toLocaleString()}`} valueClass="text-rose-600" />
+                  <InfoRow label="Remaining" value={`PKR ${computedRemaining.toLocaleString()}`} valueClass="text-rose-600" />
                   <div className="flex justify-between items-center py-2">
                     <span className="text-xs text-slate-400">Status</span>
                     <StatusBadge status={formData.status} />
@@ -219,12 +243,12 @@ const FeeRecordModal = ({ record, mode, onClose, onSave }) => {
                 <SelectField label="Status" name="status" options={["pending", "partial", "paid", "overdue"]} value={formData.status} onChange={handleChange} />
                 <Input label="Total Fee (PKR)" type="number" name="amount" value={formData.amount} onChange={handleChange} />
                 <Input label="Paid Amount (PKR)" type="number" name="paidAmount" value={formData.paidAmount} onChange={handleChange} />
-                <Input label="Discount (PKR)" type="number" name="discount" value={formData.discount || 0} onChange={handleChange} />
-                <Input label="Fine (PKR)" type="number" name="fine" value={formData.fine || 0} onChange={handleChange} />
+                <Input label="Discount (PKR)" type="number" name="discount" value={formData.discount ?? 0} onChange={handleChange} />
+                <Input label="Fine (PKR)" type="number" name="fine" value={formData.fine ?? 0} onChange={handleChange} />
               </div>
               <div className="bg-slate-50 rounded px-4 py-3 flex justify-between text-sm">
                 <span className="text-slate-500">Remaining Amount</span>
-                <span className="font-semibold text-rose-600">PKR {(formData.amount + (Number(formData.fine) || 0) - (Number(formData.discount) || 0) - formData.paidAmount).toLocaleString()}</span>
+                <span className="font-semibold text-rose-600">PKR {computedRemaining.toLocaleString()}</span>
               </div>
             </form>
           )}
@@ -259,13 +283,19 @@ const FeeSlipModal = ({ record, onClose, allStudents = [] }) => {
 
   const studentName = record.student ? `${record.student.firstName} ${record.student.lastName}` : "—";
   const rollNo = record.student?.rollNumber || "—";
-  const remaining = record.amount - record.paidAmount;
+  const netFeeVal = Math.max(0, (Number(record.amount) || 0) + (Number(record.fine) || 0) - (Number(record.discount) || 0));
+  const remaining = Math.max(0, netFeeVal - (Number(record.paidAmount) || 0));
 
   const handlePrint = () => {
     const printWindow = window.open("", "_blank");
+    if (!printWindow || !printWindow.document) {
+      toast.error("Please allow popups to print fee slip.");
+      return;
+    }
     printWindow.document.write(`<html><head><title>Fee Slip</title><style>body{font-family:Arial,sans-serif;padding:40px;}img{border-radius:50%;width:56px;height:56px;object-fit:cover;margin:0 auto 8px;display:block;}</style></head><body>${printRef.current.innerHTML}</body></html>`);
     printWindow.document.close();
-    printWindow.print();
+    printWindow.focus();
+    setTimeout(() => printWindow.print(), 200);
   };
 
   return (
@@ -318,9 +348,21 @@ const FeeSlipModal = ({ record, onClose, allStudents = [] }) => {
                   <td className="px-4 py-2 text-slate-600 capitalize">{record.feeType} Fee</td>
                   <td className="px-4 py-2 text-right text-slate-600">{record.amount?.toLocaleString()}</td>
                 </tr>
+                {(record.discount || 0) > 0 && (
+                  <tr className="border-b border-slate-50">
+                    <td className="px-4 py-2 text-emerald-700">Discount</td>
+                    <td className="px-4 py-2 text-right text-emerald-700">- {Number(record.discount).toLocaleString()}</td>
+                  </tr>
+                )}
+                {(record.fine || 0) > 0 && (
+                  <tr className="border-b border-slate-50">
+                    <td className="px-4 py-2 text-amber-700">Late Fine</td>
+                    <td className="px-4 py-2 text-right text-amber-700">+ {Number(record.fine).toLocaleString()}</td>
+                  </tr>
+                )}
                 <tr className="border-b border-slate-100 font-semibold">
-                  <td className="px-4 py-2.5 text-slate-800">Total Fee</td>
-                  <td className="px-4 py-2.5 text-right text-slate-800">{record.amount?.toLocaleString()}</td>
+                  <td className="px-4 py-2.5 text-slate-800">Net Total Fee</td>
+                  <td className="px-4 py-2.5 text-right text-slate-800">{netFeeVal.toLocaleString()}</td>
                 </tr>
                 <tr className="border-b border-slate-50">
                   <td className="px-4 py-2 text-slate-600">Paid Amount</td>
@@ -635,11 +677,16 @@ export default function FeeRecords() {
   }, [search, rollSearch, monthFilter, statusFilter, records]);
 
   // Stats
+  const computeNetFee = (r) =>
+    Math.max(0, (Number(r.amount) || 0) + (Number(r.fine) || 0) - (Number(r.discount) || 0));
+  const computeRemaining = (r) =>
+    Math.max(0, computeNetFee(r) - (Number(r.paidAmount) || 0));
+
   const totalStudents = [...new Set(records.map((r) => r.student?._id))].filter(Boolean).length;
-  const totalGenerated = filtered.reduce((s, r) => s + (r.amount || 0), 0);
-  const totalCollected = filtered.reduce((s, r) => s + (r.paidAmount || 0), 0);
-  const totalPending = filtered.reduce((s, r) => s + (r.amount - r.paidAmount || 0), 0);
-  const totalOverdue = filtered.filter((r) => r.status === "overdue").reduce((s, r) => s + (r.amount - r.paidAmount), 0);
+  const totalGenerated = filtered.reduce((s, r) => s + computeNetFee(r), 0);
+  const totalCollected = filtered.reduce((s, r) => s + (Number(r.paidAmount) || 0), 0);
+  const totalPending = filtered.reduce((s, r) => s + computeRemaining(r), 0);
+  const totalOverdue = filtered.filter((r) => r.status === "overdue").reduce((s, r) => s + computeRemaining(r), 0);
 
   const handleSaveRecord = (updated) => {
     setRecords((prev) => prev.map((r) => (r._id === updated._id ? updated : r)));
@@ -777,9 +824,9 @@ export default function FeeRecords() {
       "Month": r.month ? MONTHS[r.month - 1] : "—",
       "Year": r.year,
       "Due Date": r.dueDate?.split("T")[0] || "—",
-      "Total": r.amount,
+      "Net Total": computeNetFee(r),
       "Paid": r.paidAmount,
-      "Remaining": r.amount - r.paidAmount,
+      "Remaining": computeRemaining(r),
       "Status": statusLabel(r.status),
     })));
     const wb = XLSX.utils.book_new();
@@ -788,22 +835,22 @@ export default function FeeRecords() {
   };
 
   const exportPDF = () => {
-    const totalDue = filtered.reduce((sum, r) => sum + (r.amount || 0), 0);
-    const totalCollected = filtered.reduce((sum, r) => sum + (r.paidAmount || 0), 0);
-    const totalOutstanding = totalDue - totalCollected;
+    const totalDue = filtered.reduce((sum, r) => sum + computeNetFee(r), 0);
+    const totalCollected = filtered.reduce((sum, r) => sum + (Number(r.paidAmount) || 0), 0);
+    const totalOutstanding = Math.max(0, totalDue - totalCollected);
 
     exportProfessionalPDF({
       title: "Student Fee Ledger & Collection Statement",
       schoolName,
-      columns: ["Roll No", "Student Name", "Fee Type", "Month", "Total (PKR)", "Paid (PKR)", "Balance (PKR)", "Status"],
+      columns: ["Roll No", "Student Name", "Fee Type", "Month", "Net Total (PKR)", "Paid (PKR)", "Balance (PKR)", "Status"],
       data: filtered.map((r) => [
         r.student?.rollNumber || "—",
         r.student ? `${r.student.firstName} ${r.student.lastName}` : "—",
         (r.feeType || "tuition").toUpperCase(),
         r.month ? MONTHS[r.month - 1] : "—",
-        r.amount || 0,
+        computeNetFee(r),
         r.paidAmount || 0,
-        (r.amount || 0) - (r.paidAmount || 0),
+        computeRemaining(r),
         statusLabel(r.status).toUpperCase(),
       ]),
       fileName: "Fee_Ledger.pdf",
@@ -943,7 +990,8 @@ export default function FeeRecords() {
                 <tbody>
                   {filtered.map((r) => {
                     const name = r.student ? `${r.student.firstName} ${r.student.lastName}` : "—";
-                    const remaining = r.amount - r.paidAmount;
+                    const netTotal = computeNetFee(r);
+                    const remaining = computeRemaining(r);
                     return (
                       <tr key={r._id} className="border-b border-slate-100 hover:bg-slate-50 transition">
                         <td className="px-4 py-3.5">
@@ -953,7 +1001,15 @@ export default function FeeRecords() {
                         <td className="px-4 py-3.5 capitalize text-slate-600">{r.feeType}</td>
                         <td className="px-4 py-3.5 text-slate-600">{r.month ? MONTHS[r.month - 1] : "—"} / {r.year}</td>
                         <td className="px-4 py-3.5 text-slate-600">{r.dueDate?.split("T")[0] || "—"}</td>
-                        <td className="px-4 py-3.5 font-medium text-slate-700">{r.amount?.toLocaleString()}</td>
+                        <td className="px-4 py-3.5 font-medium text-slate-700">
+                          <div>{netTotal.toLocaleString()}</div>
+                          {(r.discount || 0) > 0 && (
+                            <div className="text-[10px] text-emerald-600 font-normal">Disc: -{r.discount}</div>
+                          )}
+                          {(r.fine || 0) > 0 && (
+                            <div className="text-[10px] text-amber-600 font-normal">Fine: +{r.fine}</div>
+                          )}
+                        </td>
                         <td className="px-4 py-3.5 font-medium text-emerald-600">{r.paidAmount?.toLocaleString()}</td>
                         <td className="px-4 py-3.5 font-medium text-rose-600">{remaining?.toLocaleString()}</td>
                         <td className="px-4 py-3.5"><StatusBadge status={r.status} /></td>
@@ -1016,7 +1072,8 @@ export default function FeeRecords() {
             <div className="block md:hidden p-4 space-y-3 bg-slate-50/50">
               {filtered.map((r, idx) => {
                 const name = r.student ? `${r.student.firstName} ${r.student.lastName}` : "—";
-                const remaining = r.amount - r.paidAmount;
+                const netTotal = computeNetFee(r);
+                const remaining = computeRemaining(r);
                 const avatarColor = idx % 2 === 0 ? "bg-indigo-100 text-indigo-700" : "bg-purple-100 text-purple-700";
                 return (
                   <div key={r._id} className="bg-white p-4 rounded-md border border-slate-100 shadow-sm flex flex-col gap-3 transition duration-200 hover:shadow-md hover:border-indigo-100">
@@ -1038,7 +1095,7 @@ export default function FeeRecords() {
                     <div className="grid grid-cols-3 gap-2 bg-slate-50 p-2.5 rounded border border-slate-100/80 text-center text-xs mt-1">
                       <div>
                         <p className="text-[9px] text-slate-400 font-bold uppercase">Total</p>
-                        <p className="font-semibold text-slate-700 mt-0.5">PKR {r.amount?.toLocaleString()}</p>
+                        <p className="font-semibold text-slate-700 mt-0.5">PKR {netTotal.toLocaleString()}</p>
                       </div>
                       <div>
                         <p className="text-[9px] text-slate-400 font-bold uppercase">Paid</p>

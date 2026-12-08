@@ -1,6 +1,11 @@
 import { Student } from "../models/Student_Model.js";
 import { Fee } from "../models/Fee_Model.js";
 import User_Model from "../models/User_Model.js";
+import {
+  computeNetFee,
+  resolveFeeStatus,
+  syncFeeStatuses,
+} from "../utils/feeStatusHelper.js";
 
 const getOwnerAndScope = (req) => {
   const ownerId =
@@ -39,16 +44,11 @@ const generateNextFamilyCode = async (ownerId) => {
   return `FAM-${maxNum + 1}`;
 };
 
-const computeNetFee = (f) =>
-  Math.max(
-    0,
-    (Number(f.amount) || 0) + (Number(f.fine) || 0) - (Number(f.discount) || 0)
-  );
-
 // ── GET /api/families ─────────────────────────────────────────────────────────
 export const getFamilies = async (req, res) => {
   try {
     const { ownerId, branchId, section } = getOwnerAndScope(req);
+    await syncFeeStatuses(ownerId);
 
     const adminUser = await User_Model.findById(ownerId)
       .select("siblingDiscountPercent schoolName")
@@ -124,7 +124,7 @@ export const getFamilies = async (req, res) => {
         sPaid += paid;
         sDiscount += Number(f.discount) || 0;
         sPending += rem;
-        if (rem > 0 && f.status !== "paid") sPendingCount += 1;
+        if (rem > 0 && resolveFeeStatus(f) !== "paid") sPendingCount += 1;
       });
 
       familyMap[code].students.push({
@@ -536,6 +536,7 @@ export const generateFamilyFees = async (req, res) => {
 export const getFamilyChallan = async (req, res) => {
   try {
     const { ownerId } = getOwnerAndScope(req);
+    await syncFeeStatuses(ownerId);
     const familyCode = String(req.params.familyCode || "").trim().toUpperCase();
     const { month, year, includePaid } = req.query;
 
@@ -595,6 +596,7 @@ export const getFamilyChallan = async (req, res) => {
 
       return {
         ...f,
+        status: resolveFeeStatus(f),
         netAmount: net,
         balance,
       };

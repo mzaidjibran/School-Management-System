@@ -51,11 +51,13 @@ const persistAuthSession = (authData) => {
 };
 
 // ── Sign In ───────────────────────────────────────────────────────────────────
-export const signIn = async (email, password) => {
+export const signIn = async (email, password, expectedRole) => {
+  const payload = { email: email.trim().toLowerCase(), password };
+  if (expectedRole && expectedRole !== "all") payload.expectedRole = expectedRole;
   const response = await fetch(`${API_BASE}/api/auth/signin`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ email: email.trim().toLowerCase(), password }),
+    body: JSON.stringify(payload),
   });
 
   const data = await response.json();

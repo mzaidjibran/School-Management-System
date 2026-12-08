@@ -230,6 +230,25 @@ export const getTeacherClasses = async (req, res) => {
   }
 };
 
+const formatStudentForTeacher = (s) => ({
+  ...s,
+  name: s.name || `${s.firstName || ""} ${s.lastName || ""}`.trim() || "Student",
+  fatherName: s.fatherName || s.guardian?.name || "",
+  phone: s.phone || s.guardian?.phone || "",
+  guardianPhone: s.guardianPhone || s.guardian?.phone || s.phone || "",
+});
+
+const getUtcDayBounds = (dateInput) => {
+  const dateStr = dateInput
+    ? new Date(dateInput).toISOString().split("T")[0]
+    : new Date().toISOString().split("T")[0];
+  return {
+    startOfDay: new Date(`${dateStr}T00:00:00.000Z`),
+    middayDate: new Date(`${dateStr}T12:00:00.000Z`),
+    endOfDay: new Date(`${dateStr}T23:59:59.999Z`),
+  };
+};
+
 // ── 3. GET /api/teacher-portal/classes/:classId/students ───────────────────────
 export const getClassStudents = async (req, res) => {
   try {
@@ -250,13 +269,15 @@ export const getClassStudents = async (req, res) => {
       });
     }
 
-    const [classDoc, students] = await Promise.all([
+    const [classDoc, rawStudents] = await Promise.all([
       Class.findById(classId).lean(),
       Student.find({ currentClass: classId, status: "active" })
-        .sort({ rollNumber: 1, name: 1 })
-        .select("name rollNumber gender fatherName phone guardianPhone bloodGroup profileImage dateOfBirth status")
+        .sort({ rollNumber: 1, firstName: 1, name: 1 })
+        .select("firstName lastName name rollNumber gender fatherName guardian phone guardianPhone bloodGroup profileImage dateOfBirth status")
         .lean(),
     ]);
+
+    const students = rawStudents.map(formatStudentForTeacher);
 
     res.json({
       success: true,
@@ -282,20 +303,20 @@ export const getAttendanceSheet = async (req, res) => {
       return res.status(400).json({ success: false, error: true, message: "Class ID is required" });
     }
 
-    const targetDate = date ? new Date(date) : new Date();
-    const startOfDay = new Date(targetDate.setHours(0, 0, 0, 0));
-    const endOfDay = new Date(targetDate.setHours(23, 59, 59, 999));
+    const { startOfDay, endOfDay } = getUtcDayBounds(date);
 
-    const [students, existingAttendance] = await Promise.all([
+    const [rawStudents, existingAttendance] = await Promise.all([
       Student.find({ currentClass: classId, status: "active" })
-        .sort({ rollNumber: 1, name: 1 })
-        .select("name rollNumber gender fatherName profileImage")
+        .sort({ rollNumber: 1, firstName: 1, name: 1 })
+        .select("firstName lastName name rollNumber gender fatherName guardian profileImage")
         .lean(),
       Attendance.find({
         class: classId,
         date: { $gte: startOfDay, $lte: endOfDay },
       }).lean(),
     ]);
+
+    const students = rawStudents.map(formatStudentForTeacher);
 
     // Map existing attendance by studentId
     const attendanceMap = new Map();
@@ -308,6 +329,7 @@ export const getAttendanceSheet = async (req, res) => {
       return {
         studentId: s._id,
         name: s.name,
+        fatherName: s.fatherName,
         rollNumber: s.rollNumber,
         gender: s.gender,
         profileImage: s.profileImage,
@@ -358,11 +380,7 @@ export const submitAttendanceSheet = async (req, res) => {
     }
 
     const classDoc = await Class.findById(classId).lean();
-    const targetDate = date ? new Date(date) : new Date();
-    targetDate.setHours(12, 0, 0, 0); // Normalized midday to prevent timezone shift
-
-    const startOfDay = new Date(new Date(targetDate).setHours(0, 0, 0, 0));
-    const endOfDay = new Date(new Date(targetDate).setHours(23, 59, 59, 999));
+    const { startOfDay, middayDate: targetDate, endOfDay } = getUtcDayBounds(date);
 
     // Upsert each attendance record
     const ops = records.map((r) => {
@@ -530,13 +548,15 @@ export const getExamMarksSheet = async (req, res) => {
       });
     }
 
-    const [students, results] = await Promise.all([
+    const [rawStudents, results] = await Promise.all([
       Student.find({ currentClass: exam.class._id, status: "active" })
-        .sort({ rollNumber: 1, name: 1 })
-        .select("name rollNumber gender fatherName profileImage")
+        .sort({ rollNumber: 1, firstName: 1, name: 1 })
+        .select("firstName lastName name rollNumber gender fatherName guardian profileImage")
         .lean(),
       Result.find({ exam: examId }).lean(),
     ]);
+
+    const students = rawStudents.map(formatStudentForTeacher);
 
     const resultMap = new Map();
     results.forEach((r) => resultMap.set(r.student.toString(), r));
@@ -546,6 +566,7 @@ export const getExamMarksSheet = async (req, res) => {
       return {
         studentId: s._id,
         name: s.name,
+        fatherName: s.fatherName,
         rollNumber: s.rollNumber,
         profileImage: s.profileImage,
         obtainedMarks: resDoc ? resDoc.obtainedMarks : "",
@@ -636,6 +657,13 @@ export const submitExamMarksSheet = async (req, res) => {
           { upsert: true, new: true }
         );
       }
+    }
+
+    if (
+      results.some((item) => item.obtainedMarks !== "" && item.obtainedMarks !== null && !isNaN(item.obtainedMarks)) &&
+      ["scheduled", "ongoing", "Upcoming", "Ongoing"].includes(exam.status)
+    ) {
+      await Exam.findByIdAndUpdate(examId, { status: "completed" });
     }
 
     res.json({

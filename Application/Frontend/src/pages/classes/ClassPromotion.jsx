@@ -80,11 +80,11 @@ export default function ClassPromotion() {
         }
       }
 
-      // Pre-select all students recommended for promotion/graduation (passed)
+      // Pre-select only passed/eligible students (never auto-select repeat/failing students)
       const passedIds = (data.students || [])
         .filter((s) => s.recommendedAction !== "repeat")
         .map((s) => s._id);
-      setSelectedStudentIds(passedIds.length > 0 ? passedIds : (data.students || []).map((s) => s._id));
+      setSelectedStudentIds(passedIds);
     } catch (err) {
       toast.error(err.message || "Failed to load students preview");
     } finally {
@@ -117,6 +117,7 @@ export default function ClassPromotion() {
       });
 
       toast.success(res.message || "Operation completed successfully!");
+      setSelectedStudentIds([]);
       await loadPreview(selectedClassId);
     } catch (err) {
       toast.error(err.message || "Failed to process students");

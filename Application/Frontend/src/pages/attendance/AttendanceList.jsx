@@ -100,7 +100,7 @@ export default function AttendanceList() {
   const [search, setSearch] = useState(() => new URLSearchParams(window.location.search).get("search") || "");
   const [statusFilter, setStatusFilter] = useState("");
   const [selectedSection, setSelectedSection] = useState(
-    localStorage.getItem("activeSection") || "girls",
+    localStorage.getItem("activeSection") || "all",
   );
   const [currentPage, setCurrentPage] = useState(1);
   const itemsPerPage = 10;

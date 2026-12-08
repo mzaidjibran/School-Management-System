@@ -36,7 +36,9 @@ const BarRow = ({ label, value, max, color }) => (
   <div>
     <div className="flex justify-between text-sm mb-1">
       <span className="text-slate-600 font-medium">{label}</span>
-      <span className="text-slate-500 text-xs">PKR {Math.round(value / 1000)}k</span>
+      <span className="text-slate-500 text-xs">
+        PKR {value >= 1000 ? `${(value / 1000).toFixed(1).replace(/\.0$/, "")}k` : value.toLocaleString()}
+      </span>
     </div>
     <div className="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
       <div
@@ -46,6 +48,12 @@ const BarRow = ({ label, value, max, color }) => (
     </div>
   </div>
 );
+
+const computeNetFee = (f) =>
+  Math.max(0, (Number(f.amount) || 0) + (Number(f.fine) || 0) - (Number(f.discount) || 0));
+
+const computeFeeBalance = (f) =>
+  Math.max(0, computeNetFee(f) - (Number(f.paidAmount) || 0));
 
 export default function FeeReports() {
   const { schoolName } = useAuth();
@@ -84,18 +92,19 @@ export default function FeeReports() {
     return dateOk && statusOk;
   });
 
-  // ─── Stats — allFees se (date filter se independent) ─────────────
-  const totalCollected = allFees
-    .filter((f) => f.status === "paid")
-    .reduce((s, f) => s + f.amount, 0);
+  // ─── Stats — allFees se (partial, fine, discount & all fee types included) ─
+  const totalCollected = allFees.reduce(
+    (s, f) => s + (Number(f.paidAmount) || 0),
+    0
+  );
 
   const totalPending = allFees
     .filter((f) => f.status === "pending" || f.status === "partial")
-    .reduce((s, f) => s + (f.amount - f.paidAmount), 0);
+    .reduce((s, f) => s + computeFeeBalance(f), 0);
 
   const totalOverdue = allFees
     .filter((f) => f.status === "overdue")
-    .reduce((s, f) => s + (f.amount - f.paidAmount), 0);
+    .reduce((s, f) => s + computeFeeBalance(f), 0);
 
   const collectionRate =
     totalCollected + totalPending + totalOverdue > 0
@@ -103,16 +112,21 @@ export default function FeeReports() {
       : "0.0";
 
   const currentMonth = new Date().getMonth() + 1;
+  const resolveFeeMonth = (f) => {
+    if (f.month) return Number(f.month);
+    const refDate = f.paidDate || f.dueDate || f.createdAt;
+    return refDate ? new Date(refDate).getMonth() + 1 : 0;
+  };
   const currentMonthCollection = allFees
-    .filter((f) => f.month === currentMonth && f.status === "paid")
-    .reduce((s, f) => s + f.amount, 0);
+    .filter((f) => resolveFeeMonth(f) === currentMonth)
+    .reduce((s, f) => s + (Number(f.paidAmount) || 0), 0);
 
   // ─── Charts — allFees se ─────────────────────────────────────────
   const monthlyData = MONTHS_SHORT.map((m, i) => ({
     month: m,
     amount: allFees
-      .filter((f) => f.month === i + 1 && f.status === "paid")
-      .reduce((s, f) => s + f.amount, 0),
+      .filter((f) => resolveFeeMonth(f) === i + 1)
+      .reduce((s, f) => s + (Number(f.paidAmount) || 0), 0),
   }));
   const maxMonthly = Math.max(...monthlyData.map((m) => m.amount), 1);
 
@@ -120,21 +134,21 @@ export default function FeeReports() {
     .map((type) => ({
       type,
       amount: allFees
-        .filter((f) => f.feeType === type && f.status === "paid")
-        .reduce((s, f) => s + f.amount, 0),
+        .filter((f) => f.feeType === type)
+        .reduce((s, f) => s + (Number(f.paidAmount) || 0), 0),
     }))
     .filter((d) => d.amount > 0);
   const maxFeeType = Math.max(...feeTypeData.map((d) => d.amount), 1);
 
   // ─── Overdue students ─────────────────────────────────────────────
   const overdueStudents = pendingFees
-    .filter((f) => f.status === "overdue")
+    .filter((f) => f.status === "overdue" && computeFeeBalance(f) > 0)
     .map((f) => ({
       name: f.student ? `${f.student.firstName} ${f.student.lastName}` : "—",
       rollNo: f.student?.rollNumber || "—",
-      amount: f.amount - f.paidAmount,
+      amount: computeFeeBalance(f),
       daysOverdue: f.dueDate
-        ? Math.floor((new Date() - new Date(f.dueDate)) / (1000 * 60 * 60 * 24))
+        ? Math.max(0, Math.floor((new Date() - new Date(f.dueDate)) / (1000 * 60 * 60 * 24)))
         : 0,
     }));
 
@@ -176,20 +190,20 @@ export default function FeeReports() {
   };
 
   const exportPDF = () => {
-    const totalAmount = filteredFees.reduce((sum, f) => sum + (f.amount || 0), 0);
+    const totalAmount = filteredFees.reduce((sum, f) => sum + computeNetFee(f), 0);
     const totalPaid = filteredFees.reduce((sum, f) => sum + (f.paidAmount || 0), 0);
 
     exportProfessionalPDF({
       title: "Fee Financial Analytics & Audit Report",
       subtitle: `Date Range: ${startDate} to ${endDate}`,
       schoolName,
-      columns: ["Student Name", "Roll No", "Fee Type", "Month", "Amount (PKR)", "Paid (PKR)", "Status"],
+      columns: ["Student Name", "Roll No", "Fee Type", "Month", "Net Amount (PKR)", "Paid (PKR)", "Status"],
       data: filteredFees.map((f) => [
         f.student ? `${f.student.firstName} ${f.student.lastName}` : "—",
         f.student?.rollNumber || "—",
         (f.feeType || "tuition").toUpperCase(),
         f.month ? MONTHS_FULL[f.month - 1] : "—",
-        f.amount || 0,
+        computeNetFee(f),
         f.paidAmount || 0,
         (f.status || "unpaid").toUpperCase(),
       ]),

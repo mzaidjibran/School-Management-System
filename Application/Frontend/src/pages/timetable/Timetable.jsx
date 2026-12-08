@@ -408,26 +408,12 @@ export default function TimetableList() {
     setFiltered(result);
   }, [searchClass, classFilter, timetables]);
 
-  const handleDuplicate = async (tt) => {
-    if (!tt.timetableData.length) {
+  const handleDuplicate = (tt) => {
+    if (!tt.timetableData?.length) {
       toast.error("This class does not have a timetable to duplicate.");
       return;
     }
-    try {
-      for (const entry of tt.timetableData) {
-        await createOrUpdateTimetable({
-          class: tt._id,
-          day: entry.day,
-          session: entry.session,
-          periods: entry.periods,
-        });
-      }
-      toast.success("Timetable duplicated!");
-      fetchAll();
-    } catch (err) {
-      const msg = err.response?.data?.message || err.message || "Duplicate error";
-      toast.error(msg, { duration: 7000 });
-    }
+    navigate(`/timetable/${tt._id}?duplicate=true`);
   };
 
   const handleDelete = (tt) => {
@@ -463,7 +449,7 @@ export default function TimetableList() {
   const activeTimetables = timetables.filter(
     (t) => t.timetableData.length > 0,
   ).length;
-  const totalClasses = [...new Set(timetables.map((t) => t.className))].length;
+  const totalClasses = timetables.length;
 
   const statCards = [
     {

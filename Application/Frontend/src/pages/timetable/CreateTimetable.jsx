@@ -181,6 +181,9 @@ export default function CreateTimetable() {
   const { id } = useParams();
   const navigate = useNavigate();
   const isEdit = id && id !== "create";
+  const [isDuplicateMode, setIsDuplicateMode] = useState(
+    () => new URLSearchParams(window.location.search).get("duplicate") === "true"
+  );
 
   const [slots, setSlots] = useState([...DEFAULT_SLOTS]);
   const [newSlot, setNewSlot] = useState("");
@@ -290,13 +293,17 @@ export default function CreateTimetable() {
         setSlots(mergedSlots);
         setTimetable(backendToGrid(existing, mergedSlots));
         if (existing[0]) {
+          const dupQuery = new URLSearchParams(window.location.search).get("duplicate") === "true";
           setForm((prev) => ({
             ...prev,
-            classId: id,
-            className: existing[0].class?.name || "",
-            section: existing[0].class?.section || "",
+            classId: dupQuery ? "" : id,
+            className: dupQuery ? "" : existing[0].class?.name || "",
+            section: dupQuery ? "" : existing[0].class?.section || "",
             academicYear: existing[0].session || prev.academicYear,
           }));
+          if (dupQuery) {
+            toast.success("Grid copied! Select a target class and Save.");
+          }
         }
       } catch (err) {
         toast.error("Timetable load error: " + err.message);
@@ -440,6 +447,7 @@ export default function CreateTimetable() {
   };
 
   const handleDuplicate = () => {
+    setIsDuplicateMode(true);
     setForm((prev) => ({ ...prev, classId: "", className: "", section: "" }));
     toast.success("Grid copied. Select a new class to save as new timetable.");
   };
@@ -551,7 +559,7 @@ export default function CreateTimetable() {
                 name="classId"
                 value={form.classId}
                 onChange={handleFormChange}
-                disabled={isEdit}
+                disabled={isEdit && !isDuplicateMode}
                 className="w-full px-3 py-2 text-sm border border-slate-200 rounded-md focus:outline-none focus:ring-2 focus:ring-indigo-300 disabled:bg-slate-50"
               >
                 <option value="">Select Class…</option>

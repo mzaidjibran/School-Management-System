@@ -48,7 +48,7 @@ export default function AttendanceReport() {
   const [classFilter, setClassFilter] = useState("");
   const [studentFilter, setStudentFilter] = useState("");
   const [sectionFilter, setSectionFilter] = useState(
-    localStorage.getItem("activeSection") || "girls",
+    localStorage.getItem("activeSection") || "all",
   );
 
   useEffect(() => {

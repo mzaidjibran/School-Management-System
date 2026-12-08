@@ -192,7 +192,7 @@ export default function AddClass() {
       setLoading(false);
       toast.success("Class created successfully!");
       if (addAnother) resetForm();
-      else navigate(-1);
+      else navigate("/classes");
     } catch (error) {
       setLoading(false);
       toast.error(error.message || "Failed to create class");

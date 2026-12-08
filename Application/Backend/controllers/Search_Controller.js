@@ -3,6 +3,11 @@ import Teacher from "../models/Teacher_Model.js";
 import { Class } from "../models/Class_Model.js";
 import { Fee } from "../models/Fee_Model.js";
 import { Attendance } from "../models/Attendence_Model.js";
+import {
+  computeNetFee,
+  resolveFeeStatus,
+  syncFeeStatuses,
+} from "../utils/feeStatusHelper.js";
 
 const escapeRegex = (str = "") => str.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
@@ -129,6 +134,8 @@ export const getStudentQuickSummary = async (req, res) => {
         .json({ success: false, error: true, message: "Student not found" });
     }
 
+    await syncFeeStatuses(ownerId);
+
     const [fees, attendanceDocs, siblings] = await Promise.all([
       Fee.find({ student: student._id })
         .sort({ year: -1, month: -1, createdAt: -1 })
@@ -156,16 +163,18 @@ export const getStudentQuickSummary = async (req, res) => {
     let totalDiscount = 0;
     let totalPending = 0;
     fees.forEach((f) => {
-      const net = Math.max(
-        0,
-        (Number(f.amount) || 0) + (Number(f.fine) || 0) - (Number(f.discount) || 0)
-      );
+      const net = computeNetFee(f);
       const paid = Number(f.paidAmount) || 0;
       totalBilled += net;
       totalPaid += paid;
       totalDiscount += Number(f.discount) || 0;
       totalPending += Math.max(0, net - paid);
     });
+
+    const normalizedRecentFees = fees.slice(0, 5).map((f) => ({
+      ...f,
+      status: resolveFeeStatus(f),
+    }));
 
     // Attendance summary
     const attCounts = { present: 0, absent: 0, leave: 0, late: 0 };
@@ -190,7 +199,7 @@ export const getStudentQuickSummary = async (req, res) => {
           totalPaid,
           totalDiscount,
           totalPending,
-          recentFees: fees.slice(0, 5),
+          recentFees: normalizedRecentFees,
         },
         attendanceSummary: {
           ...attCounts,

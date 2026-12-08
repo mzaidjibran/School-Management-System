@@ -101,9 +101,23 @@ export const createTeacher = async (request, response) => {
         data: transformTeacherDoc(teacher),
       });
   } catch (error) {
+    let userMsg = error.message;
+    let statusCode = 400;
+    if (error.code === 11000) {
+      statusCode = 409;
+      if (error.keyPattern?.employeeId) {
+        userMsg = `Employee ID "${request.body?.employeeId || ""}" already exists in your school account.`;
+      } else if (error.keyPattern?.email) {
+        userMsg = "A teacher with this email address already exists.";
+      } else if (error.keyPattern?.cnic) {
+        userMsg = "A teacher with this CNIC already exists.";
+      } else {
+        userMsg = "Duplicate teacher record already exists.";
+      }
+    }
     response
-      .status(400)
-      .json({ success: false, error: true, message: error.message });
+      .status(statusCode)
+      .json({ success: false, error: true, message: userMsg });
   }
 };
 
@@ -114,7 +128,7 @@ export const getAllTeachers = async (request, response) => {
     if (request.headers["x-branch-id"]) query.branch = request.headers["x-branch-id"];
     if (request.user && request.user.role === "teacher") {
       query.schoolSection = request.user.gender === "female" ? "girls" : "boys";
-    } else if (request.headers["x-section"]) {
+    } else if (request.headers["x-section"] === "boys" || request.headers["x-section"] === "girls") {
       query.schoolSection = request.headers["x-section"];
     }
 
@@ -185,9 +199,21 @@ export const updateTeacher = async (request, response) => {
         data: transformTeacherDoc(updatedTeacher),
       });
   } catch (error) {
+    let userMsg = error.message;
+    let statusCode = 500;
+    if (error.code === 11000) {
+      statusCode = 409;
+      if (error.keyPattern?.employeeId) {
+        userMsg = `Employee ID "${request.body?.employeeId || ""}" already exists in your school account.`;
+      } else if (error.keyPattern?.email) {
+        userMsg = "A teacher with this email address already exists.";
+      } else if (error.keyPattern?.cnic) {
+        userMsg = "A teacher with this CNIC already exists.";
+      }
+    }
     response
-      .status(500)
-      .json({ success: false, error: true, message: error.message });
+      .status(statusCode)
+      .json({ success: false, error: true, message: userMsg });
   }
 };
 

@@ -1,4 +1,5 @@
 import { useState, useRef, useEffect } from "react";
+import { useNavigate } from "react-router-dom";
 import createStudent from "../../Api/Student_Api";
 import { getAllClasses } from "../../Api/Class_Api";
 import toast from "react-hot-toast";
@@ -124,6 +125,7 @@ const SectionTitle = ({ title }) => (
 
 // ---------- Main AddStudent ----------
 export default function AddStudent() {
+  const navigate = useNavigate();
   const [currentStep, setCurrentStep] = useState(1);
   const totalSteps = 3;
 
@@ -316,6 +318,8 @@ export default function AddStudent() {
         setImagePreview(null);
         setErrors({});
         setCurrentStep(1);
+      } else {
+        navigate("/students");
       }
     } catch (error) {
       console.error("Save error:", error);

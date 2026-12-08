@@ -186,6 +186,18 @@ const PAYMENT_METHODS = [
   { value: "cheque", label: "Cheque" },
 ];
 
+const createInitialForm = () => ({
+  feeType: "tuition",
+  amount: "",
+  amountReceived: "",
+  paymentDate: new Date().toISOString().split("T")[0],
+  paymentMethod: "cash",
+  discount: "",
+  fine: "",
+  dueDate: "",
+  remarks: "",
+});
+
 // ---------- Main ----------
 export default function CollectFee() {
   const [searchQuery, setSearchQuery] = useState("");
@@ -196,17 +208,8 @@ export default function CollectFee() {
   const [searching, setSearching] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
-  const [form, setForm] = useState({
-    feeType: "tuition",
-    amount: "",
-    amountReceived: "",
-    paymentDate: new Date().toISOString().split("T")[0],
-    paymentMethod: "cash",
-    discount: "",
-    fine: "",
-    dueDate: "",
-    remarks: "",
-  });
+  const [discountManuallyEdited, setDiscountManuallyEdited] = useState(false);
+  const [form, setForm] = useState(createInitialForm);
   const [receipt, setReceipt] = useState(null);
 
   // Student search via Student API
@@ -216,6 +219,9 @@ export default function CollectFee() {
     setNotFound(false);
     setSelectedStudent(null);
     setStudentFees([]);
+    setReceipt(null);
+    setDiscountManuallyEdited(false);
+    setForm(createInitialForm());
     setError("");
 
     try {
@@ -251,10 +257,21 @@ export default function CollectFee() {
     }
   };
 
-  // Previous dues calculate karo (pending + partial)
+  // Previous dues calculate karo (net = amount + fine - discount - paidAmount)
   const previousDues = studentFees
     .filter((f) => f.status === "pending" || f.status === "partial" || f.status === "overdue")
-    .reduce((sum, f) => sum + (f.amount - f.paidAmount), 0);
+    .reduce(
+      (sum, f) =>
+        sum +
+        Math.max(
+          0,
+          (Number(f.amount) || 0) +
+            (Number(f.fine) || 0) -
+            (Number(f.discount) || 0) -
+            (Number(f.paidAmount) || 0)
+        ),
+      0
+    );
 
   const fine = parseInt(form.fine) || 0;
   const discount = parseInt(form.discount) || 0;
@@ -318,17 +335,8 @@ export default function CollectFee() {
       toast.success("Fee payment processed successfully!");
 
       // Form reset karo
-      setForm({
-        feeType: "tuition",
-        amount: "",
-        amountReceived: "",
-        paymentDate: new Date().toISOString().split("T")[0],
-        paymentMethod: "cash",
-        discount: "",
-        fine: "",
-        dueDate: "",
-        remarks: "",
-      });
+      setDiscountManuallyEdited(false);
+      setForm(createInitialForm());
 
       // Fees reload karo
       const feesJson = await getStudentFees(selectedStudent._id);
@@ -464,7 +472,19 @@ export default function CollectFee() {
                 type="number"
                 name="amount"
                 value={form.amount}
-                onChange={(e) => setForm({ ...form, amount: e.target.value })}
+                onChange={(e) => {
+                  const val = e.target.value;
+                  const pct = Number(selectedStudent?.siblingDiscountPercent) || 0;
+                  setForm((prev) => ({
+                    ...prev,
+                    amount: val,
+                    discount: discountManuallyEdited
+                      ? prev.discount
+                      : pct > 0 && Number(val) > 0
+                        ? String(Math.round((Number(val) * pct) / 100))
+                        : "",
+                  }));
+                }}
                 required
               />
               <Input
@@ -499,7 +519,16 @@ export default function CollectFee() {
                 onChange={(e) => setForm({ ...form, paymentMethod: e.target.value })}
               />
               <div className="grid grid-cols-2 gap-3">
-                <Input label="Discount (PKR)" type="number" name="discount" value={form.discount} onChange={(e) => setForm({ ...form, discount: e.target.value })} />
+                <Input
+                  label={`Discount (PKR)${selectedStudent?.siblingDiscountPercent ? ` (${selectedStudent.siblingDiscountPercent}% Sibling)` : ""}`}
+                  type="number"
+                  name="discount"
+                  value={form.discount}
+                  onChange={(e) => {
+                    setDiscountManuallyEdited(true);
+                    setForm({ ...form, discount: e.target.value });
+                  }}
+                />
                 <Input label="Fine (PKR)" type="number" name="fine" value={form.fine} onChange={(e) => setForm({ ...form, fine: e.target.value })} />
               </div>
               <div className="relative">

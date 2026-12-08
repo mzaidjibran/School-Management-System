@@ -646,11 +646,13 @@ export default function TeacherDataTable() {
   const activeTeachers = teachers.filter((t) => t.status === "active").length;
   const thisMonth = new Date().getMonth();
   const thisYear = new Date().getFullYear();
-  const newThisMonth = teachers.filter((t) => {
-    if (!t.joiningDate && !t.createdAt) return false;
-    const d = new Date(t.joiningDate || t.createdAt);
-    return d.getMonth() === thisMonth && d.getFullYear() === thisYear;
-  }).length;
+  const newThisMonth = teachers.filter((t) =>
+    [t.createdAt, t.joiningDate].some((dt) => {
+      if (!dt) return false;
+      const d = new Date(dt);
+      return d.getMonth() === thisMonth && d.getFullYear() === thisYear;
+    })
+  ).length;
 
   // ─── Export ───────────────────────────────────────────────────
   const exportCSV = () => {

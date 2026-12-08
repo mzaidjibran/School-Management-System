@@ -91,9 +91,11 @@ export default function StudentFees() {
               <td>Paid Amount</td>
               <td style="text-align:right; color:#16a34a;">- Rs. ${fee.paidAmount || 0}</td>
             </tr>
+            ${fee.discount > 0 ? `<tr><td>Sibling / Fee Discount</td><td style="text-align:right; color:#16a34a;">- Rs. ${fee.discount}</td></tr>` : ""}
+            ${fee.fine > 0 ? `<tr><td>Late Fine</td><td style="text-align:right; color:#d97706;">+ Rs. ${fee.fine}</td></tr>` : ""}
             <tr class="total-row">
               <td><strong>Net Payable Balance</strong></td>
-              <td style="text-align:right;"><strong>Rs. ${Math.max(0, (fee.amount || 0) - (fee.paidAmount || 0))}</strong></td>
+              <td style="text-align:right;"><strong>Rs. ${fee.balance !== undefined ? fee.balance : Math.max(0, (fee.amount || 0) + (fee.fine || 0) - (fee.discount || 0) - (fee.paidAmount || 0))}</strong></td>
             </tr>
           </tbody>
         </table>
@@ -277,7 +279,8 @@ export default function StudentFees() {
                 </thead>
                 <tbody className="divide-y divide-slate-100 font-medium text-slate-700">
                   {fees.map((f, i) => {
-                    const balance = Math.max(0, (f.amount || 0) - (f.paidAmount || 0));
+                    const netAmt = f.netAmount !== undefined ? f.netAmount : Math.max(0, (f.amount || 0) + (f.fine || 0) - (f.discount || 0));
+                    const balance = f.balance !== undefined ? f.balance : Math.max(0, netAmt - (f.paidAmount || 0));
                     return (
                       <tr key={i} className="hover:bg-slate-50/60 transition">
                         <td className="py-3.5 px-4 font-semibold text-slate-900">
@@ -290,7 +293,10 @@ export default function StudentFees() {
                           {f.dueDate ? new Date(f.dueDate).toLocaleDateString() : "—"}
                         </td>
                         <td className="py-3.5 px-4 text-right font-medium text-slate-800">
-                          Rs. {(f.amount || 0).toLocaleString()}
+                          <div>Rs. {netAmt.toLocaleString()}</div>
+                          {(f.discount || 0) > 0 && (
+                            <div className="text-[10px] text-emerald-600 font-normal">Disc: -Rs. {f.discount}</div>
+                          )}
                         </td>
                         <td className="py-3.5 px-4 text-right font-medium text-emerald-600">
                           Rs. {(f.paidAmount || 0).toLocaleString()}
@@ -338,7 +344,8 @@ export default function StudentFees() {
             {/* Mobile Card Feed View */}
             <div className="block md:hidden divide-y divide-slate-100">
               {fees.map((f, i) => {
-                const balance = Math.max(0, (f.amount || 0) - (f.paidAmount || 0));
+                const netAmt = f.netAmount !== undefined ? f.netAmount : Math.max(0, (f.amount || 0) + (f.fine || 0) - (f.discount || 0));
+                const balance = f.balance !== undefined ? f.balance : Math.max(0, netAmt - (f.paidAmount || 0));
                 return (
                   <div key={i} className="p-3.5 space-y-3 hover:bg-slate-50/50 transition">
                     <div className="flex items-start justify-between gap-2">
@@ -382,8 +389,8 @@ export default function StudentFees() {
 
                     <div className="grid grid-cols-3 gap-2 p-2.5 rounded-lg bg-slate-50/80 border border-slate-100 text-center">
                       <div>
-                        <span className="block text-[10px] font-medium text-slate-400 uppercase">Billed</span>
-                        <span className="text-xs font-semibold text-slate-700">Rs. {(f.amount || 0).toLocaleString()}</span>
+                        <span className="block text-[10px] font-medium text-slate-400 uppercase">Net Billed</span>
+                        <span className="text-xs font-semibold text-slate-700">Rs. {netAmt.toLocaleString()}</span>
                       </div>
                       <div>
                         <span className="block text-[10px] font-medium text-slate-400 uppercase">Paid</span>

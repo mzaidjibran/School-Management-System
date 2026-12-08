@@ -41,7 +41,7 @@ const esc = (s) =>
 export default function ParentFees() {
   const [searchParams, setSearchParams] = useSearchParams();
   const [selectedChildId, setSelectedChildId] = useState(() =>
-    getInitialChildId(searchParams, true)
+    getInitialChildId(searchParams, true),
   );
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -74,7 +74,12 @@ export default function ParentFees() {
       toast.error("No pending dues to print in combined challan.");
       return;
     }
-    const { branding = {}, guardian = {}, familyCode, combinedPendingChallan } = data;
+    const {
+      branding = {},
+      guardian = {},
+      familyCode,
+      combinedPendingChallan,
+    } = data;
     const brand = branding.schoolBrandColor || "#1a446c";
     const logoUrl = resolveMediaUrl(branding.schoolLogo);
     const stampUrl = resolveMediaUrl(branding.schoolStamp);
@@ -347,7 +352,8 @@ export default function ParentFees() {
             Family Fees &amp; Challans
           </h1>
           <p className="text-xs sm:text-sm text-slate-500">
-            Combined billing, sibling discounts, payment history, and printable bank vouchers
+            Combined billing, sibling discounts, payment history, and printable
+            bank vouchers
           </p>
         </div>
 
@@ -358,7 +364,10 @@ export default function ParentFees() {
             className="inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-xs font-bold shadow-xs transition cursor-pointer shrink-0"
           >
             <Printer size={14} />
-            <span>Print 3-Copy Combined Challan (Rs. {combinedPendingChallan.summary.netPayable.toLocaleString()})</span>
+            <span>
+              Print 3-Copy Combined Challan (Rs.{" "}
+              {combinedPendingChallan.summary.netPayable.toLocaleString()})
+            </span>
           </button>
         )}
       </div>
@@ -371,7 +380,6 @@ export default function ParentFees() {
         allLabel="All Children"
       />
 
-      {/* ── Single-Row Fee Summary Strip ── */}
       <div className="bg-white rounded-xl border border-slate-200/90 shadow-2xs overflow-hidden">
         <div className="grid grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-slate-100">
           <div className="p-3.5 sm:p-4 hover:bg-slate-50/50 transition-colors">
@@ -393,18 +401,25 @@ export default function ParentFees() {
             <div className="text-[24px] sm:text-[26px] font-bold text-slate-900 leading-tight tracking-tight my-2">
               Rs. {summary.totalDiscount.toLocaleString()}
             </div>
-            <div className="text-xs font-semibold text-emerald-600">Total savings applied</div>
+            <div className="text-xs font-semibold text-emerald-600">
+              Total savings applied
+            </div>
           </div>
 
           <div className="p-3.5 sm:p-4 hover:bg-slate-50/50 transition-colors">
             <div className="flex items-center gap-1.5 text-slate-600 font-medium text-xs sm:text-[13px]">
-              <CheckCircle2 size={15} className="text-slate-500 stroke-[1.75]" />
+              <CheckCircle2
+                size={15}
+                className="text-slate-500 stroke-[1.75]"
+              />
               <span>Paid Amount</span>
             </div>
             <div className="text-[24px] sm:text-[26px] font-bold text-slate-900 leading-tight tracking-tight my-2">
               Rs. {summary.totalPaid.toLocaleString()}
             </div>
-            <div className="text-xs font-semibold text-emerald-600">Cleared payments</div>
+            <div className="text-xs font-semibold text-emerald-600">
+              Cleared payments
+            </div>
           </div>
 
           <div className="p-3.5 sm:p-4 hover:bg-slate-50/50 transition-colors">
@@ -422,7 +437,9 @@ export default function ParentFees() {
                 summary.netPayable === 0 ? "text-emerald-600" : "text-amber-600"
               }`}
             >
-              {summary.netPayable === 0 ? "No dues remaining" : "Payable before due date"}
+              {summary.netPayable === 0
+                ? "No dues remaining"
+                : "Payable before due date"}
             </div>
           </div>
         </div>
@@ -453,7 +470,9 @@ export default function ParentFees() {
                 >
                   <div className="space-y-1 min-w-0">
                     <div className="flex items-center gap-2 flex-wrap">
-                      <span className="font-bold text-sm text-slate-900">{f.studentName}</span>
+                      <span className="font-bold text-sm text-slate-900">
+                        {f.studentName}
+                      </span>
                       <span className="text-[11px] font-medium px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">
                         {f.className} · #{f.studentRoll}
                       </span>
@@ -461,10 +480,18 @@ export default function ParentFees() {
                         className={`text-[10px] font-bold px-2 py-0.5 rounded-full border ${
                           isPaid
                             ? "bg-emerald-50 text-emerald-700 border-emerald-200"
-                            : "bg-amber-50 text-amber-700 border-amber-200"
+                            : f.status === "overdue"
+                              ? "bg-rose-50 text-rose-700 border-rose-200"
+                              : "bg-amber-50 text-amber-700 border-amber-200"
                         }`}
                       >
-                        {isPaid ? "Paid" : f.status === "partial" ? "Partial" : "Pending"}
+                        {isPaid
+                          ? "Paid"
+                          : f.status === "overdue"
+                            ? "Overdue"
+                            : f.status === "partial"
+                              ? "Partial"
+                              : "Pending"}
                       </span>
                     </div>
 
@@ -472,10 +499,20 @@ export default function ParentFees() {
                       <span>
                         {f.feeType} Fee · {monthLabel} {f.year}
                       </span>
-                      <span>Due: {f.dueDate ? new Date(f.dueDate).toLocaleDateString() : "—"}</span>
+                      <span>
+                        Due:{" "}
+                        {f.dueDate
+                          ? new Date(f.dueDate).toLocaleDateString()
+                          : "—"}
+                      </span>
                       {f.discount > 0 && (
                         <span className="text-emerald-600 font-semibold">
                           Discount: -Rs. {f.discount.toLocaleString()}
+                        </span>
+                      )}
+                      {f.fine > 0 && (
+                        <span className="text-amber-600 font-semibold">
+                          Fine: +Rs. {f.fine.toLocaleString()}
                         </span>
                       )}
                       {f.receiptNumber && (
@@ -489,7 +526,10 @@ export default function ParentFees() {
                   <div className="flex items-center justify-between sm:justify-end gap-3 shrink-0">
                     <div className="sm:text-right">
                       <div className="text-sm font-bold text-slate-900">
-                        Rs. {Number(isPaid ? f.netAmount : f.balance).toLocaleString()}
+                        Rs.{" "}
+                        {Number(
+                          isPaid ? f.netAmount : f.balance,
+                        ).toLocaleString()}
                       </div>
                       <div className="text-[10px] text-slate-400">
                         Net: Rs. {f.netAmount.toLocaleString()}

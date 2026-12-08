@@ -241,8 +241,12 @@ export default function TeacherPayroll() {
 
   // Pay Slip Print Generator
   const handleGenerateSlip = (teacher, record) => {
-    const printWindow = window.open("", "_blank");
-    printWindow.document.write(`
+    const rateVal = Number(record.rate) || 0;
+    const unitsVal = Number(record.units) || 1;
+    const allowVal = Number(record.allowance) || 0;
+    const dedVal = Number(record.deduction) || 0;
+    const netVal = Number(record.netSalary) || 0;
+    const slipHtml = `
       <html>
         <head>
           <title>Salary Pay Slip - ${teacher.fullName || teacher.name}</title>
@@ -281,7 +285,7 @@ export default function TeacherPayroll() {
               <div class="details-col" style="text-align: right;">
                 <div class="details-title" style="text-align: right;">Payment Transaction Details</div>
                 <div class="details-val">Status: <span style="color: #15803d; font-weight: 800;">PAID</span></div>
-                <div class="details-val">Payment Date: <span>${new Date(record.paymentDate).toLocaleDateString()}</span></div>
+                <div class="details-val">Payment Date: <span>${record.paymentDate ? new Date(record.paymentDate).toLocaleDateString() : new Date().toLocaleDateString()}</span></div>
                 <div class="details-val">Salary Cycle: <span>${record.month}</span></div>
               </div>
             </div>
@@ -297,25 +301,25 @@ export default function TeacherPayroll() {
               <tbody>
                 <tr>
                   <td>Base Salary (${record.salaryBasis} basis)</td>
-                  <td style="text-align: right;">${record.rate.toLocaleString()}</td>
-                  <td style="text-align: right;">${record.units}</td>
-                  <td style="text-align: right;">PKR ${(record.rate * record.units).toLocaleString()}</td>
+                  <td style="text-align: right;">${rateVal.toLocaleString()}</td>
+                  <td style="text-align: right;">${unitsVal}</td>
+                  <td style="text-align: right;">PKR ${(rateVal * unitsVal).toLocaleString()}</td>
                 </tr>
                 <tr>
                   <td>Allowance Additions</td>
-                  <td style="text-align: right; color: #15803d;">+ ${record.allowance.toLocaleString()}</td>
+                  <td style="text-align: right; color: #15803d;">+ ${allowVal.toLocaleString()}</td>
                   <td style="text-align: right;">—</td>
-                  <td style="text-align: right; color: #15803d;">+ PKR ${record.allowance.toLocaleString()}</td>
+                  <td style="text-align: right; color: #15803d;">+ PKR ${allowVal.toLocaleString()}</td>
                 </tr>
                 <tr>
                   <td>Salary Deductions</td>
-                  <td style="text-align: right; color: #b91c1c;">- ${record.deduction.toLocaleString()}</td>
+                  <td style="text-align: right; color: #b91c1c;">- ${dedVal.toLocaleString()}</td>
                   <td style="text-align: right;">—</td>
-                  <td style="text-align: right; color: #b91c1c;">- PKR ${record.deduction.toLocaleString()}</td>
+                  <td style="text-align: right; color: #b91c1c;">- PKR ${dedVal.toLocaleString()}</td>
                 </tr>
                 <tr class="total-row">
                   <td colspan="3">Net Transferred Salary</td>
-                  <td style="text-align: right; color: #326080; font-size: 15px; font-weight: 800;">PKR ${record.netSalary.toLocaleString()}</td>
+                  <td style="text-align: right; color: #326080; font-size: 15px; font-weight: 800;">PKR ${netVal.toLocaleString()}</td>
                 </tr>
               </tbody>
             </table>
@@ -326,8 +330,40 @@ export default function TeacherPayroll() {
           </div>
         </body>
       </html>
-    `);
-    printWindow.document.close();
+    `;
+
+    const printWindow = window.open("", "_blank");
+    if (printWindow && printWindow.document) {
+      printWindow.document.write(slipHtml);
+      printWindow.document.close();
+      printWindow.focus();
+      setTimeout(() => printWindow.print(), 250);
+      return;
+    }
+
+    // Fallback when popups are blocked: print via hidden iframe cleanly
+    const iframe = document.createElement("iframe");
+    iframe.style.position = "fixed";
+    iframe.style.right = "0";
+    iframe.style.bottom = "0";
+    iframe.style.width = "0";
+    iframe.style.height = "0";
+    iframe.style.border = "0";
+    document.body.appendChild(iframe);
+    const iframeDoc = iframe.contentWindow?.document || iframe.contentDocument;
+    if (iframeDoc) {
+      iframeDoc.open();
+      iframeDoc.write(slipHtml);
+      iframeDoc.close();
+      setTimeout(() => {
+        iframe.contentWindow?.focus();
+        iframe.contentWindow?.print();
+        setTimeout(() => iframe.remove(), 1000);
+      }, 250);
+    } else {
+      iframe.remove();
+      toast.error("Unable to open print preview — please allow popups for this site.");
+    }
   };
 
   // Search filter

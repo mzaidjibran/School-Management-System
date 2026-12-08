@@ -543,14 +543,26 @@ export default function ResultReport() {
       .catch(console.error);
   }, []);
 
-  // ── Load results jab exam select ho ───────────────────────────
+  // ── Load results jab exam select ho (race-safe) ────────────────
   useEffect(() => {
     if (!selectedExam) { setResults([]); setFiltered([]); return; }
+    let cancelled = false;
     setLoading(true);
+    setResults([]);
+    setFiltered([]);
     getExamResults(selectedExam)
-      .then((r) => { setResults(r.data || []); setFiltered(r.data || []); })
-      .catch(console.error)
-      .finally(() => setLoading(false));
+      .then((r) => {
+        if (cancelled) return;
+        setResults(r.data || []);
+        setFiltered(r.data || []);
+      })
+      .catch((err) => {
+        if (!cancelled) console.error(err);
+      })
+      .finally(() => {
+        if (!cancelled) setLoading(false);
+      });
+    return () => { cancelled = true; };
   }, [selectedExam]);
 
   // ── Client filters ─────────────────────────────────────────────
