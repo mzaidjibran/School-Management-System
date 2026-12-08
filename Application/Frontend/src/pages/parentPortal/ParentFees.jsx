@@ -445,7 +445,6 @@ export default function ParentFees() {
         </div>
       </div>
 
-      {/* ── Fee Invoices List ── */}
       <div className="bg-white rounded-2xl border border-slate-200/90 shadow-2xs overflow-hidden">
         <div className="p-4 sm:p-5 border-b border-slate-100 flex items-center justify-between">
           <h3 className="font-bold text-slate-800 text-sm">
