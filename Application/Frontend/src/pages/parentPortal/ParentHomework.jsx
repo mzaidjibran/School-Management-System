@@ -183,7 +183,6 @@ export default function ParentHomework() {
         </div>
       </div>
 
-      {/* ── Content Area ── */}
       {activeTab === "homework" ? (
         filteredHw.length === 0 ? (
           <div className="bg-white rounded-2xl border border-slate-200/90 p-12 text-center text-xs text-slate-400">
