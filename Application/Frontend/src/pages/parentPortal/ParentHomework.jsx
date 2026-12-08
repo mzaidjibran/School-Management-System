@@ -16,12 +16,12 @@ import {
 export default function ParentHomework() {
   const [searchParams, setSearchParams] = useSearchParams();
   const [selectedChildId, setSelectedChildId] = useState(() =>
-    getInitialChildId(searchParams, false)
+    getInitialChildId(searchParams, false),
   );
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
-  const [activeTab, setActiveTab] = useState("homework"); // "homework" | "diary"
+  const [activeTab, setActiveTab] = useState("homework");
   const [search, setSearch] = useState("");
 
   useEffect(() => {
@@ -57,11 +57,20 @@ export default function ParentHomework() {
     dueZero.setHours(0, 0, 0, 0);
     const diffDays = Math.ceil((dueZero - today) / (1000 * 60 * 60 * 24));
     if (diffDays < 0)
-      return { label: "Past Due", cls: "bg-rose-50 text-rose-700 border-rose-200" };
+      return {
+        label: "Past Due",
+        cls: "bg-rose-50 text-rose-700 border-rose-200",
+      };
     if (diffDays === 0)
-      return { label: "Due Today", cls: "bg-amber-50 text-amber-700 border-amber-200" };
+      return {
+        label: "Due Today",
+        cls: "bg-amber-50 text-amber-700 border-amber-200",
+      };
     if (diffDays === 1)
-      return { label: "Due Tomorrow", cls: "bg-emerald-50 text-emerald-700 border-emerald-200" };
+      return {
+        label: "Due Tomorrow",
+        cls: "bg-emerald-50 text-emerald-700 border-emerald-200",
+      };
     return {
       label: `Due in ${diffDays} days`,
       cls: "bg-emerald-50/70 text-emerald-800 border-emerald-200",
@@ -101,7 +110,7 @@ export default function ParentHomework() {
       !q ||
       h.title?.toLowerCase().includes(q) ||
       h.subjectName?.toLowerCase().includes(q) ||
-      h.description?.toLowerCase().includes(q)
+      h.description?.toLowerCase().includes(q),
   );
 
   const filteredDiary = diary.filter(
@@ -110,7 +119,7 @@ export default function ParentHomework() {
       d.topicsCovered?.toLowerCase().includes(q) ||
       d.subjectName?.toLowerCase().includes(q) ||
       d.classWorkNotes?.toLowerCase().includes(q) ||
-      d.homeworkAssigned?.toLowerCase().includes(q)
+      d.homeworkAssigned?.toLowerCase().includes(q),
   );
 
   return (
@@ -121,7 +130,8 @@ export default function ParentHomework() {
         </h1>
         <p className="text-xs sm:text-sm text-slate-500">
           Assigned tasks and teacher daily updates for{" "}
-          <strong className="text-slate-700">{child.name}</strong> ({child.className}
+          <strong className="text-slate-700">{child.name}</strong> (
+          {child.className}
           {child.section ? `-${child.section}` : ""})
         </p>
       </div>
@@ -193,7 +203,9 @@ export default function ParentHomework() {
                   <div className="flex items-start justify-between gap-2">
                     <div>
                       <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-slate-100 text-slate-700 border border-slate-200">
-                        {hw.subjectName || hw.subject?.subject_name || "General"}
+                        {hw.subjectName ||
+                          hw.subject?.subject_name ||
+                          "General"}
                       </span>
                       <h3 className="text-sm sm:text-base font-bold text-slate-900 mt-1.5">
                         {hw.title}
@@ -212,13 +224,15 @@ export default function ParentHomework() {
 
                   {hw.instructions && (
                     <div className="p-2.5 rounded-lg bg-slate-50 border border-slate-100 text-[11px] text-slate-600">
-                      <strong className="text-slate-700">Note:</strong> {hw.instructions}
+                      <strong className="text-slate-700">Note:</strong>{" "}
+                      {hw.instructions}
                     </div>
                   )}
 
                   <div className="pt-2 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-500">
                     <span className="inline-flex items-center gap-1">
-                      <User size={12} /> {hw.teacherName || hw.teacher?.name || "Teacher"}
+                      <User size={12} />{" "}
+                      {hw.teacherName || hw.teacher?.name || "Teacher"}
                     </span>
                     <span className="inline-flex items-center gap-1">
                       <Calendar size={12} /> Due:{" "}
@@ -259,7 +273,8 @@ export default function ParentHomework() {
                     {d.subjectName || d.subject?.subject_name || "Class Diary"}
                   </span>
                   <span className="text-xs font-medium text-slate-500 flex items-center gap-1">
-                    <User size={12} /> {d.teacherName || d.teacher?.name || "Teacher"}
+                    <User size={12} />{" "}
+                    {d.teacherName || d.teacher?.name || "Teacher"}
                   </span>
                 </div>
                 <span className="text-xs text-slate-400 flex items-center gap-1 font-medium">
@@ -273,7 +288,8 @@ export default function ParentHomework() {
 
               {d.classWorkNotes && (
                 <p className="text-xs text-slate-600 bg-slate-50 p-3 rounded-xl border border-slate-100">
-                  <strong className="text-slate-700">Classwork:</strong> {d.classWorkNotes}
+                  <strong className="text-slate-700">Classwork:</strong>{" "}
+                  {d.classWorkNotes}
                 </p>
               )}
 
@@ -285,7 +301,10 @@ export default function ParentHomework() {
 
               {d.disciplineRemarks && (
                 <p className="text-xs text-amber-900 bg-amber-50/70 p-3 rounded-xl border border-amber-100 flex items-start gap-2">
-                  <MessageSquare size={14} className="shrink-0 mt-0.5 text-amber-600" />
+                  <MessageSquare
+                    size={14}
+                    className="shrink-0 mt-0.5 text-amber-600"
+                  />
                   <span>
                     <strong>Teacher Remarks:</strong> {d.disciplineRemarks}
                   </span>
