@@ -142,7 +142,6 @@ export default function ParentHomework() {
         onSelectChild={handleSelectChild}
       />
 
-      {/* ── Mode Switcher & Search ── */}
       <div className="bg-white rounded-xl border border-slate-200/90 p-3 shadow-2xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div className="flex items-center gap-1.5 bg-slate-100 p-1 rounded-lg w-fit">
           <button
