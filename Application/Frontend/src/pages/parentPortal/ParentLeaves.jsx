@@ -20,7 +20,7 @@ import {
 export default function ParentLeaves() {
   const [searchParams, setSearchParams] = useSearchParams();
   const [selectedChildId, setSelectedChildId] = useState(() =>
-    getInitialChildId(searchParams, true)
+    getInitialChildId(searchParams, true),
   );
   const [children, setChildren] = useState([]);
   const [leaves, setLeaves] = useState([]);
@@ -48,8 +48,7 @@ export default function ParentLeaves() {
       setChildren(childList);
       setLeaves(res?.leaves || []);
       if (childList.length > 0 && !form.studentId) {
-        const initialTarget =
-          cid && cid !== "all" ? cid : childList[0].id;
+        const initialTarget = cid && cid !== "all" ? cid : childList[0].id;
         setForm((prev) => ({ ...prev, studentId: initialTarget }));
       }
     } catch (err) {
@@ -130,14 +129,14 @@ export default function ParentLeaves() {
 
   return (
     <div className="space-y-5">
-      {/* Header Banner */}
       <div className="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200/90 shadow-2xs flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
           <h1 className="text-xl sm:text-2xl font-black tracking-tight text-slate-900">
             Child Leave Requests
           </h1>
           <p className="text-xs sm:text-sm text-slate-500 mt-0.5">
-            Submit sick or urgent leave requests for your children directly to school administration
+            Submit sick or urgent leave requests for your children directly to
+            school administration
           </p>
         </div>
 
@@ -210,7 +209,10 @@ export default function ParentLeaves() {
 
               {l.reviewerRemarks && (
                 <div className="text-xs text-slate-700 bg-amber-50/70 border border-amber-100 p-2.5 rounded-xl flex items-start gap-2">
-                  <MessageSquare size={14} className="text-amber-600 shrink-0 mt-0.5" />
+                  <MessageSquare
+                    size={14}
+                    className="text-amber-600 shrink-0 mt-0.5"
+                  />
                   <span>
                     <strong>School Remarks:</strong> {l.reviewerRemarks}
                   </span>
@@ -286,7 +288,10 @@ export default function ParentLeaves() {
                     type="date"
                     value={form.startDate}
                     onChange={(e) =>
-                      setForm((prev) => ({ ...prev, startDate: e.target.value }))
+                      setForm((prev) => ({
+                        ...prev,
+                        startDate: e.target.value,
+                      }))
                     }
                     className="w-full px-3 py-2 rounded-lg border border-slate-200 text-xs font-semibold text-slate-800 outline-none focus:border-slate-900"
                     required
