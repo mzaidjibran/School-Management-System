@@ -23,17 +23,45 @@ import {
 } from "lucide-react";
 
 const mainNavItems = [
-  { name: "Overview", path: "/parent-portal", icon: <LayoutDashboard size={18} /> },
-  { name: "Attendance", path: "/parent-portal/attendance", icon: <CalendarCheck size={18} /> },
-  { name: "Homework", path: "/parent-portal/homework", icon: <BookOpen size={18} /> },
-  { name: "Results", path: "/parent-portal/results", icon: <FileSpreadsheet size={18} /> },
+  {
+    name: "Overview",
+    path: "/parent-portal",
+    icon: <LayoutDashboard size={18} />,
+  },
+  {
+    name: "Attendance",
+    path: "/parent-portal/attendance",
+    icon: <CalendarCheck size={18} />,
+  },
+  {
+    name: "Homework",
+    path: "/parent-portal/homework",
+    icon: <BookOpen size={18} />,
+  },
+  {
+    name: "Results",
+    path: "/parent-portal/results",
+    icon: <FileSpreadsheet size={18} />,
+  },
   { name: "Fees", path: "/parent-portal/fees", icon: <Receipt size={18} /> },
 ];
 
 const secondaryNavItems = [
-  { name: "Leave Requests", path: "/parent-portal/leaves", icon: <CalendarOff size={18} /> },
-  { name: "Circulars", path: "/parent-portal/notices", icon: <Megaphone size={18} /> },
-  { name: "Guardian Profile", path: "/parent-portal/profile", icon: <User size={18} /> },
+  {
+    name: "Leave Requests",
+    path: "/parent-portal/leaves",
+    icon: <CalendarOff size={18} />,
+  },
+  {
+    name: "Circulars",
+    path: "/parent-portal/notices",
+    icon: <Megaphone size={18} />,
+  },
+  {
+    name: "Guardian Profile",
+    path: "/parent-portal/profile",
+    icon: <User size={18} />,
+  },
 ];
 
 export default function ParentPortalLayout() {
@@ -47,7 +75,10 @@ export default function ParentPortalLayout() {
 
   useEffect(() => {
     const handleClickOutside = (e) => {
-      if (moreDropdownRef.current && !moreDropdownRef.current.contains(e.target)) {
+      if (
+        moreDropdownRef.current &&
+        !moreDropdownRef.current.contains(e.target)
+      ) {
         setMoreDropdownOpen(false);
       }
     };
@@ -75,17 +106,23 @@ export default function ParentPortalLayout() {
 
   return (
     <div className="min-h-screen bg-slate-50 flex flex-col font-sans text-slate-800 antialiased selection:bg-slate-900 selection:text-white">
-      {/* ── Top Header ── */}
       <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200 shadow-2xs">
         <div className="w-full max-w-7xl mx-auto px-3 sm:px-6">
           <div className="flex items-center justify-between h-14 sm:h-16 gap-3">
-            {/* Parent Portal Branding */}
             <div className="flex items-center gap-2.5 shrink-0">
               <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-slate-900 text-white flex items-center justify-center shrink-0 overflow-hidden font-bold text-xs border border-slate-800 shadow-2xs">
                 {displayLogo ? (
-                  <img src={displayLogo} alt="Logo" className="w-full h-full object-cover" />
+                  <img
+                    src={displayLogo}
+                    alt="Logo"
+                    className="w-full h-full object-cover"
+                  />
                 ) : (
-                  <img src="/easysms-logo.svg" alt="EasySMS" className="w-full h-full object-cover" />
+                  <img
+                    src="/easysms-logo.svg"
+                    alt="EasySMS"
+                    className="w-full h-full object-cover"
+                  />
                 )}
               </div>
               <div className="shrink-0">
@@ -148,7 +185,9 @@ export default function ParentPortalLayout() {
                     {secondaryNavItems
                       .filter((item) => item.name !== "Guardian Profile")
                       .map((item) => {
-                        const isActive = location.pathname.startsWith(item.path);
+                        const isActive = location.pathname.startsWith(
+                          item.path,
+                        );
                         return (
                           <NavLink
                             key={item.path}
@@ -160,7 +199,9 @@ export default function ParentPortalLayout() {
                                 : "text-slate-600 hover:text-slate-900 hover:bg-slate-50"
                             }`}
                           >
-                            <span className="text-slate-500 shrink-0">{item.icon}</span>
+                            <span className="text-slate-500 shrink-0">
+                              {item.icon}
+                            </span>
                             <span>{item.name}</span>
                           </NavLink>
                         );
@@ -195,7 +236,9 @@ export default function ParentPortalLayout() {
                   <div className="text-xs font-bold text-slate-800 truncate max-w-[130px]">
                     {userName || "Guardian"}
                   </div>
-                  <div className="text-[10px] text-slate-400 font-medium">Parent Account</div>
+                  <div className="text-[10px] text-slate-400 font-medium">
+                    Parent Account
+                  </div>
                 </div>
               </NavLink>
 
@@ -263,14 +306,18 @@ export default function ParentPortalLayout() {
             type="button"
             onClick={() => setMobileDrawerOpen(true)}
             className={`shrink-0 flex flex-col items-center justify-center py-1 px-2.5 min-w-[58px] rounded-xl transition-all cursor-pointer ${
-              secondaryNavItems.some((s) => location.pathname.startsWith(s.path))
+              secondaryNavItems.some((s) =>
+                location.pathname.startsWith(s.path),
+              )
                 ? "text-slate-900 font-bold"
                 : "text-slate-400 hover:text-slate-600 font-medium"
             }`}
           >
             <div
               className={`w-8 h-8 rounded-full flex items-center justify-center transition-all ${
-                secondaryNavItems.some((s) => location.pathname.startsWith(s.path))
+                secondaryNavItems.some((s) =>
+                  location.pathname.startsWith(s.path),
+                )
                   ? "bg-slate-900 text-white shadow-xs scale-105"
                   : "hover:bg-slate-100 text-slate-500"
               }`}
@@ -300,7 +347,9 @@ export default function ParentPortalLayout() {
                     <h3 className="text-xs font-bold text-slate-900 truncate max-w-[150px]">
                       {userName || "Guardian"}
                     </h3>
-                    <p className="text-[10px] text-slate-400 font-medium">Parent Workspace</p>
+                    <p className="text-[10px] text-slate-400 font-medium">
+                      Parent Workspace
+                    </p>
                   </div>
                 </div>
                 <button
@@ -394,12 +443,18 @@ export default function ParentPortalLayout() {
           <div className="flex items-center gap-2">
             <div className="w-6 h-6 rounded-md bg-slate-900 text-white flex items-center justify-center font-bold text-[10px] shrink-0 overflow-hidden border border-slate-800 shadow-2xs">
               {displayLogo ? (
-                <img src={displayLogo} alt="Logo" className="w-full h-full object-cover" />
+                <img
+                  src={displayLogo}
+                  alt="Logo"
+                  className="w-full h-full object-cover"
+                />
               ) : (
                 <Users size={13} className="text-white" />
               )}
             </div>
-            <span className="font-semibold text-slate-800">Parent Workspace</span>
+            <span className="font-semibold text-slate-800">
+              Parent Workspace
+            </span>
             <span className="text-slate-300">·</span>
             <span className="text-[11px] text-slate-400">Family Portal</span>
           </div>
@@ -407,7 +462,10 @@ export default function ParentPortalLayout() {
             <span>&copy; {new Date().getFullYear()} All rights reserved</span>
             <span className="text-slate-300">·</span>
             <span>
-              Powered by <strong className="text-slate-700 font-semibold">Null Stack Solutions</strong>
+              Powered by{" "}
+              <strong className="text-slate-700 font-semibold">
+                Null Stack Solutions
+              </strong>
             </span>
           </div>
         </div>
