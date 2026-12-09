@@ -140,7 +140,6 @@ export default function ParentPortalLayout() {
               </div>
             </div>
 
-            {/* Desktop Navigation */}
             <nav className="hidden lg:flex items-center gap-1">
               {mainNavItems.map((item) => (
                 <NavLink
@@ -160,7 +159,6 @@ export default function ParentPortalLayout() {
                 </NavLink>
               ))}
 
-              {/* Desktop "More" Dropdown */}
               <div className="relative" ref={moreDropdownRef}>
                 <button
                   type="button"
