@@ -26,7 +26,7 @@ const esc = (s) =>
 export default function ParentResults() {
   const [searchParams, setSearchParams] = useSearchParams();
   const [selectedChildId, setSelectedChildId] = useState(() =>
-    getInitialChildId(searchParams, false)
+    getInitialChildId(searchParams, false),
   );
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -216,7 +216,8 @@ export default function ParentResults() {
         </h1>
         <p className="text-xs sm:text-sm text-slate-500">
           Academic grades and printable report cards for{" "}
-          <strong className="text-slate-700">{child.name}</strong> ({child.className})
+          <strong className="text-slate-700">{child.name}</strong> (
+          {child.className})
         </p>
       </div>
 
@@ -226,12 +227,14 @@ export default function ParentResults() {
         onSelectChild={handleSelectChild}
       />
 
-      {/* ── Single-Row Stats Strip ── */}
       <div className="bg-white rounded-xl border border-slate-200/90 shadow-2xs overflow-hidden">
         <div className="grid grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-slate-100">
           <div className="p-3.5 sm:p-4 hover:bg-slate-50/50 transition-colors">
             <div className="flex items-center gap-1.5 text-slate-600 font-medium text-xs sm:text-[13px]">
-              <FileSpreadsheet size={15} className="text-slate-500 stroke-[1.75]" />
+              <FileSpreadsheet
+                size={15}
+                className="text-slate-500 stroke-[1.75]"
+              />
               <span>Total Exams</span>
             </div>
             <div className="text-[26px] sm:text-[28px] font-bold text-slate-900 leading-tight tracking-tight my-2">
@@ -242,13 +245,18 @@ export default function ParentResults() {
 
           <div className="p-3.5 sm:p-4 hover:bg-slate-50/50 transition-colors">
             <div className="flex items-center gap-1.5 text-slate-600 font-medium text-xs sm:text-[13px]">
-              <CheckCircle2 size={15} className="text-slate-500 stroke-[1.75]" />
+              <CheckCircle2
+                size={15}
+                className="text-slate-500 stroke-[1.75]"
+              />
               <span>Passed</span>
             </div>
             <div className="text-[26px] sm:text-[28px] font-bold text-slate-900 leading-tight tracking-tight my-2">
               {summary.passedExams}
             </div>
-            <div className="text-xs font-semibold text-emerald-600">Cleared papers</div>
+            <div className="text-xs font-semibold text-emerald-600">
+              Cleared papers
+            </div>
           </div>
 
           <div className="p-3.5 sm:p-4 hover:bg-slate-50/50 transition-colors">
@@ -259,7 +267,9 @@ export default function ParentResults() {
             <div className="text-[26px] sm:text-[28px] font-bold text-slate-900 leading-tight tracking-tight my-2">
               {summary.failedExams}
             </div>
-            <div className="text-xs font-semibold text-rose-600">Needs attention</div>
+            <div className="text-xs font-semibold text-rose-600">
+              Needs attention
+            </div>
           </div>
 
           <div className="p-3.5 sm:p-4 hover:bg-slate-50/50 transition-colors">
@@ -270,7 +280,9 @@ export default function ParentResults() {
             <div className="text-[26px] sm:text-[28px] font-bold text-slate-900 leading-tight tracking-tight my-2">
               {summary.averageScore > 0 ? `${summary.averageScore}%` : "—"}
             </div>
-            <div className="text-xs font-semibold text-blue-600">Cumulative score</div>
+            <div className="text-xs font-semibold text-blue-600">
+              Cumulative score
+            </div>
           </div>
         </div>
       </div>
@@ -299,10 +311,13 @@ export default function ParentResults() {
                     <div className="text-xs font-semibold text-indigo-600 uppercase tracking-wide">
                       {exam.subject || "Exam"}
                     </div>
-                    <h3 className="text-base font-bold text-slate-900">{exam.name || "Assessment"}</h3>
+                    <h3 className="text-base font-bold text-slate-900">
+                      {exam.name || "Assessment"}
+                    </h3>
                     {exam.examDate && (
                       <div className="text-[11px] text-slate-400 flex items-center gap-1 mt-0.5">
-                        <Calendar size={11} /> {new Date(exam.examDate).toLocaleDateString()}
+                        <Calendar size={11} />{" "}
+                        {new Date(exam.examDate).toLocaleDateString()}
                       </div>
                     )}
                   </div>
@@ -327,11 +342,15 @@ export default function ParentResults() {
                   </div>
                   <div>
                     <div className="text-[10px] text-slate-500">Percentage</div>
-                    <div className="text-sm font-bold text-slate-900">{pct}%</div>
+                    <div className="text-sm font-bold text-slate-900">
+                      {pct}%
+                    </div>
                   </div>
                   <div>
                     <div className="text-[10px] text-slate-500">Passing</div>
-                    <div className="text-sm font-bold text-slate-900">{exam.passingMarks || 40}</div>
+                    <div className="text-sm font-bold text-slate-900">
+                      {exam.passingMarks || 40}
+                    </div>
                   </div>
                 </div>
 
