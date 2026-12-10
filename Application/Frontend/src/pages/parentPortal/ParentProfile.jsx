@@ -55,10 +55,14 @@ export default function ParentProfile() {
       setUpdating(true);
       await changeParentPortalPassword(
         passwordForm.currentPassword,
-        passwordForm.newPassword
+        passwordForm.newPassword,
       );
       toast.success("Parent portal password updated!");
-      setPasswordForm({ currentPassword: "", newPassword: "", confirmPassword: "" });
+      setPasswordForm({
+        currentPassword: "",
+        newPassword: "",
+        confirmPassword: "",
+      });
     } catch (err) {
       toast.error(err.message || "Failed to update password");
     } finally {
@@ -85,12 +89,12 @@ export default function ParentProfile() {
           Guardian Profile &amp; Security
         </h1>
         <p className="text-xs sm:text-sm text-slate-500">
-          Verified guardian information, linked children, and account password settings
+          Verified guardian information, linked children, and account password
+          settings
         </p>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        {/* Left: Guardian & Linked Children Info */}
         <div className="lg:col-span-2 space-y-6">
           <div className="bg-white rounded-2xl border border-slate-200/90 p-5 sm:p-6 shadow-2xs space-y-5">
             <div className="flex items-center gap-4 pb-5 border-b border-slate-100">
@@ -157,20 +161,30 @@ export default function ParentProfile() {
               {children.map((c) => {
                 const photo = resolveMediaUrl(c.profileImage);
                 return (
-                  <div key={c.id} className="py-3 flex items-center justify-between gap-3">
+                  <div
+                    key={c.id}
+                    className="py-3 flex items-center justify-between gap-3"
+                  >
                     <div className="flex items-center gap-3">
                       <div className="w-10 h-10 rounded-full bg-slate-100 border border-slate-200 overflow-hidden flex items-center justify-center text-xs font-bold text-slate-700 shrink-0">
                         {photo ? (
-                          <img src={photo} alt={c.name} className="w-full h-full object-cover" />
+                          <img
+                            src={photo}
+                            alt={c.name}
+                            className="w-full h-full object-cover"
+                          />
                         ) : (
                           (c.firstName || c.name || "S").charAt(0).toUpperCase()
                         )}
                       </div>
                       <div>
-                        <div className="font-bold text-sm text-slate-900">{c.name}</div>
+                        <div className="font-bold text-sm text-slate-900">
+                          {c.name}
+                        </div>
                         <div className="text-xs text-slate-500">
                           Class {c.className}
-                          {c.section ? ` (${c.section})` : ""} · Roll #{c.rollNumber}
+                          {c.section ? ` (${c.section})` : ""} · Roll #
+                          {c.rollNumber}
                         </div>
                       </div>
                     </div>
@@ -186,14 +200,15 @@ export default function ParentProfile() {
           </div>
         </div>
 
-        {/* Right: Password Change Card */}
         <div className="bg-white rounded-2xl border border-slate-200/90 p-5 sm:p-6 shadow-2xs h-fit">
           <div className="flex items-center gap-2 pb-4 mb-4 border-b border-slate-100">
             <div className="w-8 h-8 rounded-lg bg-slate-900 text-white flex items-center justify-center">
               <Lock size={15} />
             </div>
             <div>
-              <h3 className="text-sm font-bold text-slate-900">Change Password</h3>
+              <h3 className="text-sm font-bold text-slate-900">
+                Change Password
+              </h3>
               <p className="text-[11px] text-slate-500">
                 Keep your account secure with a strong password
               </p>
@@ -210,7 +225,10 @@ export default function ParentProfile() {
                   type={showPassword ? "text" : "password"}
                   value={passwordForm.currentPassword}
                   onChange={(e) =>
-                    setPasswordForm((p) => ({ ...p, currentPassword: e.target.value }))
+                    setPasswordForm((p) => ({
+                      ...p,
+                      currentPassword: e.target.value,
+                    }))
                   }
                   className="w-full px-3 py-2 rounded-lg border border-slate-200 text-xs outline-none focus:border-slate-900"
                   required
@@ -233,7 +251,10 @@ export default function ParentProfile() {
                 type={showPassword ? "text" : "password"}
                 value={passwordForm.newPassword}
                 onChange={(e) =>
-                  setPasswordForm((p) => ({ ...p, newPassword: e.target.value }))
+                  setPasswordForm((p) => ({
+                    ...p,
+                    newPassword: e.target.value,
+                  }))
                 }
                 className="w-full px-3 py-2 rounded-lg border border-slate-200 text-xs outline-none focus:border-slate-900"
                 required
@@ -248,7 +269,10 @@ export default function ParentProfile() {
                 type={showPassword ? "text" : "password"}
                 value={passwordForm.confirmPassword}
                 onChange={(e) =>
-                  setPasswordForm((p) => ({ ...p, confirmPassword: e.target.value }))
+                  setPasswordForm((p) => ({
+                    ...p,
+                    confirmPassword: e.target.value,
+                  }))
                 }
                 className="w-full px-3 py-2 rounded-lg border border-slate-200 text-xs outline-none focus:border-slate-900"
                 required
