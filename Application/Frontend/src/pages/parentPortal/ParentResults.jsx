@@ -287,7 +287,6 @@ export default function ParentResults() {
         </div>
       </div>
 
-      {/* ── Results List ── */}
       {results.length === 0 ? (
         <div className="bg-white rounded-2xl border border-slate-200/90 p-12 text-center text-xs text-slate-400">
           <Award className="w-10 h-10 text-slate-300 mx-auto mb-2" />
