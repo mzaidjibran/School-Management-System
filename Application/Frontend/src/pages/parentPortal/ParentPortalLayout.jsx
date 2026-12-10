@@ -260,12 +260,10 @@ export default function ParentPortalLayout() {
         </div>
       </header>
 
-      {/* ── Main Content ── */}
       <main className="flex-1 w-full p-3 sm:p-5 md:p-6 max-w-7xl mx-auto pb-8 sm:pb-10">
         <Outlet />
       </main>
 
-      {/* ── Mobile Floating Bottom Dock ── */}
       <nav className="lg:hidden fixed bottom-3 inset-x-2 sm:inset-x-auto sm:left-1/2 sm:-translate-x-1/2 sm:w-full max-w-lg z-40 bg-white/95 backdrop-blur-lg border border-slate-200/90 shadow-2xl rounded-2xl px-2 py-1.5 transition-all">
         <div className="flex items-center gap-1 overflow-x-auto scrollbar-none touch-pan-x justify-start sm:justify-center">
           {mainNavItems.map((item) => {
