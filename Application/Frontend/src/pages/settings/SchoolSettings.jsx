@@ -31,7 +31,12 @@ const COLOR_PRESETS = [
 
 const resolveUrl = (val) => {
   if (!val) return "";
-  if (val.startsWith("http://") || val.startsWith("https://") || val.startsWith("blob:") || val.startsWith("data:")) {
+  if (
+    val.startsWith("http://") ||
+    val.startsWith("https://") ||
+    val.startsWith("blob:") ||
+    val.startsWith("data:")
+  ) {
     return val;
   }
   return `${API_BASE}${val.startsWith("/") ? "" : "/"}${val}`;
@@ -46,9 +51,11 @@ export default function SchoolSettings() {
   const [schoolAddress, setSchoolAddress] = useState(auth.schoolAddress || "");
   const [schoolPhone, setSchoolPhone] = useState(auth.schoolPhone || "");
   const [schoolEmail, setSchoolEmail] = useState(auth.schoolEmail || "");
-  const [schoolBrandColor, setSchoolBrandColor] = useState(auth.schoolBrandColor || "#1a446c");
+  const [schoolBrandColor, setSchoolBrandColor] = useState(
+    auth.schoolBrandColor || "#1a446c",
+  );
   const [siblingDiscountPercent, setSiblingDiscountPercent] = useState(
-    auth.siblingDiscountPercent ?? 10
+    auth.siblingDiscountPercent ?? 10,
   );
 
   const [logoFile, setLogoFile] = useState(null);
@@ -56,13 +63,14 @@ export default function SchoolSettings() {
   const [removeLogo, setRemoveLogo] = useState(false);
 
   const [stampFile, setStampFile] = useState(null);
-  const [stampPreview, setStampPreview] = useState(resolveUrl(auth.schoolStamp));
+  const [stampPreview, setStampPreview] = useState(
+    resolveUrl(auth.schoolStamp),
+  );
   const [removeStamp, setRemoveStamp] = useState(false);
 
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
 
-  // Fetch freshest branding from MongoDB on mount
   useEffect(() => {
     let active = true;
     async function syncLatest() {
@@ -76,7 +84,9 @@ export default function SchoolSettings() {
         setSchoolEmail(u.schoolEmail || "");
         setSchoolBrandColor(u.schoolBrandColor || "#1a446c");
         setSiblingDiscountPercent(
-          typeof u.siblingDiscountPercent === "number" ? u.siblingDiscountPercent : 10
+          typeof u.siblingDiscountPercent === "number"
+            ? u.siblingDiscountPercent
+            : 10,
         );
         setLogoPreview(resolveUrl(u.schoolLogo));
         setStampPreview(resolveUrl(u.schoolStamp));
@@ -135,7 +145,7 @@ export default function SchoolSettings() {
       formData.append("schoolBrandColor", schoolBrandColor || "#1a446c");
       formData.append(
         "siblingDiscountPercent",
-        String(Math.max(0, Math.min(100, Number(siblingDiscountPercent) || 0)))
+        String(Math.max(0, Math.min(100, Number(siblingDiscountPercent) || 0))),
       );
       if (logoFile) formData.append("schoolLogo", logoFile);
       if (removeLogo) formData.append("removeLogo", "true");
@@ -179,19 +189,25 @@ export default function SchoolSettings() {
             White-Label School Branding & Settings
           </h1>
           <p className="text-xs sm:text-sm text-slate-500">
-            Customize your institution's identity — automatically applied to ID Cards, Certificates, Result Cards & Fee Receipts.
+            Customize your institution's identity — automatically applied to ID
+            Cards, Certificates, Result Cards & Fee Receipts.
           </p>
         </div>
       </div>
 
-      <form onSubmit={handleSave} className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+      <form
+        onSubmit={handleSave}
+        className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start"
+      >
         {/* Left Form Column */}
         <div className="lg:col-span-7 space-y-4">
           {/* School Identity */}
           <div className="bg-white rounded-xl border border-slate-200/90 shadow-2xs p-5 space-y-4">
             <div className="flex items-center gap-2 pb-2.5 border-b border-slate-100">
               <Building2 size={16} className="text-slate-500 stroke-[1.75]" />
-              <h2 className="text-sm font-bold text-slate-800">Institution Details</h2>
+              <h2 className="text-sm font-bold text-slate-800">
+                Institution Details
+              </h2>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
@@ -242,7 +258,8 @@ export default function SchoolSettings() {
               <div className="sm:col-span-2">
                 <label className="block text-xs font-semibold text-slate-600 mb-1">
                   <span className="inline-flex items-center gap-1">
-                    <MapPin size={12} className="text-slate-400" /> Campus Address
+                    <MapPin size={12} className="text-slate-400" /> Campus
+                    Address
                   </span>
                 </label>
                 <input
@@ -268,7 +285,9 @@ export default function SchoolSettings() {
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               {/* School Logo */}
               <div className="border border-dashed border-slate-300 rounded-xl p-4 flex flex-col items-center justify-between text-center bg-slate-50/40">
-                <span className="text-xs font-bold text-slate-700 mb-2">School Emblem / Logo</span>
+                <span className="text-xs font-bold text-slate-700 mb-2">
+                  School Emblem / Logo
+                </span>
                 {logoPreview ? (
                   <img
                     src={logoPreview}
@@ -411,7 +430,9 @@ export default function SchoolSettings() {
                     onChange={(e) => setSchoolBrandColor(e.target.value)}
                     className="w-5 h-5 rounded border-0 cursor-pointer bg-transparent"
                   />
-                  <span className="font-mono uppercase">{schoolBrandColor}</span>
+                  <span className="font-mono uppercase">
+                    {schoolBrandColor}
+                  </span>
                 </label>
               </div>
             </div>
@@ -419,7 +440,8 @@ export default function SchoolSettings() {
             <div className="pt-3 border-t border-slate-100">
               <label className="block text-xs font-semibold text-slate-600 mb-1">
                 <span className="inline-flex items-center gap-1">
-                  <Percent size={12} className="text-slate-400" /> Default Sibling Fee Discount (%)
+                  <Percent size={12} className="text-slate-400" /> Default
+                  Sibling Fee Discount (%)
                 </span>
               </label>
               <div className="flex items-center gap-3">
@@ -432,7 +454,8 @@ export default function SchoolSettings() {
                   className="w-28 px-3 py-2 text-sm font-bold border border-slate-200 rounded-lg outline-none focus:ring-2 focus:ring-slate-300"
                 />
                 <p className="text-xs text-slate-500">
-                  Automatically applied to 2nd, 3rd & additional siblings when generating combined family fees.
+                  Automatically applied to 2nd, 3rd & additional siblings when
+                  generating combined family fees.
                 </p>
               </div>
             </div>
@@ -445,7 +468,11 @@ export default function SchoolSettings() {
               className="px-6 py-2.5 rounded-xl text-white text-sm font-semibold shadow-sm hover:opacity-95 transition inline-flex items-center gap-2 disabled:opacity-60 cursor-pointer"
               style={{ backgroundColor: schoolBrandColor || "#1a446c" }}
             >
-              {saving ? <Loader2 size={16} className="animate-spin" /> : <Save size={16} />}
+              {saving ? (
+                <Loader2 size={16} className="animate-spin" />
+              ) : (
+                <Save size={16} />
+              )}
               {saving ? "Saving Branding..." : "Save Branding Settings"}
             </button>
           </div>
@@ -498,7 +525,9 @@ export default function SchoolSettings() {
 
                 <div className="p-4 space-y-3">
                   <div className="flex items-center justify-between text-xs border-b border-slate-100 pb-2">
-                    <span className="font-bold text-slate-700">Official Receipt / Report Card</span>
+                    <span className="font-bold text-slate-700">
+                      Official Receipt / Report Card
+                    </span>
                     <span
                       className="px-2 py-0.5 rounded-full text-[10px] font-bold text-white"
                       style={{ backgroundColor: schoolBrandColor || "#1a446c" }}
@@ -509,7 +538,9 @@ export default function SchoolSettings() {
                   <div className="grid grid-cols-2 gap-2 text-[11px]">
                     <div className="bg-slate-50 p-2 rounded-lg">
                       <div className="text-slate-400">Student</div>
-                      <div className="font-semibold text-slate-800">Ali Ahmed · Grade 8</div>
+                      <div className="font-semibold text-slate-800">
+                        Ali Ahmed · Grade 8
+                      </div>
                     </div>
                     <div className="bg-slate-50 p-2 rounded-lg">
                       <div className="text-slate-400">Sibling Discount</div>
@@ -546,9 +577,14 @@ export default function SchoolSettings() {
                 These branding settings automatically apply to{" "}
                 <strong className="text-slate-700">Student ID Cards</strong>,{" "}
                 <strong className="text-slate-700">Certificates & SLC</strong>,{" "}
-                <strong className="text-slate-700">Result Cards / Gazette</strong>,{" "}
-                <strong className="text-slate-700">Fee Receipts</strong>, and{" "}
-                <strong className="text-slate-700">Combined Family Challans</strong>.
+                <strong className="text-slate-700">
+                  Result Cards / Gazette
+                </strong>
+                , <strong className="text-slate-700">Fee Receipts</strong>, and{" "}
+                <strong className="text-slate-700">
+                  Combined Family Challans
+                </strong>
+                .
               </p>
             </div>
           </div>
