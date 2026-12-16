@@ -181,7 +181,6 @@ export default function SchoolSettings() {
 
   return (
     <div className="space-y-4">
-      {/* Header */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <p className="text-xs text-slate-400 mb-0.5">Dashboard / Settings</p>
