@@ -270,7 +270,6 @@ export default function SchoolSettings() {
             </div>
           </div>
 
-          {/* Logo & Principal Stamp Uploads */}
           <div className="bg-white rounded-xl border border-slate-200/90 shadow-2xs p-5 space-y-4">
             <div className="flex items-center gap-2 pb-2.5 border-b border-slate-100">
               <Stamp size={16} className="text-slate-500 stroke-[1.75]" />
@@ -280,7 +279,6 @@ export default function SchoolSettings() {
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              {/* School Logo */}
               <div className="border border-dashed border-slate-300 rounded-xl p-4 flex flex-col items-center justify-between text-center bg-slate-50/40">
                 <span className="text-xs font-bold text-slate-700 mb-2">
                   School Emblem / Logo
