@@ -198,9 +198,7 @@ export default function SchoolSettings() {
         onSubmit={handleSave}
         className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start"
       >
-        {/* Left Form Column */}
         <div className="lg:col-span-7 space-y-4">
-          {/* School Identity */}
           <div className="bg-white rounded-xl border border-slate-200/90 shadow-2xs p-5 space-y-4">
             <div className="flex items-center gap-2 pb-2.5 border-b border-slate-100">
               <Building2 size={16} className="text-slate-500 stroke-[1.75]" />
