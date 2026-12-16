@@ -326,7 +326,6 @@ export default function SchoolSettings() {
                 </div>
               </div>
 
-              {/* Principal Stamp / Signature */}
               <div className="border border-dashed border-slate-300 rounded-xl p-4 flex flex-col items-center justify-between text-center bg-slate-50/40">
                 <span className="text-xs font-bold text-slate-700 mb-2">
                   Principal Stamp / Signature
