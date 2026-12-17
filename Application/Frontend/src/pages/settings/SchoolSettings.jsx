@@ -378,7 +378,6 @@ export default function SchoolSettings() {
             </div>
           </div>
 
-          {/* Brand Color & Sibling Discount Policy */}
           <div className="bg-white rounded-xl border border-slate-200/90 shadow-2xs p-5 space-y-4">
             <div className="flex items-center gap-2 pb-2.5 border-b border-slate-100">
               <Palette size={16} className="text-slate-500 stroke-[1.75]" />
