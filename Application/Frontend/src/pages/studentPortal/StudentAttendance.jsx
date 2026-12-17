@@ -68,7 +68,6 @@ export default function StudentAttendance() {
 
   return (
     <div className="space-y-6">
-      {/* ── Page Header ── */}
       <div>
         <h1 className="text-xl sm:text-2xl font-black text-slate-800 tracking-tight">
           My Attendance Records
