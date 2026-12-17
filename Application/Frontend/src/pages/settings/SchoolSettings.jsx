@@ -541,7 +541,6 @@ export default function SchoolSettings() {
                     </div>
                   </div>
 
-                  {/* Principal Stamp Area */}
                   <div className="pt-3 flex items-end justify-between border-t border-slate-100">
                     <div className="text-[10px] text-slate-400">
                       Issued via EasySMS
