@@ -471,7 +471,6 @@ export default function SchoolSettings() {
           </div>
         </div>
 
-        {/* Right Live Preview Column */}
         <div className="lg:col-span-5 space-y-4 lg:sticky lg:top-20">
           <div className="bg-white rounded-xl border border-slate-200/90 shadow-2xs overflow-hidden">
             <div className="px-4 py-3 border-b border-slate-100 flex items-center justify-between">
@@ -484,7 +483,6 @@ export default function SchoolSettings() {
             </div>
 
             <div className="p-5 bg-slate-50/70">
-              {/* Simulated Official Document (Certificate / Result Card / Receipt) */}
               <div className="bg-white rounded-xl border border-slate-200 shadow-xs overflow-hidden">
                 <div
                   className="p-4 text-white flex items-center gap-3"
