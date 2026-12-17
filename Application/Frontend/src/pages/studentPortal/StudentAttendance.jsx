@@ -60,7 +60,6 @@ export default function StudentAttendance() {
 
   const { summary, records } = data;
 
-  // Filter records by month if selected
   const filteredRecords = records.filter((r) => {
     if (monthFilter === "all") return true;
     const m = new Date(r.date).getMonth() + 1;
@@ -84,70 +83,132 @@ export default function StudentAttendance() {
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 divide-y sm:divide-y-0 sm:divide-x divide-slate-100">
           <div className="p-3.5 sm:p-4 hover:bg-slate-50/50 transition-colors">
             <div className="flex items-center gap-1.5 text-slate-600 font-medium text-xs sm:text-[13px]">
-              <svg className="w-4 h-4 text-slate-500 stroke-[1.75]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+              <svg
+                className="w-4 h-4 text-slate-500 stroke-[1.75]"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth={1.8}
+                  d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"
+                />
               </svg>
               <span>Total Sessions</span>
             </div>
             <div className="text-[26px] sm:text-[28px] font-bold text-slate-900 leading-tight tracking-tight my-2">
               {summary.totalDays}
             </div>
-            <div className="text-xs font-normal text-slate-500">Recorded school days</div>
+            <div className="text-xs font-normal text-slate-500">
+              Recorded school days
+            </div>
           </div>
 
           <div className="p-3.5 sm:p-4 hover:bg-slate-50/50 transition-colors">
             <div className="flex items-center gap-1.5 text-slate-600 font-medium text-xs sm:text-[13px]">
-              <svg className="w-4 h-4 text-slate-500 stroke-[1.75]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+              <svg
+                className="w-4 h-4 text-slate-500 stroke-[1.75]"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth={1.8}
+                  d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"
+                />
               </svg>
               <span>Present</span>
             </div>
             <div className="text-[26px] sm:text-[28px] font-bold text-slate-900 leading-tight tracking-tight my-2">
               {summary.presentDays}
             </div>
-            <div className="text-xs font-semibold text-emerald-600">Days attended</div>
+            <div className="text-xs font-semibold text-emerald-600">
+              Days attended
+            </div>
           </div>
 
           <div className="p-3.5 sm:p-4 hover:bg-slate-50/50 transition-colors">
             <div className="flex items-center gap-1.5 text-slate-600 font-medium text-xs sm:text-[13px]">
-              <svg className="w-4 h-4 text-slate-500 stroke-[1.75]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+              <svg
+                className="w-4 h-4 text-slate-500 stroke-[1.75]"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth={1.8}
+                  d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"
+                />
               </svg>
               <span>Late Entries</span>
             </div>
             <div className="text-[26px] sm:text-[28px] font-bold text-slate-900 leading-tight tracking-tight my-2">
               {summary.lateDays}
             </div>
-            <div className="text-xs font-semibold text-amber-600">Delayed arrivals</div>
+            <div className="text-xs font-semibold text-amber-600">
+              Delayed arrivals
+            </div>
           </div>
 
           <div className="p-3.5 sm:p-4 hover:bg-slate-50/50 transition-colors">
             <div className="flex items-center gap-1.5 text-slate-600 font-medium text-xs sm:text-[13px]">
-              <svg className="w-4 h-4 text-slate-500 stroke-[1.75]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z" />
+              <svg
+                className="w-4 h-4 text-slate-500 stroke-[1.75]"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth={1.8}
+                  d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z"
+                />
               </svg>
               <span>Absent</span>
             </div>
             <div className="text-[26px] sm:text-[28px] font-bold text-slate-900 leading-tight tracking-tight my-2">
               {summary.absentDays}
             </div>
-            <div className={`text-xs font-semibold ${summary.absentDays > 0 ? "text-rose-600" : "text-emerald-600"}`}>
+            <div
+              className={`text-xs font-semibold ${summary.absentDays > 0 ? "text-rose-600" : "text-emerald-600"}`}
+            >
               {summary.absentDays > 0 ? "Missed sessions" : "Zero absences"}
             </div>
           </div>
 
           <div className="p-3.5 sm:p-4 hover:bg-slate-50/50 transition-colors">
             <div className="flex items-center gap-1.5 text-slate-600 font-medium text-xs sm:text-[13px]">
-              <svg className="w-4 h-4 text-slate-500 stroke-[1.75]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+              <svg
+                className="w-4 h-4 text-slate-500 stroke-[1.75]"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth={1.8}
+                  d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"
+                />
               </svg>
               <span>Attendance Rate</span>
             </div>
             <div className="text-[26px] sm:text-[28px] font-bold text-slate-900 leading-tight tracking-tight my-2">
               {summary.percentage}%
             </div>
-            <div className={`text-xs font-semibold ${Number(summary.percentage) >= 75 ? "text-emerald-600" : "text-amber-600"}`}>
-              {Number(summary.percentage) >= 75 ? "Good standing" : "Needs improvement"}
+            <div
+              className={`text-xs font-semibold ${Number(summary.percentage) >= 75 ? "text-emerald-600" : "text-amber-600"}`}
+            >
+              {Number(summary.percentage) >= 75
+                ? "Good standing"
+                : "Needs improvement"}
             </div>
           </div>
         </div>
@@ -158,12 +219,18 @@ export default function StudentAttendance() {
         <div className="p-3.5 sm:p-4 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="flex items-center gap-2">
             <CalendarCheck className="w-4 h-4 text-slate-700" />
-            <h3 className="font-semibold text-slate-900 text-sm">Attendance History</h3>
-            <span className="text-xs text-slate-400">({filteredRecords.length})</span>
+            <h3 className="font-semibold text-slate-900 text-sm">
+              Attendance History
+            </h3>
+            <span className="text-xs text-slate-400">
+              ({filteredRecords.length})
+            </span>
           </div>
 
           <div className="flex items-center gap-2 w-full sm:w-auto">
-            <label className="text-xs text-slate-500 font-medium shrink-0">Filter Month:</label>
+            <label className="text-xs text-slate-500 font-medium shrink-0">
+              Filter Month:
+            </label>
             <select
               value={monthFilter}
               onChange={(e) => setMonthFilter(e.target.value)}
@@ -208,8 +275,13 @@ export default function StudentAttendance() {
                   {filteredRecords.map((r, index) => {
                     const d = new Date(r.date);
                     return (
-                      <tr key={index} className="hover:bg-slate-50/60 transition">
-                        <td className="py-3 px-4 text-slate-400">{index + 1}</td>
+                      <tr
+                        key={index}
+                        className="hover:bg-slate-50/60 transition"
+                      >
+                        <td className="py-3 px-4 text-slate-400">
+                          {index + 1}
+                        </td>
                         <td className="py-3 px-4 font-semibold text-slate-900">
                           {d.toLocaleDateString("en-US", {
                             year: "numeric",
@@ -257,10 +329,15 @@ export default function StudentAttendance() {
               {filteredRecords.map((r, index) => {
                 const d = new Date(r.date);
                 return (
-                  <div key={index} className="p-3.5 space-y-2 hover:bg-slate-50/50 transition">
+                  <div
+                    key={index}
+                    className="p-3.5 space-y-2 hover:bg-slate-50/50 transition"
+                  >
                     <div className="flex items-center justify-between">
                       <div className="flex items-center gap-2">
-                        <span className="text-[10px] font-bold text-slate-400 w-5">#{index + 1}</span>
+                        <span className="text-[10px] font-bold text-slate-400 w-5">
+                          #{index + 1}
+                        </span>
                         <div>
                           <p className="text-xs font-semibold text-slate-900">
                             {d.toLocaleDateString("en-US", {
