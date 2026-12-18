@@ -77,7 +77,6 @@ export default function StudentAttendance() {
         </p>
       </div>
 
-      {/* ── Summary Counters Strip ── */}
       <div className="bg-white rounded-xl border border-slate-200/90 shadow-2xs overflow-hidden">
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 divide-y sm:divide-y-0 sm:divide-x divide-slate-100">
           <div className="p-3.5 sm:p-4 hover:bg-slate-50/50 transition-colors">
@@ -213,7 +212,6 @@ export default function StudentAttendance() {
         </div>
       </div>
 
-      {/* ── Records Table & Mobile Cards ── */}
       <div className="bg-white rounded-xl border border-slate-200/90 shadow-2xs overflow-hidden">
         <div className="p-3.5 sm:p-4 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="flex items-center gap-2">
