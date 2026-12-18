@@ -1,6 +1,9 @@
 import { useState, useEffect, useRef } from "react";
 import toast from "react-hot-toast";
-import { getPortalBioData, submitPortalBioData } from "../../Api/Student_Portal_Api.js";
+import {
+  getPortalBioData,
+  submitPortalBioData,
+} from "../../Api/Student_Portal_Api.js";
 import {
   User,
   ShieldCheck,
@@ -31,7 +34,6 @@ export default function StudentBioData() {
   const [confirmModalOpen, setConfirmModalOpen] = useState(false);
   const [studentMeta, setStudentMeta] = useState(null);
 
-  // Form State
   const [form, setForm] = useState({
     firstName: "",
     lastName: "",
@@ -57,7 +59,6 @@ export default function StudentBioData() {
     medicalInfo: "",
   });
 
-  // Photo Upload State
   const [imageFile, setImageFile] = useState(null);
   const [imagePreview, setImagePreview] = useState(null);
   const fileInputRef = useRef(null);
@@ -101,11 +102,12 @@ export default function StudentBioData() {
         });
 
         if (res.profileImage) {
-          const API_BASE = import.meta.env.VITE_API_BASE || "http://localhost:5000";
+          const API_BASE =
+            import.meta.env.VITE_API_BASE || "http://localhost:5000";
           setImagePreview(
             res.profileImage.startsWith("http")
               ? res.profileImage
-              : `${API_BASE}${res.profileImage}`
+              : `${API_BASE}${res.profileImage}`,
           );
         }
       }
@@ -378,9 +380,14 @@ export default function StudentBioData() {
             )}
           </div>
           <p className="text-xs sm:text-sm text-slate-500 mt-0.5">
-            Class: <strong className="text-slate-800">{studentMeta?.className}</strong> • Section:{" "}
-            <strong className="text-slate-800">{studentMeta?.section}</strong> • Roll No:{" "}
-            <strong className="text-slate-800">#{studentMeta?.rollNumber}</strong>
+            Class:{" "}
+            <strong className="text-slate-800">{studentMeta?.className}</strong>{" "}
+            • Section:{" "}
+            <strong className="text-slate-800">{studentMeta?.section}</strong> •
+            Roll No:{" "}
+            <strong className="text-slate-800">
+              #{studentMeta?.rollNumber}
+            </strong>
           </p>
         </div>
 
@@ -407,8 +414,14 @@ export default function StudentBioData() {
             </div>
             <p className="text-slate-600">
               Your official profile details were submitted on{" "}
-              <strong>{submittedDate ? new Date(submittedDate).toLocaleDateString() : "Record"}</strong>{" "}
-              and recorded into school database. If you require any official corrections (e.g., address change or legal name update), please contact your school administration office.
+              <strong>
+                {submittedDate
+                  ? new Date(submittedDate).toLocaleDateString()
+                  : "Record"}
+              </strong>{" "}
+              and recorded into school database. If you require any official
+              corrections (e.g., address change or legal name update), please
+              contact your school administration office.
             </p>
           </div>
         </div>
@@ -422,8 +435,12 @@ export default function StudentBioData() {
               <span>Complete Your Profile Details</span>
             </div>
             <p className="text-slate-600">
-              Please enter your full information carefully. Ensure accurate spelling, B-Form / CNIC, and phone numbers.
-              <strong className="text-slate-900"> You can only submit this form once.</strong>
+              Please enter your full information carefully. Ensure accurate
+              spelling, B-Form / CNIC, and phone numbers.
+              <strong className="text-slate-900">
+                {" "}
+                You can only submit this form once.
+              </strong>
             </p>
           </div>
         </div>
@@ -438,7 +455,9 @@ export default function StudentBioData() {
               <div className="w-7 h-7 rounded-lg bg-slate-100 text-slate-900 flex items-center justify-center">
                 <User size={15} />
               </div>
-              <h3 className="font-bold text-slate-800 text-sm">1. Personal Information</h3>
+              <h3 className="font-bold text-slate-800 text-sm">
+                1. Personal Information
+              </h3>
             </div>
             {isLocked && (
               <span className="text-[10px] font-semibold text-slate-400 flex items-center gap-1">
@@ -451,7 +470,11 @@ export default function StudentBioData() {
           <div className="flex flex-col sm:flex-row items-center gap-5 p-4 rounded-xl bg-white border border-slate-200">
             <div className="relative w-24 h-24 rounded-full bg-white border-2 border-slate-200 overflow-hidden flex items-center justify-center shadow-xs shrink-0">
               {imagePreview ? (
-                <img src={imagePreview} alt="Student Preview" className="w-full h-full object-cover rounded-full" />
+                <img
+                  src={imagePreview}
+                  alt="Student Preview"
+                  className="w-full h-full object-cover rounded-full"
+                />
               ) : (
                 <User size={40} className="text-slate-300" />
               )}
@@ -513,7 +536,9 @@ export default function StudentBioData() {
             </div>
 
             <div>
-              <label className="font-bold text-slate-700 block mb-1">Last Name</label>
+              <label className="font-bold text-slate-700 block mb-1">
+                Last Name
+              </label>
               <input
                 type="text"
                 name="lastName"
@@ -558,7 +583,9 @@ export default function StudentBioData() {
             </div>
 
             <div>
-              <label className="font-bold text-slate-700 block mb-1">Blood Group</label>
+              <label className="font-bold text-slate-700 block mb-1">
+                Blood Group
+              </label>
               <select
                 name="bloodGroup"
                 disabled={isLocked}
@@ -594,7 +621,9 @@ export default function StudentBioData() {
             </div>
 
             <div>
-              <label className="font-bold text-slate-700 block mb-1">Religion</label>
+              <label className="font-bold text-slate-700 block mb-1">
+                Religion
+              </label>
               <input
                 type="text"
                 name="religion"
@@ -607,7 +636,9 @@ export default function StudentBioData() {
             </div>
 
             <div>
-              <label className="font-bold text-slate-700 block mb-1">Nationality</label>
+              <label className="font-bold text-slate-700 block mb-1">
+                Nationality
+              </label>
               <input
                 type="text"
                 name="nationality"
@@ -628,7 +659,9 @@ export default function StudentBioData() {
               <div className="w-7 h-7 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center">
                 <MapPin size={15} />
               </div>
-              <h3 className="font-bold text-slate-800 text-sm">2. Contact &amp; Residential Address</h3>
+              <h3 className="font-bold text-slate-800 text-sm">
+                2. Contact &amp; Residential Address
+              </h3>
             </div>
             {isLocked && (
               <span className="text-[10px] font-semibold text-slate-400 flex items-center gap-1">
@@ -639,7 +672,9 @@ export default function StudentBioData() {
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
             <div>
-              <label className="font-bold text-slate-700 block mb-1">Student Mobile / WhatsApp</label>
+              <label className="font-bold text-slate-700 block mb-1">
+                Student Mobile / WhatsApp
+              </label>
               <input
                 type="text"
                 name="phone"
@@ -652,7 +687,9 @@ export default function StudentBioData() {
             </div>
 
             <div>
-              <label className="font-bold text-slate-700 block mb-1">Student Email Address</label>
+              <label className="font-bold text-slate-700 block mb-1">
+                Student Email Address
+              </label>
               <input
                 type="email"
                 name="email"
@@ -665,7 +702,9 @@ export default function StudentBioData() {
             </div>
 
             <div className="sm:col-span-2">
-              <label className="font-bold text-slate-700 block mb-1">Permanent Residential Address</label>
+              <label className="font-bold text-slate-700 block mb-1">
+                Permanent Residential Address
+              </label>
               <input
                 type="text"
                 name="address"
@@ -678,7 +717,9 @@ export default function StudentBioData() {
             </div>
 
             <div>
-              <label className="font-bold text-slate-700 block mb-1">City</label>
+              <label className="font-bold text-slate-700 block mb-1">
+                City
+              </label>
               <input
                 type="text"
                 name="city"
@@ -699,7 +740,9 @@ export default function StudentBioData() {
               <div className="w-7 h-7 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center">
                 <Users size={15} />
               </div>
-              <h3 className="font-bold text-slate-800 text-sm">3. Parent &amp; Guardian Information</h3>
+              <h3 className="font-bold text-slate-800 text-sm">
+                3. Parent &amp; Guardian Information
+              </h3>
             </div>
             {isLocked && (
               <span className="text-[10px] font-semibold text-slate-400 flex items-center gap-1">
@@ -711,7 +754,8 @@ export default function StudentBioData() {
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 text-xs">
             <div>
               <label className="font-bold text-slate-700 block mb-1">
-                Father / Guardian Full Name <span className="text-red-500">*</span>
+                Father / Guardian Full Name{" "}
+                <span className="text-red-500">*</span>
               </label>
               <input
                 type="text"
@@ -726,7 +770,9 @@ export default function StudentBioData() {
             </div>
 
             <div>
-              <label className="font-bold text-slate-700 block mb-1">Relationship</label>
+              <label className="font-bold text-slate-700 block mb-1">
+                Relationship
+              </label>
               <select
                 name="guardianRelationship"
                 disabled={isLocked}
@@ -741,7 +787,9 @@ export default function StudentBioData() {
             </div>
 
             <div>
-              <label className="font-bold text-slate-700 block mb-1">Mother&apos;s Full Name</label>
+              <label className="font-bold text-slate-700 block mb-1">
+                Mother&apos;s Full Name
+              </label>
               <input
                 type="text"
                 name="motherName"
@@ -770,7 +818,9 @@ export default function StudentBioData() {
             </div>
 
             <div>
-              <label className="font-bold text-slate-700 block mb-1">Guardian CNIC</label>
+              <label className="font-bold text-slate-700 block mb-1">
+                Guardian CNIC
+              </label>
               <input
                 type="text"
                 name="guardianCnic"
@@ -783,7 +833,9 @@ export default function StudentBioData() {
             </div>
 
             <div>
-              <label className="font-bold text-slate-700 block mb-1">Guardian Email</label>
+              <label className="font-bold text-slate-700 block mb-1">
+                Guardian Email
+              </label>
               <input
                 type="email"
                 name="guardianEmail"
@@ -804,7 +856,9 @@ export default function StudentBioData() {
               <div className="w-7 h-7 rounded-lg bg-indigo-50 text-indigo-600 flex items-center justify-center">
                 <HeartPulse size={15} />
               </div>
-              <h3 className="font-bold text-slate-800 text-sm">4. Emergency &amp; Medical Details</h3>
+              <h3 className="font-bold text-slate-800 text-sm">
+                4. Emergency &amp; Medical Details
+              </h3>
             </div>
             {isLocked && (
               <span className="text-[10px] font-semibold text-slate-400 flex items-center gap-1">
@@ -815,7 +869,9 @@ export default function StudentBioData() {
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
             <div>
-              <label className="font-bold text-slate-700 block mb-1">Previous School / College Attended</label>
+              <label className="font-bold text-slate-700 block mb-1">
+                Previous School / College Attended
+              </label>
               <input
                 type="text"
                 name="previousSchool"
@@ -828,7 +884,9 @@ export default function StudentBioData() {
             </div>
 
             <div>
-              <label className="font-bold text-slate-700 block mb-1">Emergency Contact Person</label>
+              <label className="font-bold text-slate-700 block mb-1">
+                Emergency Contact Person
+              </label>
               <input
                 type="text"
                 name="emergencyName"
@@ -841,7 +899,9 @@ export default function StudentBioData() {
             </div>
 
             <div>
-              <label className="font-bold text-slate-700 block mb-1">Emergency Contact Phone</label>
+              <label className="font-bold text-slate-700 block mb-1">
+                Emergency Contact Phone
+              </label>
               <input
                 type="text"
                 name="emergencyPhone"
@@ -854,7 +914,9 @@ export default function StudentBioData() {
             </div>
 
             <div>
-              <label className="font-bold text-slate-700 block mb-1">Medical Notes / Allergies</label>
+              <label className="font-bold text-slate-700 block mb-1">
+                Medical Notes / Allergies
+              </label>
               <input
                 type="text"
                 name="medicalInfo"
@@ -872,7 +934,9 @@ export default function StudentBioData() {
         {!isLocked && (
           <div className="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-xs flex flex-col sm:flex-row items-center justify-between gap-4">
             <div className="text-xs text-slate-500">
-              <strong className="text-slate-800">Final Verification:</strong> Ensure all entries match your official documents before submitting.
+              <strong className="text-slate-800">Final Verification:</strong>{" "}
+              Ensure all entries match your official documents before
+              submitting.
             </div>
 
             <button
@@ -899,14 +963,25 @@ export default function StudentBioData() {
                 Confirm One-Time Bio-Data Submission?
               </h3>
               <p className="text-xs text-slate-600 leading-relaxed">
-                Once submitted, this form will be <strong className="text-slate-900">permanently locked</strong> into the institutional database. You will not be able to edit or resubmit your information.
+                Once submitted, this form will be{" "}
+                <strong className="text-slate-900">permanently locked</strong>{" "}
+                into the institutional database. You will not be able to edit or
+                resubmit your information.
               </p>
             </div>
 
             <div className="bg-slate-50 p-3 rounded-xl border border-slate-200 text-xs text-slate-700 space-y-1">
-              <div>• <strong>Student Name:</strong> {form.firstName} {form.lastName}</div>
-              <div>• <strong>Date of Birth:</strong> {form.dateOfBirth}</div>
-              <div>• <strong>Guardian:</strong> {form.guardianName} ({form.guardianPhone})</div>
+              <div>
+                • <strong>Student Name:</strong> {form.firstName}{" "}
+                {form.lastName}
+              </div>
+              <div>
+                • <strong>Date of Birth:</strong> {form.dateOfBirth}
+              </div>
+              <div>
+                • <strong>Guardian:</strong> {form.guardianName} (
+                {form.guardianPhone})
+              </div>
             </div>
 
             <div className="flex gap-2.5 pt-2">
