@@ -157,7 +157,6 @@ export default function StudentBioData() {
       return toast.error("Guardian Mobile Phone number is required.");
     }
 
-    // Open confirmation warning modal
     setConfirmModalOpen(true);
   };
 
@@ -362,7 +361,6 @@ export default function StudentBioData() {
 
   return (
     <div className="space-y-6 max-w-5xl mx-auto pb-10">
-      {/* ── Page Header & Status Bar ── */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <div className="flex items-center gap-2">
