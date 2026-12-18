@@ -256,7 +256,6 @@ export default function StudentAttendance() {
           </div>
         ) : (
           <>
-            {/* Desktop Table View */}
             <div className="hidden sm:block overflow-x-auto">
               <table className="w-full text-left text-xs">
                 <thead className="bg-slate-50 border-b border-slate-200 text-slate-600 font-semibold uppercase tracking-wider text-[10px]">
@@ -321,7 +320,6 @@ export default function StudentAttendance() {
               </table>
             </div>
 
-            {/* Mobile Card Feed View */}
             <div className="block sm:hidden divide-y divide-slate-100">
               {filteredRecords.map((r, index) => {
                 const d = new Date(r.date);
