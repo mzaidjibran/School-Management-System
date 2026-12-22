@@ -726,7 +726,6 @@ export default function StudentBioData() {
           </div>
         </div>
 
-        {/* SECTION 3: Parent & Guardian Details */}
         <div className="bg-white rounded-2xl border border-slate-200/90 p-5 sm:p-6 shadow-xs space-y-4">
           <div className="flex items-center justify-between pb-3 border-b border-slate-100">
             <div className="flex items-center gap-2">
@@ -842,7 +841,6 @@ export default function StudentBioData() {
           </div>
         </div>
 
-        {/* SECTION 4: Academic History & Emergency Info */}
         <div className="bg-white rounded-2xl border border-slate-200/90 p-5 sm:p-6 shadow-xs space-y-4">
           <div className="flex items-center justify-between pb-3 border-b border-slate-100">
             <div className="flex items-center gap-2">
