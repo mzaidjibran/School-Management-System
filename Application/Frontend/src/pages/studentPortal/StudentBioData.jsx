@@ -461,7 +461,6 @@ export default function StudentBioData() {
             )}
           </div>
 
-          {/* Photo Upload Circle - Strictly Circular */}
           <div className="flex flex-col sm:flex-row items-center gap-5 p-4 rounded-xl bg-white border border-slate-200">
             <div className="relative w-24 h-24 rounded-full bg-white border-2 border-slate-200 overflow-hidden flex items-center justify-center shadow-xs shrink-0">
               {imagePreview ? (
@@ -647,7 +646,6 @@ export default function StudentBioData() {
           </div>
         </div>
 
-        {/* SECTION 2: Contact & Residence Details */}
         <div className="bg-white rounded-2xl border border-slate-200/90 p-5 sm:p-6 shadow-xs space-y-4">
           <div className="flex items-center justify-between pb-3 border-b border-slate-100">
             <div className="flex items-center gap-2">
