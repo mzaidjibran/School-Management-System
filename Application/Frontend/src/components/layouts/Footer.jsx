@@ -36,34 +36,6 @@ export default function Footer() {
             </span>
           </div>
 
-          {/* Center: Quick links */}
-          <div className="flex items-center gap-4 text-xs">
-            <Link
-              to="/privacy-policy"
-              className="text-slate-500 hover:text-slate-900 transition-colors"
-            >
-              Privacy Policy
-            </Link>
-            <Link
-              to="/terms-of-service"
-              className="text-slate-500 hover:text-slate-900 transition-colors"
-            >
-              Terms
-            </Link>
-            <Link
-              to="/support"
-              className="text-slate-500 hover:text-slate-900 transition-colors"
-            >
-              Support
-            </Link>
-            <Link
-              to="/contact-us"
-              className="text-slate-500 hover:text-slate-900 transition-colors"
-            >
-              Contact
-            </Link>
-          </div>
-
           {/* Right: Credits */}
           <div className="flex items-center gap-2 text-[11px] text-slate-400">
             <span className="font-mono px-1.5 py-0.5 rounded bg-slate-100 border border-slate-200 text-slate-600 font-medium">

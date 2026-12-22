@@ -98,12 +98,6 @@ const UserPage = lazyWithRetry(() => import("../pages/users/UserPage"));
 const UserList = lazyWithRetry(() => import("../pages/users/UserList"));
 const RolesPermissions = lazyWithRetry(() => import("../pages/users/RolesPermissions"));
 
-// Footer Links
-const PrivacyPolicy = lazyWithRetry(() => import("../pages/footer/PrivacyPolicy"));
-const TermsOfService = lazyWithRetry(() => import("../pages/footer/TermsOfService"));
-const Support = lazyWithRetry(() => import("../pages/footer/Support"));
-const ContactUs = lazyWithRetry(() => import("../pages/footer/ContactUs"));
-
 // Student Portal Components
 const StudentPortalLayout = lazyWithRetry(() => import("../pages/studentPortal/StudentPortalLayout"));
 const StudentDashboard = lazyWithRetry(() => import("../pages/studentPortal/StudentDashboard"));
@@ -397,14 +391,6 @@ export default function AppRoutes() {
             <Route index element={<UserList />} />
             <Route path="roles" element={<RolesPermissions />} />
           </Route>
-        </Route>
-
-        {/* ── Public Legal & Support Routes (Accessible with or without login) ── */}
-        <Route element={<PublicPageLayout />}>
-          <Route path="/privacy-policy" element={<PrivacyPolicy />} />
-          <Route path="/terms-of-service" element={<TermsOfService />} />
-          <Route path="/support" element={<Support />} />
-          <Route path="/contact-us" element={<ContactUs />} />
         </Route>
 
         {/* Unknown route redirect */}

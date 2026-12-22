@@ -400,7 +400,7 @@ export default function StudentBioData() {
         )}
       </div>
 
-      {/* ── Lock Status Notice Banner ── */}
+     
       {isLocked ? (
         <div className="p-4 sm:p-5 rounded-2xl bg-white border border-emerald-200 text-slate-800 flex items-start gap-3 shadow-2xs">
           <div className="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-200 flex items-center justify-center shrink-0 mt-0.5">

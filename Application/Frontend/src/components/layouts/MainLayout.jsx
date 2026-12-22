@@ -1,7 +1,6 @@
 import { useState, useEffect } from "react";
 import { Outlet, Navigate } from "react-router-dom";
 import ProHeader from "./Header.jsx";
-import Footer from "./Footer.jsx";
 import BranchSectionModal from "./BranchSectionModal.jsx";
 import { getAllBranches } from "../../Api/Branch_Api.js";
 import { useAuth } from "../../pages/auth/useAuth.js";
@@ -68,7 +67,6 @@ export default function MainLayout() {
       <main className="flex-1 w-full">
         <Outlet />
       </main>
-      <Footer />
       <BranchSectionModal isOpen={modalOpen} onClose={() => setModalOpen(false)} />
     </div>
   );

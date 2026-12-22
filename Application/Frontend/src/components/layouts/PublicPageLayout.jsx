@@ -70,28 +70,7 @@ export default function PublicPageLayout() {
 
       {/* ── Footer ── */}
       <footer className="w-full bg-slate-900 border-t border-slate-800 text-slate-400 py-6 mt-12">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs">
-          <div className="flex flex-wrap items-center gap-4 text-slate-300 font-medium">
-            <Link to="/terms-of-service" className="flex items-center gap-1 hover:text-white transition">
-              <FileText size={12} className="text-indigo-400" />
-              Terms of Service
-            </Link>
-            <span className="text-slate-600">•</span>
-            <Link to="/privacy-policy" className="flex items-center gap-1 hover:text-white transition">
-              <ShieldCheck size={12} className="text-indigo-400" />
-              Privacy Policy
-            </Link>
-            <span className="text-slate-600">•</span>
-            <Link to="/support" className="flex items-center gap-1 hover:text-white transition">
-              <HelpCircle size={12} className="text-indigo-400" />
-              Help &amp; Support
-            </Link>
-            <span className="text-slate-600">•</span>
-            <Link to="/contact-us" className="flex items-center gap-1 hover:text-white transition">
-              <Phone size={12} className="text-indigo-400" />
-              Contact Us
-            </Link>
-          </div>
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-center gap-4 text-xs">
           <div className="text-slate-400 text-[11px]">
             &copy; {new Date().getFullYear()} EasySMS &bull; Powered by Nullstack Solutions
           </div>

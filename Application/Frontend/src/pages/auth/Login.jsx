@@ -761,66 +761,6 @@ export default function Login() {
         </div>
       </div>
 
-      {/* ── Bottom Dark Charcoal Footer Bar (Dribbble Signature Footer) ── */}
-      <footer className="dribbble-footer-bar">
-        <div className="dribbble-footer-inner">
-          <div className="dribbble-footer-links">
-            <button
-              type="button"
-              onClick={() => navigate("/terms-of-service")}
-              className="dribbble-footer-link"
-              title="Terms & Conditions"
-            >
-              <FileText size={13} className="dribbble-footer-icon" />
-              <span>Terms &amp; Conditions</span>
-            </button>
-            <span className="dribbble-footer-dot">•</span>
-            <button
-              type="button"
-              onClick={() => navigate("/privacy-policy")}
-              className="dribbble-footer-link"
-              title="Privacy Policy"
-            >
-              <ShieldCheck size={13} className="dribbble-footer-icon" />
-              <span>Privacy Policy</span>
-            </button>
-            <span className="dribbble-footer-dot">•</span>
-            <button
-              type="button"
-              onClick={() => navigate("/support")}
-              className="dribbble-footer-link"
-              title="Help & Support"
-            >
-              <HelpCircle size={13} className="dribbble-footer-icon" />
-              <span>Help &amp; Support</span>
-            </button>
-            <span className="dribbble-footer-dot">•</span>
-            <button
-              type="button"
-              onClick={() => navigate("/contact-us")}
-              className="dribbble-footer-link"
-              title="Contact Us"
-            >
-              <Phone size={13} className="dribbble-footer-icon" />
-              <span>Contact Us</span>
-            </button>
-            <span className="dribbble-footer-dot">•</span>
-            <button
-              type="button"
-              onClick={openDevAccess}
-              className="dribbble-footer-link"
-              title="Developer Access Console"
-            >
-              <Code2 size={13} className="dribbble-footer-icon" />
-              <span>Developer Console</span>
-            </button>
-          </div>
-          <div className="dribbble-footer-copy">
-            &copy; {new Date().getFullYear()} EasySMS &bull; Powered by Nullstack Solutions
-          </div>
-        </div>
-      </footer>
-
       {/* ═══════════════ MODALS PRESERVED ═══════════════ */}
       {/* ── Forgot Password Modal ── */}
       {forgotOpen && (
