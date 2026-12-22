@@ -400,7 +400,6 @@ export default function StudentBioData() {
         )}
       </div>
 
-     
       {isLocked ? (
         <div className="p-4 sm:p-5 rounded-2xl bg-white border border-emerald-200 text-slate-800 flex items-start gap-3 shadow-2xs">
           <div className="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-200 flex items-center justify-center shrink-0 mt-0.5">
@@ -444,9 +443,7 @@ export default function StudentBioData() {
         </div>
       )}
 
-      {/* ── Main Bio-Data Form ── */}
       <form onSubmit={handlePreSubmitCheck} className="space-y-6">
-        {/* SECTION 1: Personal Details */}
         <div className="bg-white rounded-2xl border border-slate-200/90 p-5 sm:p-6 shadow-xs space-y-5">
           <div className="flex items-center justify-between pb-3 border-b border-slate-100">
             <div className="flex items-center gap-2">
