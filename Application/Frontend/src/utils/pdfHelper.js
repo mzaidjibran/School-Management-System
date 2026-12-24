@@ -46,14 +46,12 @@ export const exportProfessionalPDF = ({
     : `Academic Session: ${currentYear}-${currentYear + 1}  |  Generated on: ${dateStr}`;
   doc.text(metaText, marginX, 26);
 
-  // ── 4. Subtle Top Dividing Rule ──
-  doc.setDrawColor(203, 213, 225); // Slate-300
+  doc.setDrawColor(203, 213, 225);
   doc.setLineWidth(0.3);
   doc.line(marginX, 29, pageWidth - marginX, 29);
 
   let startY = 34;
 
-  // ── 5. Optional Key Metric / Summary Strip ──
   if (stats && stats.length > 0) {
     const totalBoxWidth = pageWidth - marginX * 2;
     const statBoxWidth = totalBoxWidth / stats.length;
