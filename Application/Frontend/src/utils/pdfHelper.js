@@ -29,13 +29,12 @@ export const exportProfessionalPDF = ({
 
   doc.setFont("helvetica", "bold");
   doc.setFontSize(10.5);
-  doc.setTextColor(51, 65, 85); // Slate #334155
+  doc.setTextColor(51, 65, 85);
   doc.text((title || "Official Document").toUpperCase(), marginX, 21);
 
-  // ── 3. Subtitle / Academic Session & Generation Timestamp ──
   doc.setFont("helvetica", "normal");
   doc.setFontSize(8);
-  doc.setTextColor(100, 116, 139); // Slate-500
+  doc.setTextColor(100, 116, 139);
   const dateStr = new Date().toLocaleDateString("en-US", {
     year: "numeric",
     month: "short",
