@@ -1,11 +1,6 @@
 import jsPDF from "jspdf";
 import autoTable from "jspdf-autotable";
 
-/**
- * Generates an executive, formal, monochrome PDF document
- * with Institutional Branding, refined typography, and clean autoTable formatting.
- * Strictly professional, zero garish colors.
- */
 export const exportProfessionalPDF = ({
   title = "Official Document",
   subtitle = "",
@@ -101,7 +96,7 @@ export const exportProfessionalPDF = ({
     },
     headStyles: {
       fillColor: [241, 245, 249], // Slate-100 (Neutral clean tone, no colors)
-      textColor: [15, 23, 42],    // Charcoal
+      textColor: [15, 23, 42], // Charcoal
       fontStyle: "bold",
       fontSize: 8,
       lineColor: [203, 213, 225],
@@ -130,13 +125,13 @@ export const exportProfessionalPDF = ({
     doc.text(
       `${institutionName}  —  Confidential & Official Record`,
       marginX,
-      pageHeight - 7
+      pageHeight - 7,
     );
     doc.text(
       `Page ${i} of ${totalPages}`,
       pageWidth - marginX,
       pageHeight - 7,
-      { align: "right" }
+      { align: "right" },
     );
   }
 
