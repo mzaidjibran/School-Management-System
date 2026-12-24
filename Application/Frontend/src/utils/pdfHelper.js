@@ -21,14 +21,12 @@ export const exportProfessionalPDF = ({
   const pageHeight = doc.internal.pageSize.getHeight();
   const marginX = 14;
 
-  // ── 1. Institutional Header (Distinguished Academic Serif) ──
   doc.setFont("times", "bold");
   doc.setFontSize(16);
-  doc.setTextColor(24, 30, 42); // Deep Charcoal #181e2a
+  doc.setTextColor(24, 30, 42);
   const institutionName = (schoolName || "Punjab Public High School").trim();
   doc.text(institutionName.toUpperCase(), marginX, 15);
 
-  // ── 2. Document Title (Clean, crisp bold) ──
   doc.setFont("helvetica", "bold");
   doc.setFontSize(10.5);
   doc.setTextColor(51, 65, 85); // Slate #334155
