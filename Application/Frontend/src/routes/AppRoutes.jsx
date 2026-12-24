@@ -386,14 +386,14 @@ export default function AppRoutes() {
           {/* White-Label School Branding & Settings — Admin Only */}
           <Route path="/settings" element={<AdminRoute><SchoolSettings /></AdminRoute>} />
 
-          {/* Users — sirf admin dekhe */}
+          
           <Route path="/users" element={<AdminRoute><UserPage /></AdminRoute>}>
             <Route index element={<UserList />} />
             <Route path="roles" element={<RolesPermissions />} />
           </Route>
         </Route>
 
-        {/* Unknown route redirect */}
+        
         <Route
           path="*"
           element={
