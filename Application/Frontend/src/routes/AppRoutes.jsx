@@ -29,36 +29,74 @@ const lazyWithRetry = (importer) =>
 const Dashboard = lazyWithRetry(() => import("../pages/dashboard/Dashboard"));
 
 // Students
-const StudentPage = lazyWithRetry(() => import("../pages/students/StudentPage"));
-const StudentList = lazyWithRetry(() => import("../pages/students/StudentList"));
+const StudentPage = lazyWithRetry(
+  () => import("../pages/students/StudentPage"),
+);
+const StudentList = lazyWithRetry(
+  () => import("../pages/students/StudentList"),
+);
 const AddStudent = lazyWithRetry(() => import("../pages/students/AddStudent"));
-const StudentIDCards = lazyWithRetry(() => import("../pages/students/StudentIDCards"));
-const CertificateGenerator = lazyWithRetry(() => import("../pages/students/CertificateGenerator"));
-const FamilyManagement = lazyWithRetry(() => import("../pages/students/FamilyManagement"));
-const SchoolSettings = lazyWithRetry(() => import("../pages/settings/SchoolSettings"));
+const StudentIDCards = lazyWithRetry(
+  () => import("../pages/students/StudentIDCards"),
+);
+const CertificateGenerator = lazyWithRetry(
+  () => import("../pages/students/CertificateGenerator"),
+);
+const FamilyManagement = lazyWithRetry(
+  () => import("../pages/students/FamilyManagement"),
+);
+const SchoolSettings = lazyWithRetry(
+  () => import("../pages/settings/SchoolSettings"),
+);
 
 // Teachers
-const TeacherPage = lazyWithRetry(() => import("../pages/teachers/TeacherPage"));
-const TeacherList = lazyWithRetry(() => import("../pages/teachers/TeacherList"));
+const TeacherPage = lazyWithRetry(
+  () => import("../pages/teachers/TeacherPage"),
+);
+const TeacherList = lazyWithRetry(
+  () => import("../pages/teachers/TeacherList"),
+);
 const AddTeacher = lazyWithRetry(() => import("../pages/teachers/AddTeacher"));
-const TeacherPayroll = lazyWithRetry(() => import("../pages/teachers/TeacherPayroll"));
-const TeacherIDCards = lazyWithRetry(() => import("../pages/teachers/TeacherIDCards"));
-const BiometricUpload = lazyWithRetry(() => import("../pages/teachers/BiometricUpload"));
+const TeacherPayroll = lazyWithRetry(
+  () => import("../pages/teachers/TeacherPayroll"),
+);
+const TeacherIDCards = lazyWithRetry(
+  () => import("../pages/teachers/TeacherIDCards"),
+);
+const BiometricUpload = lazyWithRetry(
+  () => import("../pages/teachers/BiometricUpload"),
+);
 
 // Classes
 const ClassPage = lazyWithRetry(() => import("../pages/classes/ClassPage"));
 const ClassList = lazyWithRetry(() => import("../pages/classes/ClassList"));
 const AddClass = lazyWithRetry(() => import("../pages/classes/AddClass"));
-const ClassPromotion = lazyWithRetry(() => import("../pages/classes/ClassPromotion"));
+const ClassPromotion = lazyWithRetry(
+  () => import("../pages/classes/ClassPromotion"),
+);
 
 // Attendance
-const AttendancePage = lazyWithRetry(() => import("../pages/attendance/AttendancePage"));
-const AttendanceList = lazyWithRetry(() => import("../pages/attendance/AttendanceList"));
-const MarkAttendance = lazyWithRetry(() => import("../pages/attendance/MarkAttendance"));
-const AttendanceReport = lazyWithRetry(() => import("../pages/attendance/AttendanceReport"));
-const StaffAttendance = lazyWithRetry(() => import("../pages/attendance/StaffAttendance"));
-const StudentBiometricUpload = lazyWithRetry(() => import("../pages/attendance/StudentBiometricUpload"));
-const AdminLeaveList = lazyWithRetry(() => import("../pages/attendance/AdminLeaveList"));
+const AttendancePage = lazyWithRetry(
+  () => import("../pages/attendance/AttendancePage"),
+);
+const AttendanceList = lazyWithRetry(
+  () => import("../pages/attendance/AttendanceList"),
+);
+const MarkAttendance = lazyWithRetry(
+  () => import("../pages/attendance/MarkAttendance"),
+);
+const AttendanceReport = lazyWithRetry(
+  () => import("../pages/attendance/AttendanceReport"),
+);
+const StaffAttendance = lazyWithRetry(
+  () => import("../pages/attendance/StaffAttendance"),
+);
+const StudentBiometricUpload = lazyWithRetry(
+  () => import("../pages/attendance/StudentBiometricUpload"),
+);
+const AdminLeaveList = lazyWithRetry(
+  () => import("../pages/attendance/AdminLeaveList"),
+);
 
 // Exams
 const ExamPage = lazyWithRetry(() => import("../pages/exams/ExamPage"));
@@ -70,71 +108,155 @@ const ResultReport = lazyWithRetry(() => import("../pages/exams/ResultReport"));
 // Fees
 const FeePage = lazyWithRetry(() => import("../pages/fees/FeePage"));
 const FeeList = lazyWithRetry(() => import("../pages/fees/FeeList"));
-const FeeCollection = lazyWithRetry(() => import("../pages/fees/FeeCollection"));
+const FeeCollection = lazyWithRetry(
+  () => import("../pages/fees/FeeCollection"),
+);
 const FeeReport = lazyWithRetry(() => import("../pages/fees/FeeReport"));
 
 // Expenses
-const ExpensePage = lazyWithRetry(() => import("../pages/expenses/ExpensePage"));
-const ExpenseList = lazyWithRetry(() => import("../pages/expenses/ExpenseList"));
-const ExpenseAnalytics = lazyWithRetry(() => import("../pages/expenses/ExpenseAnalytics"));
+const ExpensePage = lazyWithRetry(
+  () => import("../pages/expenses/ExpensePage"),
+);
+const ExpenseList = lazyWithRetry(
+  () => import("../pages/expenses/ExpenseList"),
+);
+const ExpenseAnalytics = lazyWithRetry(
+  () => import("../pages/expenses/ExpenseAnalytics"),
+);
 
 // Subjects
-const SubjectPage = lazyWithRetry(() => import("../pages/subjects/SubjectPage"));
-const SubjectList = lazyWithRetry(() => import("../pages/subjects/SubjectList"));
+const SubjectPage = lazyWithRetry(
+  () => import("../pages/subjects/SubjectPage"),
+);
+const SubjectList = lazyWithRetry(
+  () => import("../pages/subjects/SubjectList"),
+);
 const AddSubject = lazyWithRetry(() => import("../pages/subjects/AddSubject"));
 
 // Timetable
-const TimetablePage = lazyWithRetry(() => import("../pages/timetable/TimetablePage"));
+const TimetablePage = lazyWithRetry(
+  () => import("../pages/timetable/TimetablePage"),
+);
 const Timetable = lazyWithRetry(() => import("../pages/timetable/Timetable"));
-const CreateTimetable = lazyWithRetry(() => import("../pages/timetable/CreateTimetable"));
+const CreateTimetable = lazyWithRetry(
+  () => import("../pages/timetable/CreateTimetable"),
+);
 
 // Notices
 const NoticePage = lazyWithRetry(() => import("../pages/notices/NoticePage"));
 const NoticeBoard = lazyWithRetry(() => import("../pages/notices/NoticeBoard"));
-const CreateNotice = lazyWithRetry(() => import("../pages/notices/CreateNotice"));
+const CreateNotice = lazyWithRetry(
+  () => import("../pages/notices/CreateNotice"),
+);
 
 // Users
 const UserPage = lazyWithRetry(() => import("../pages/users/UserPage"));
 const UserList = lazyWithRetry(() => import("../pages/users/UserList"));
-const RolesPermissions = lazyWithRetry(() => import("../pages/users/RolesPermissions"));
+const RolesPermissions = lazyWithRetry(
+  () => import("../pages/users/RolesPermissions"),
+);
 
 // Student Portal Components
-const StudentPortalLayout = lazyWithRetry(() => import("../pages/studentPortal/StudentPortalLayout"));
-const StudentDashboard = lazyWithRetry(() => import("../pages/studentPortal/StudentDashboard"));
-const StudentBioData = lazyWithRetry(() => import("../pages/studentPortal/StudentBioData"));
-const StudentAttendance = lazyWithRetry(() => import("../pages/studentPortal/StudentAttendance"));
-const StudentHomework = lazyWithRetry(() => import("../pages/studentPortal/StudentHomework"));
-const StudentTimetable = lazyWithRetry(() => import("../pages/studentPortal/StudentTimetable"));
-const StudentResults = lazyWithRetry(() => import("../pages/studentPortal/StudentResults"));
-const StudentFees = lazyWithRetry(() => import("../pages/studentPortal/StudentFees"));
-const StudentNotices = lazyWithRetry(() => import("../pages/studentPortal/StudentNotices"));
-const StudentProfile = lazyWithRetry(() => import("../pages/studentPortal/StudentProfile"));
-const StudentLeaves = lazyWithRetry(() => import("../pages/studentPortal/StudentLeaves"));
+const StudentPortalLayout = lazyWithRetry(
+  () => import("../pages/studentPortal/StudentPortalLayout"),
+);
+const StudentDashboard = lazyWithRetry(
+  () => import("../pages/studentPortal/StudentDashboard"),
+);
+const StudentBioData = lazyWithRetry(
+  () => import("../pages/studentPortal/StudentBioData"),
+);
+const StudentAttendance = lazyWithRetry(
+  () => import("../pages/studentPortal/StudentAttendance"),
+);
+const StudentHomework = lazyWithRetry(
+  () => import("../pages/studentPortal/StudentHomework"),
+);
+const StudentTimetable = lazyWithRetry(
+  () => import("../pages/studentPortal/StudentTimetable"),
+);
+const StudentResults = lazyWithRetry(
+  () => import("../pages/studentPortal/StudentResults"),
+);
+const StudentFees = lazyWithRetry(
+  () => import("../pages/studentPortal/StudentFees"),
+);
+const StudentNotices = lazyWithRetry(
+  () => import("../pages/studentPortal/StudentNotices"),
+);
+const StudentProfile = lazyWithRetry(
+  () => import("../pages/studentPortal/StudentProfile"),
+);
+const StudentLeaves = lazyWithRetry(
+  () => import("../pages/studentPortal/StudentLeaves"),
+);
 
 // Teacher Portal Components
-const TeacherPortalLayout = lazyWithRetry(() => import("../pages/teacherPortal/TeacherPortalLayout"));
-const TeacherDashboard = lazyWithRetry(() => import("../pages/teacherPortal/TeacherDashboard"));
-const TeacherClasses = lazyWithRetry(() => import("../pages/teacherPortal/TeacherClasses"));
-const TeacherAttendance = lazyWithRetry(() => import("../pages/teacherPortal/TeacherAttendance"));
-const TeacherHomework = lazyWithRetry(() => import("../pages/teacherPortal/TeacherHomework"));
-const TeacherDiary = lazyWithRetry(() => import("../pages/teacherPortal/TeacherDiary"));
-const TeacherLeaves = lazyWithRetry(() => import("../pages/teacherPortal/TeacherLeaves"));
-const TeacherTimetable = lazyWithRetry(() => import("../pages/teacherPortal/TeacherTimetable"));
-const TeacherMarksEntry = lazyWithRetry(() => import("../pages/teacherPortal/TeacherMarksEntry"));
-const TeacherSalary = lazyWithRetry(() => import("../pages/teacherPortal/TeacherSalary"));
-const TeacherNotices = lazyWithRetry(() => import("../pages/teacherPortal/TeacherNotices"));
-const TeacherProfile = lazyWithRetry(() => import("../pages/teacherPortal/TeacherProfile"));
+const TeacherPortalLayout = lazyWithRetry(
+  () => import("../pages/teacherPortal/TeacherPortalLayout"),
+);
+const TeacherDashboard = lazyWithRetry(
+  () => import("../pages/teacherPortal/TeacherDashboard"),
+);
+const TeacherClasses = lazyWithRetry(
+  () => import("../pages/teacherPortal/TeacherClasses"),
+);
+const TeacherAttendance = lazyWithRetry(
+  () => import("../pages/teacherPortal/TeacherAttendance"),
+);
+const TeacherHomework = lazyWithRetry(
+  () => import("../pages/teacherPortal/TeacherHomework"),
+);
+const TeacherDiary = lazyWithRetry(
+  () => import("../pages/teacherPortal/TeacherDiary"),
+);
+const TeacherLeaves = lazyWithRetry(
+  () => import("../pages/teacherPortal/TeacherLeaves"),
+);
+const TeacherTimetable = lazyWithRetry(
+  () => import("../pages/teacherPortal/TeacherTimetable"),
+);
+const TeacherMarksEntry = lazyWithRetry(
+  () => import("../pages/teacherPortal/TeacherMarksEntry"),
+);
+const TeacherSalary = lazyWithRetry(
+  () => import("../pages/teacherPortal/TeacherSalary"),
+);
+const TeacherNotices = lazyWithRetry(
+  () => import("../pages/teacherPortal/TeacherNotices"),
+);
+const TeacherProfile = lazyWithRetry(
+  () => import("../pages/teacherPortal/TeacherProfile"),
+);
 
 // Parent Portal Components
-const ParentPortalLayout = lazyWithRetry(() => import("../pages/parentPortal/ParentPortalLayout"));
-const ParentDashboard = lazyWithRetry(() => import("../pages/parentPortal/ParentDashboard"));
-const ParentAttendance = lazyWithRetry(() => import("../pages/parentPortal/ParentAttendance"));
-const ParentHomework = lazyWithRetry(() => import("../pages/parentPortal/ParentHomework"));
-const ParentResults = lazyWithRetry(() => import("../pages/parentPortal/ParentResults"));
-const ParentFees = lazyWithRetry(() => import("../pages/parentPortal/ParentFees"));
-const ParentLeaves = lazyWithRetry(() => import("../pages/parentPortal/ParentLeaves"));
-const ParentNotices = lazyWithRetry(() => import("../pages/parentPortal/ParentNotices"));
-const ParentProfile = lazyWithRetry(() => import("../pages/parentPortal/ParentProfile"));
+const ParentPortalLayout = lazyWithRetry(
+  () => import("../pages/parentPortal/ParentPortalLayout"),
+);
+const ParentDashboard = lazyWithRetry(
+  () => import("../pages/parentPortal/ParentDashboard"),
+);
+const ParentAttendance = lazyWithRetry(
+  () => import("../pages/parentPortal/ParentAttendance"),
+);
+const ParentHomework = lazyWithRetry(
+  () => import("../pages/parentPortal/ParentHomework"),
+);
+const ParentResults = lazyWithRetry(
+  () => import("../pages/parentPortal/ParentResults"),
+);
+const ParentFees = lazyWithRetry(
+  () => import("../pages/parentPortal/ParentFees"),
+);
+const ParentLeaves = lazyWithRetry(
+  () => import("../pages/parentPortal/ParentLeaves"),
+);
+const ParentNotices = lazyWithRetry(
+  () => import("../pages/parentPortal/ParentNotices"),
+);
+const ParentProfile = lazyWithRetry(
+  () => import("../pages/parentPortal/ParentProfile"),
+);
 
 // Subtle route transition loader
 function RouteLoader() {
@@ -307,7 +429,14 @@ export default function AppRoutes() {
           />
 
           {/* Students */}
-          <Route path="/students" element={<PageRoute pageKey="students"><StudentPage /></PageRoute>}>
+          <Route
+            path="/students"
+            element={
+              <PageRoute pageKey="students">
+                <StudentPage />
+              </PageRoute>
+            }
+          >
             <Route index element={<StudentList />} />
             <Route path="add" element={<AddStudent />} />
             <Route path="id-cards" element={<StudentIDCards />} />
@@ -316,34 +445,100 @@ export default function AppRoutes() {
           </Route>
 
           {/* Teachers */}
-          <Route path="/teachers" element={<PageRoute pageKey="teachers"><TeacherPage /></PageRoute>}>
+          <Route
+            path="/teachers"
+            element={
+              <PageRoute pageKey="teachers">
+                <TeacherPage />
+              </PageRoute>
+            }
+          >
             <Route index element={<TeacherList />} />
             <Route path="add" element={<AddTeacher />} />
-            <Route path="payroll" element={<AdminRoute><TeacherPayroll /></AdminRoute>} />
+            <Route
+              path="payroll"
+              element={
+                <AdminRoute>
+                  <TeacherPayroll />
+                </AdminRoute>
+              }
+            />
             <Route path="id-cards" element={<TeacherIDCards />} />
-            <Route path="biometric" element={<AdminRoute><BiometricUpload /></AdminRoute>} />
+            <Route
+              path="biometric"
+              element={
+                <AdminRoute>
+                  <BiometricUpload />
+                </AdminRoute>
+              }
+            />
           </Route>
 
           {/* Classes */}
-          <Route path="/classes" element={<PageRoute pageKey="classes"><ClassPage /></PageRoute>}>
+          <Route
+            path="/classes"
+            element={
+              <PageRoute pageKey="classes">
+                <ClassPage />
+              </PageRoute>
+            }
+          >
             <Route index element={<ClassList />} />
             <Route path="add" element={<AddClass />} />
-            <Route path="promotion" element={<AdminRoute><ClassPromotion /></AdminRoute>} />
+            <Route
+              path="promotion"
+              element={
+                <AdminRoute>
+                  <ClassPromotion />
+                </AdminRoute>
+              }
+            />
           </Route>
 
           {/* Attendance */}
-          <Route path="/attendance" element={<PageRoute pageKey="attendance"><AttendancePage /></PageRoute>}>
+          <Route
+            path="/attendance"
+            element={
+              <PageRoute pageKey="attendance">
+                <AttendancePage />
+              </PageRoute>
+            }
+          >
             <Route index element={<AttendanceList />} />
             <Route path="mark" element={<MarkAttendance />} />
             <Route path="reports" element={<AttendanceReport />} />
             <Route path="leaves" element={<AdminLeaveList />} />
-            <Route path="staff" element={<AdminRoute><StaffAttendance /></AdminRoute>} />
-            <Route path="biometric" element={<AdminRoute><StudentBiometricUpload /></AdminRoute>} />
+            <Route
+              path="staff"
+              element={
+                <AdminRoute>
+                  <StaffAttendance />
+                </AdminRoute>
+              }
+            />
+            <Route
+              path="biometric"
+              element={
+                <AdminRoute>
+                  <StudentBiometricUpload />
+                </AdminRoute>
+              }
+            />
           </Route>
-          <Route path="/leaves" element={<Navigate to="/attendance/leaves" replace />} />
+          <Route
+            path="/leaves"
+            element={<Navigate to="/attendance/leaves" replace />}
+          />
 
           {/* Exams */}
-          <Route path="/exams" element={<PageRoute pageKey="exams"><ExamPage /></PageRoute>}>
+          <Route
+            path="/exams"
+            element={
+              <PageRoute pageKey="exams">
+                <ExamPage />
+              </PageRoute>
+            }
+          >
             <Route index element={<ExamList />} />
             <Route path="add" element={<AddExam />} />
             <Route path="marks" element={<MarksEntry />} />
@@ -351,49 +546,96 @@ export default function AppRoutes() {
           </Route>
 
           {/* Fees */}
-          <Route path="/fees" element={<PageRoute pageKey="fees"><FeePage /></PageRoute>}>
+          <Route
+            path="/fees"
+            element={
+              <PageRoute pageKey="fees">
+                <FeePage />
+              </PageRoute>
+            }
+          >
             <Route index element={<FeeList />} />
             <Route path="collection" element={<FeeCollection />} />
             <Route path="reports" element={<FeeReport />} />
           </Route>
 
           {/* Expenses — School Expense Management */}
-          <Route path="/expenses" element={<AdminRoute><ExpensePage /></AdminRoute>}>
+          <Route
+            path="/expenses"
+            element={
+              <AdminRoute>
+                <ExpensePage />
+              </AdminRoute>
+            }
+          >
             <Route index element={<ExpenseList />} />
             <Route path="analytics" element={<ExpenseAnalytics />} />
           </Route>
 
           {/* Subjects */}
-          <Route path="/subjects" element={<PageRoute pageKey="subjects"><SubjectPage /></PageRoute>}>
+          <Route
+            path="/subjects"
+            element={
+              <PageRoute pageKey="subjects">
+                <SubjectPage />
+              </PageRoute>
+            }
+          >
             <Route index element={<SubjectList />} />
             <Route path="add" element={<AddSubject />} />
           </Route>
 
           {/* Timetable */}
-          <Route path="/timetable" element={<PageRoute pageKey="timetable"><TimetablePage /></PageRoute>}>
+          <Route
+            path="/timetable"
+            element={
+              <PageRoute pageKey="timetable">
+                <TimetablePage />
+              </PageRoute>
+            }
+          >
             <Route index element={<Timetable />} />
             <Route path="create" element={<CreateTimetable />} />
             <Route path=":id" element={<CreateTimetable />} />
           </Route>
 
           {/* Notices */}
-          <Route path="/notices" element={<PageRoute pageKey="notices"><NoticePage /></PageRoute>}>
+          <Route
+            path="/notices"
+            element={
+              <PageRoute pageKey="notices">
+                <NoticePage />
+              </PageRoute>
+            }
+          >
             <Route index element={<NoticeBoard />} />
             <Route path="create" element={<CreateNotice />} />
             <Route path="edit/:id" element={<CreateNotice />} />
           </Route>
 
-          {/* White-Label School Branding & Settings — Admin Only */}
-          <Route path="/settings" element={<AdminRoute><SchoolSettings /></AdminRoute>} />
+          {/* Settings */}
+          <Route
+            path="/settings"
+            element={
+              <AdminRoute>
+                <SchoolSettings />
+              </AdminRoute>
+            }
+          />
 
-          
-          <Route path="/users" element={<AdminRoute><UserPage /></AdminRoute>}>
+          <Route
+            path="/users"
+            element={
+              <AdminRoute>
+                <UserPage />
+              </AdminRoute>
+            }
+          >
             <Route index element={<UserList />} />
             <Route path="roles" element={<RolesPermissions />} />
           </Route>
         </Route>
 
-        
         <Route
           path="*"
           element={
