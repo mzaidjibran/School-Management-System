@@ -97,11 +97,10 @@ export const exportProfessionalPDF = ({
       lineWidth: 0.25,
     },
     alternateRowStyles: {
-      fillColor: [250, 250, 250], // Very soft row differentiation
+      fillColor: [250, 250, 250],
     },
   });
 
-  // ── 7. Executive Footers with "Page X of Y" on All Pages ──
   const totalPages = doc.internal.getNumberOfPages();
   for (let i = 1; i <= totalPages; i++) {
     doc.setPage(i);
