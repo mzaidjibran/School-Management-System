@@ -89,8 +89,8 @@ export const exportProfessionalPDF = ({
       lineWidth: 0.15,
     },
     headStyles: {
-      fillColor: [241, 245, 249], // Slate-100 (Neutral clean tone, no colors)
-      textColor: [15, 23, 42], // Charcoal
+      fillColor: [241, 245, 249],
+      textColor: [15, 23, 42],
       fontStyle: "bold",
       fontSize: 8,
       lineColor: [203, 213, 225],
