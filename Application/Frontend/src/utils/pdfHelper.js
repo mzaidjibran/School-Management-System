@@ -73,7 +73,7 @@ export const exportProfessionalPDF = ({
     startY += 13;
   }
 
-  // ── 6. AutoTable: High-Readability, Strict Monochrome Formatting ──
+  
   autoTable(doc, {
     startY,
     head: [columns],
