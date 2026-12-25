@@ -73,7 +73,6 @@ export const exportProfessionalPDF = ({
     startY += 13;
   }
 
-  
   autoTable(doc, {
     startY,
     head: [columns],
@@ -85,8 +84,8 @@ export const exportProfessionalPDF = ({
       fontSize: 8,
       cellPadding: { top: 2.5, right: 3, bottom: 2.5, left: 3 },
       overflow: "linebreak",
-      textColor: [30, 41, 59], // Slate-800
-      lineColor: [226, 232, 240], // Slate-200
+      textColor: [30, 41, 59],
+      lineColor: [226, 232, 240],
       lineWidth: 0.15,
     },
     headStyles: {
