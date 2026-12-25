@@ -105,15 +105,13 @@ export const exportProfessionalPDF = ({
   for (let i = 1; i <= totalPages; i++) {
     doc.setPage(i);
 
-    // Subtle bottom divider
     doc.setDrawColor(226, 232, 240);
     doc.setLineWidth(0.2);
     doc.line(marginX, pageHeight - 12, pageWidth - marginX, pageHeight - 12);
 
-    // Institutional copyright & page numbering
     doc.setFont("helvetica", "normal");
     doc.setFontSize(7.5);
-    doc.setTextColor(148, 163, 184); // Slate-400
+    doc.setTextColor(148, 163, 184);
 
     doc.text(
       `${institutionName}  —  Confidential & Official Record`,
