@@ -49,10 +49,6 @@ export function formatPakistaniPhone(rawPhone) {
   return cleaned;
 }
 
-/**
- * Opens WhatsApp chat via wa.me URL
- * Prompts user for phone if missing from student record
- */
 export function openWhatsAppChat(phone, messageText, studentName = "") {
   let cleanPhone = formatPakistaniPhone(phone);
 
