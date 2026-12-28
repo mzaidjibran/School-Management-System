@@ -38,12 +38,10 @@ export function formatPakistaniPhone(rawPhone) {
     return cleaned;
   }
 
-  // If 11 digits starting with 0
   if (cleaned.startsWith("0") && cleaned.length === 11) {
     return "92" + cleaned.slice(1);
   }
 
-  // If starts with 92 and has at least 11 digits
   if (cleaned.startsWith("92") && cleaned.length >= 11) {
     return cleaned;
   }
