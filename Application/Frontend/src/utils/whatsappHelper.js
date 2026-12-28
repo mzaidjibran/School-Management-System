@@ -78,10 +78,6 @@ export function openWhatsAppChat(phone, messageText, studentName = "") {
   return true;
 }
 
-/**
- * 1-Click WhatsApp Official Fee Receipt
- * Professional executive letterhead format without glitchy emojis
- */
 export function sendFeeReceiptWhatsApp({
   student,
   fee,
