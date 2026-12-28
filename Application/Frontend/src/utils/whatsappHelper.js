@@ -30,12 +30,10 @@ export function formatPakistaniPhone(rawPhone) {
     return "92" + cleaned.slice(1);
   }
 
-  // If starts with 3 (e.g. 3001234567) -> prepend 92
   if (cleaned.startsWith("3") && cleaned.length === 10) {
     return "92" + cleaned;
   }
 
-  // If already 923XXXXXXXXX (12 digits)
   if (cleaned.startsWith("923") && cleaned.length === 12) {
     return cleaned;
   }
