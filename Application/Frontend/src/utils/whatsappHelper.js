@@ -22,12 +22,10 @@ export function formatPakistaniPhone(rawPhone) {
     cleaned = cleaned.slice(1);
   }
 
-  // If starts with 0092 -> remove 00
   if (cleaned.startsWith("0092")) {
     cleaned = cleaned.slice(2);
   }
 
-  // If starts with 03 (e.g. 03001234567) -> replace leading 0 with 92
   if (cleaned.startsWith("03") && cleaned.length === 11) {
     return "92" + cleaned.slice(1);
   }
