@@ -1,8 +1,5 @@
 import toast from "react-hot-toast";
 
-/**
- * Extracts student or guardian mobile phone from various possible object structures
- */
 export function getStudentPhone(student) {
   if (!student) return "";
   return (
@@ -76,7 +73,9 @@ export function openWhatsAppChat(phone, messageText, studentName = "") {
 
     const manualPhone = window.prompt(promptMsg);
     if (!manualPhone) {
-      toast.error("Valid Parent / Guardian mobile number not found in student records.");
+      toast.error(
+        "Valid Parent / Guardian mobile number not found in student records.",
+      );
       return false;
     }
 
@@ -103,24 +102,53 @@ export function sendFeeReceiptWhatsApp({
   schoolName = "School Administration",
   schoolPhone = "",
 }) {
-  const studentName = student?.name || `${student?.firstName || ""} ${student?.lastName || ""}`.trim() || "Student";
+  const studentName =
+    student?.name ||
+    `${student?.firstName || ""} ${student?.lastName || ""}`.trim() ||
+    "Student";
   const rollNumber = student?.rollNumber || "—";
-  const className = student?.className || student?.class?.name || student?.currentClass?.name || "Assigned Class";
+  const className =
+    student?.className ||
+    student?.class?.name ||
+    student?.currentClass?.name ||
+    "Assigned Class";
   const phone = getStudentPhone(student);
 
-  const amountPaid = Number(fee?.paidAmount || fee?.amountPaid || fee?.amount || 0).toLocaleString();
+  const amountPaid = Number(
+    fee?.paidAmount || fee?.amountPaid || fee?.amount || 0,
+  ).toLocaleString();
   const rawBalance = Number(fee?.balance || fee?.remainingBalance || 0);
-  const balanceText = rawBalance > 0 ? `PKR ${rawBalance.toLocaleString()}` : "Nil (PKR 0)";
-  const month = fee?.month || fee?.feeMonth || new Date().toLocaleDateString("en-US", { month: "long", year: "numeric" });
-  const rawReceiptNo = fee?.receiptNumber || fee?.receiptNo || fee?.challanNumber || (fee?._id ? `REC-${String(fee._id).slice(-6).toUpperCase()}` : `REC-${Date.now().toString().slice(-4)}`);
-  const receiptNo = rawReceiptNo.startsWith("#") ? rawReceiptNo.slice(1) : rawReceiptNo;
+  const balanceText =
+    rawBalance > 0 ? `PKR ${rawBalance.toLocaleString()}` : "Nil (PKR 0)";
+  const month =
+    fee?.month ||
+    fee?.feeMonth ||
+    new Date().toLocaleDateString("en-US", { month: "long", year: "numeric" });
+  const rawReceiptNo =
+    fee?.receiptNumber ||
+    fee?.receiptNo ||
+    fee?.challanNumber ||
+    (fee?._id
+      ? `REC-${String(fee._id).slice(-6).toUpperCase()}`
+      : `REC-${Date.now().toString().slice(-4)}`);
+  const receiptNo = rawReceiptNo.startsWith("#")
+    ? rawReceiptNo.slice(1)
+    : rawReceiptNo;
   const paymentMethod = fee?.paymentMethod || fee?.method || "Cash";
-  const paymentDate = fee?.paymentDate || fee?.date
-    ? new Date(fee.paymentDate || fee.date).toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" })
-    : new Date().toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" });
+  const paymentDate =
+    fee?.paymentDate || fee?.date
+      ? new Date(fee.paymentDate || fee.date).toLocaleDateString("en-GB", {
+          day: "2-digit",
+          month: "short",
+          year: "numeric",
+        })
+      : new Date().toLocaleDateString("en-GB", {
+          day: "2-digit",
+          month: "short",
+          year: "numeric",
+        });
 
-  const message =
-`*${schoolName.toUpperCase()}*
+  const message = `*${schoolName.toUpperCase()}*
 *OFFICIAL FEE PAYMENT RECEIPT*
 --------------------------------------------------
 *Assalam-o-Alaikum Respected Parent / Guardian,*
@@ -161,13 +189,22 @@ export function sendAbsentAlertWhatsApp({
   schoolName = "School Administration",
   helpline = "",
 }) {
-  const studentName = student?.name || `${student?.firstName || ""} ${student?.lastName || ""}`.trim() || "Student";
+  const studentName =
+    student?.name ||
+    `${student?.firstName || ""} ${student?.lastName || ""}`.trim() ||
+    "Student";
   const rollNumber = student?.rollNumber || "—";
   const phone = getStudentPhone(student);
-  const displayDate = date || new Date().toLocaleDateString("en-GB", { weekday: "long", day: "2-digit", month: "short", year: "numeric" });
+  const displayDate =
+    date ||
+    new Date().toLocaleDateString("en-GB", {
+      weekday: "long",
+      day: "2-digit",
+      month: "short",
+      year: "numeric",
+    });
 
-  const message =
-`*${schoolName.toUpperCase()}*
+  const message = `*${schoolName.toUpperCase()}*
 *DAILY ATTENDANCE INTIMATION*
 --------------------------------------------------
 *Assalam-o-Alaikum Respected Parent / Guardian,*
@@ -192,19 +229,34 @@ export function sendFeeReminderWhatsApp({
   schoolName = "School Administration",
   schoolPhone = "",
 }) {
-  const studentName = student?.name || `${student?.firstName || ""} ${student?.lastName || ""}`.trim() || "Student";
+  const studentName =
+    student?.name ||
+    `${student?.firstName || ""} ${student?.lastName || ""}`.trim() ||
+    "Student";
   const rollNumber = student?.rollNumber || "—";
-  const className = student?.className || student?.class?.name || student?.currentClass?.name || "Assigned Class";
+  const className =
+    student?.className ||
+    student?.class?.name ||
+    student?.currentClass?.name ||
+    "Assigned Class";
   const phone = getStudentPhone(student);
 
-  const pendingAmount = Number(fee?.balance || fee?.pendingBalance || fee?.amount || 0).toLocaleString();
-  const month = fee?.month || fee?.feeMonth || new Date().toLocaleDateString("en-US", { month: "long", year: "numeric" });
+  const pendingAmount = Number(
+    fee?.balance || fee?.pendingBalance || fee?.amount || 0,
+  ).toLocaleString();
+  const month =
+    fee?.month ||
+    fee?.feeMonth ||
+    new Date().toLocaleDateString("en-US", { month: "long", year: "numeric" });
   const dueDate = fee?.dueDate
-    ? new Date(fee.dueDate).toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" })
+    ? new Date(fee.dueDate).toLocaleDateString("en-GB", {
+        day: "2-digit",
+        month: "short",
+        year: "numeric",
+      })
     : "10th of this month";
 
-  const message =
-`*${schoolName.toUpperCase()}*
+  const message = `*${schoolName.toUpperCase()}*
 *MONTHLY FEE DUES NOTIFICATION*
 --------------------------------------------------
 *Assalam-o-Alaikum Respected Parent / Guardian of ${studentName},*
