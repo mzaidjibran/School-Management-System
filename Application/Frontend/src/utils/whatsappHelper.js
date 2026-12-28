@@ -14,10 +14,6 @@ export function getStudentPhone(student) {
   );
 }
 
-/**
- * Normalizes any Pakistani mobile / WhatsApp number into international 92XXXXXXXXXX format
- * Handles: 03001234567, 0300-1234567, +92 300 1234567, 3001234567, 00923001234567, etc.
- */
 export function formatPakistaniPhone(rawPhone) {
   if (!rawPhone) return "";
   let cleaned = String(rawPhone).replace(/[^\d+]/g, "");
